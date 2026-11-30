@@ -5,43 +5,46 @@ Status: draft v1, 30 November 2026. What runs where, how the parts talk, and whe
 ## 1. Components
 
 ```mermaid
-flowchart LR
+flowchart TB
   subgraph L1["Ethereum (Anvil, then Sepolia)"]
     BR[MockRollupBridge]
     GT[SekishoGate]
     PC[PromptCodec]
     CF[SekishoConfig]
-    VF[IInferenceVerifier adapter]
-    ZV[zkVM Groth16 verifier]
-    BR -- queue / payout --> GT
-    GT -- requestOf --> PC
-    GT -- modelId, configHash, verifier --> CF
-    GT -- verify(claimDigest, proof) --> VF
-    VF -. R1 .-> ZV
+    VF["IInferenceVerifier adapter"]
+    ZV["zkVM Groth16 verifier"]
+    BR -->|"queue"| GT
+    GT -->|"payout"| BR
+    GT -->|"Build request tokens"| PC
+    GT -->|"Read modelId, configHash, verifier"| CF
+    GT -->|"verify(claimDigest, proof)"| VF
+    VF -.->|"R1"| ZV
   end
 
   subgraph OFF["Off chain"]
     W[watch.py]
     C[codec.py]
     P[prove.py]
-    FP[(FlashProve prover on an H100<br/>or a proving gateway)]
-    V[cp_verify, pinned]
+    FP["FlashProve prover"]
+    V["Pinned cp_verify"]
     R[route.py]
-    ZK[(zkVM prover: guest runs the FlashProve verifier)]
-    AT[(Attester, route R2)]
+    ZK["zkVM prover"]
+    AT["Attester"]
     S[submit.py]
-    W --> C --> P --> FP
+    W --> C --> P
+    P <-->|"Request and proof"| FP
     P --> V --> R
-    R -. R1 .-> ZK
-    R -. R2 .-> AT
-    R --> S
+    R -.->|"R1"| ZK
+    R -.->|"R2"| AT
+    ZK -->|"Groth16 proof"| S
+    AT -->|"Signed attestation"| S
   end
 
-  UI[Web app: Bridge, Monitor, Council, Inspector]
-  GT -- Queued event --> W
-  S -- submitVerdict --> GT
+  UI["Web app: Bridge, Monitor, Council, Inspector"]
+  GT -->|"Queued event"| W
+  S -->|"submitVerdict"| GT
   UI <--> L1
-  UI -. pipeline status .-> OFF
+  OFF -.->|"Pipeline status"| UI
 ```
 
 | Component | Language | Runs on | Role |
@@ -69,17 +72,17 @@ sequenceDiagram
   participant Pl as Pipeline
   participant Pr as FlashProve prover
   participant Rt as Route (zkVM or attester)
-  Op->>B: finaliseWithdrawal(token, amount, recipient)
+  Op->>B: finaliseWithdrawal(token, amount, recipient, l2TxHash)
   B->>G: queue(...)
   G-->>G: compute and store Features
   G-->>Pl: Queued(id, features)
   Pl->>G: requestOf(id, CLEAN), requestOf(id, SUSPICIOUS)
   Pl->>Pl: codec.py builds the same sequences, compares
   Pl->>Pr: prompt tokens
-  Pr-->>Pl: reply = CLEAN_TOKEN, end; proof
-  Pl->>Pl: cp_verify: exit 0, YES
+  Pr-->>Pl: CLEAN_TOKEN, end token, and proof
+  Pl->>Pl: Check cp_verify exits 0 and prints YES
   Pl->>Rt: inputs + proof
-  Rt-->>Pl: Groth16 proof (or signature) over claimDigest
+  Rt-->>Pl: Groth16 proof or signed attestation over claimDigest
   Pl->>G: submitVerdict(id, CLEAN, routeProof)
   G->>G: claimDigestOf(id, CLEAN), verifier.verify(...)
   G->>B: payout(id)

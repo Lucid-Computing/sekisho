@@ -1,67 +1,59 @@
 # Sekisho
 
-**Proof-gated bridge withdrawals. An AI model screens each withdrawal, and a Solidity contract acts only on a verified proof of its verdict.**
+**Proof-gated withdrawals for a mock Ethereum bridge.**
 
-> **Sekisho** (関所, *seh-kee-SHOW*) were the checkpoints on the highways of Edo-period Japan, where officials inspected travellers before letting them pass. This Sekisho is a checkpoint for bridge withdrawals: a model inspects each one, and the contract lets it through only with a proof of what the model said.
+Sekisho lets a Solidity contract act on an AI model’s verdict for a specific withdrawal. An accepted `CLEAN` verdict releases funds immediately. An accepted `SUSPICIOUS` verdict locks the withdrawal so the security council can review it.
 
-Status: design. Documents first, code next. Private until the demo is ready.
+Sekisho (関所) takes its name from the checkpoints on Edo-period Japanese highways.
 
-## What it shows
+[Architecture](docs/ARCHITECTURE.md) · [Technical specification](docs/SPEC.md) · [Demo scenarios](#demo-scenarios) · [Roadmap](docs/ROADMAP.md)
 
-A mock ZK-rollup bridge pays withdrawals out on Ethereum. Each one passes the Sekisho gate:
+## How it works
 
-| The model says | With a valid proof, the gate |
-|---|---|
-| CLEAN | releases the withdrawal at once |
-| SUSPICIOUS | locks it for 7 days and alerts the security council |
-| nothing in time | sends it down the 7-day path anyway |
+1. **Queue the withdrawal.** The mock bridge queues an operator-posted withdrawal. `SekishoGate` snapshots features from contract state, including the amount as a share of the bridge balance, recent outflows, withdrawal count and whether the recipient is new.
+2. **Build the request.** The Solidity and Python codecs build the same token sequence from those features and a fixed template. The request binds the verdict to the chain, gate address and withdrawal ID.
+3. **Prove the verdict.** Llama 4 Maverick produces a verdict token. [FlashProve](https://github.com/anthropics/FlashProve) proves that the token is the committed model’s top choice on the prompt under the exact-match policy.
+4. **Check the claim on Ethereum.** The gate builds the expected claim digest from the request, model commitment, configuration and policy. Its configured verifier adapter checks the submission against that digest before the gate can act on the verdict. [Claim format and verifier interface](docs/SPEC.md#25-the-claim)
 
-The model gates speed, not safety: a missing or failed proof only slows a withdrawal down.
+### Verifier routes
 
-How a verdict reaches the contract:
+Posting a full FlashProve proof as calldata would exceed Ethereum’s transaction gas budget. The gate uses the same interface for each verifier route. [Proof size and gas analysis](docs/SPEC.md#27-direct-verification-is-ruled-out)
 
-1. The gate fixes the withdrawal's features from contract state (amount, share of the bridge's balance, recent outflow, counts).
-2. The prompt is a fixed template with those features filled in, built as model token ids. The contract builds the same token sequence itself, so a proof only counts for this withdrawal.
-3. Llama 4 Maverick answers with one token: SUSPICIOUS or CLEAN.
-4. [FlashProve](https://github.com/anthropics/FlashProve) proves that token is the committed model's top choice on that prompt.
-5. A proof of 18.78 MB cannot go on chain, so a small proof that the FlashProve verifier accepted it goes instead (a zkVM wrap, or a clearly labelled attested check while that is built).
-6. The gate checks model, configuration, prompt and verdict, then pays out or locks.
+| Route | What the contract checks |
+| --- | --- |
+| **R1 · zkVM** | A Groth16 proof that the zkVM guest ran the pinned FlashProve verifier and accepted the claim. |
+| **R2 · attested** | A registered verifier service’s signature on the claim digest. This route trusts the signer to run the FlashProve check honestly. |
+| **Anvil · mock** | A configured result for exercising the gate locally. |
 
-## What the proof does and does not show
+The proof-backed route establishes how the verdict was produced. Detector accuracy, feature coverage and resistance to adversarial inputs require separate evaluation. The bridge uses a mock operator and is intended as a demonstration with simulated funds. [Trust boundaries](docs/ARCHITECTURE.md#3-trust-boundaries) · [Classifier evaluation](docs/spikes/S2-dedicated-classifier.md)
 
-It shows that the verdict is the committed model's output on the exact prompt the contract built for this withdrawal. It does not show that the model is a good detector, that the features capture every attack, or that the model resists an attacker who tests withdrawals offline. Those are measured and published, not proved. Details: [PRD § 9](docs/PRD.md#9-what-the-proof-shows-and-what-it-does-not).
+## Demo scenarios
 
-## Documents
+| Scenario | Expected behavior |
+| --- | --- |
+| **D1 · Ordinary withdrawal** | An accepted `CLEAN` verdict releases funds in the verdict transaction. |
+| **D2 · Suspicious withdrawal** | An accepted `SUSPICIOUS` verdict locks the withdrawal for seven days from submission and emits a `Locked` event. The council can cancel it or release it early. |
+| **D3 · Invalid or mismatched submission** | The gate rejects it. The withdrawal stays pending. |
+| **D4 · Silent prover** | After the verdict window, anyone can move the withdrawal to the slow path. Its unlock time is seven days from queueing. |
 
-| Document | What it holds |
-|---|---|
-| [PRD](docs/PRD.md) | Problem, showcase, users, goals, requirements, milestones, risks |
-| [Specification](docs/SPEC.md) | Contracts, codec, claim, verifier routes, pipeline, tests, deployment, binding checklist |
-| [Architecture](docs/ARCHITECTURE.md) | Components, flows, trust boundaries, latency and cost |
-| [Spike S1](docs/spikes/S1-onchain-verifier-route.md) | How the contract checks the proof: zkVM wrap, attested check, native recursion |
-| [Spike S2](docs/spikes/S2-dedicated-classifier.md) | A small dedicated classifier instead of Maverick |
-| [Roadmap](docs/ROADMAP.md) | Formal verification with Verity, classifier v1, live proving, richer inputs |
-| [Decisions](docs/decisions/) | One file per decision |
+The demo design uses precomputed proofs to exercise the on-chain flow. Lock periods and transition rules come from the gate specification. [Product requirements](docs/PRD.md#3-the-showcase) · [State machine](docs/SPEC.md#state-machine)
 
-## Layout
+## Repository guide
 
-```
-contracts/   Foundry: bridge, gate, codec, config, verifier adapters
-pipeline/    Python: watch, encode, prove, check, wrap or attest, submit
-wrapper/     Rust zkVM guest and host (after spike S1)
-app/         Web app: Bridge, Monitor, Council, Inspector, Scenarios
-fixtures/    Scenario inputs and the manifest of proof artifacts (proofs live in releases)
-scripts/     devnet.sh, testnet.sh
-docs/        PRD, spec, architecture, spikes, roadmap, decisions
-```
+| Path | Responsibility |
+| --- | --- |
+| [`contracts/`](contracts/) | Foundry project for the bridge, gate, codec, configuration and verifier adapters. |
+| [`pipeline/`](pipeline/) | Python pipeline that watches withdrawals, encodes requests, checks proofs and submits verdicts. |
+| [`wrapper/`](wrapper/) | Rust zkVM guest and host for the proof-backed route. |
+| [`app/`](app/) | Web interface for withdrawals, monitoring, council actions and claim inspection. |
+| [`fixtures/`](fixtures/) · [`scripts/`](scripts/) | Scenario inputs, proof artifact manifest and deployment tooling. |
+| [`docs/`](docs/) | Requirements, specification, architecture, investigations and [decision records](docs/decisions/). |
 
-## Running it
-
-Nothing runs yet. Milestone M1 adds `scripts/devnet.sh`: Anvil, contracts, seeded deposits, the pipeline in replay mode and the web app, with the four scenarios on buttons.
+For the on-chain verifier tradeoffs, see the [verifier route investigation](docs/spikes/S1-onchain-verifier-route.md). For the contract checks and their negative controls, see the [binding checklist](docs/SPEC.md#9-binding-checklist).
 
 ## Related work
 
-- [FlashProve](https://github.com/anthropics/FlashProve): proofs of LLM inference, used here for Llama 4 Maverick.
-- [Hallmark](https://github.com/AbdelStark/hallmark): proofs of LLM answers and exact classifier decisions; source of the dedicated-classifier candidates.
-- [flashprove-wasm-verifier](https://github.com/AbdelStark/flashprove-wasm-verifier) and [flashprove-bend-verifier](https://github.com/AbdelStark/flashprove-bend-verifier): independent builds of the FlashProve verifier.
-- [Verity](https://github.com/lfglabs-dev/verity): formally verified smart contracts in Lean 4, for the gate's roadmap.
+- [FlashProve](https://github.com/anthropics/FlashProve) provides the inference proof system.
+- [Hallmark](https://github.com/AbdelStark/hallmark) explores proofs of LLM answers and dedicated classifier verdicts.
+- [FlashProve WASM verifier](https://github.com/AbdelStark/flashprove-wasm-verifier) and [FlashProve Bend verifier](https://github.com/AbdelStark/flashprove-bend-verifier) are independent verifier builds.
+- [Verity](https://github.com/lfglabs-dev/verity) is the Lean 4 smart contract framework considered for formal verification of the gate.
