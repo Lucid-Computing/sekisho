@@ -11,6 +11,8 @@
 //! sekisho-wrap selftest --flashprove DIR --cpv-elf ELF --agg-elf ELF --agg-test-elf ELF --work DIR
 //!                       [--pipeline DIR] [--full-size]
 //! sekisho-wrap vk       ELF                                              program key (local setup, no network)
+//! sekisho-wrap params                                                 network balance and prices (read only, no spend)
+//! sekisho-wrap request-info ID...                                     cycles, PGU, base fee, times per request (read only)
 //! sekisho-wrap prove    RUN OUT ... --program-vkey 0x.. [--allow-full-reply] [--dry-run]   refuses without approval
 //! ```
 //!
@@ -176,6 +178,8 @@ pub fn write_inputs(case: &Case, run: &Path) -> Res<()> {
 pub struct Exec {
     pub exit_code: u64,
     pub cycles: u64,
+    /// SP1's prover gas (PGU) estimate, normalized (`ExecutionReport::gas`). None when not computed.
+    pub gas: Option<u64>,
     pub public: Vec<u8>,
     pub seconds: f64,
     pub stdout_tail: String,
@@ -198,7 +202,7 @@ impl Exec {
 
     pub fn json(&self) -> serde_json::Value {
         serde_json::json!({
-            "exit_code": self.exit_code, "cycles": self.cycles, "public_bytes": self.public.len(),
+            "exit_code": self.exit_code, "cycles": self.cycles, "gas": self.gas, "public_bytes": self.public.len(),
             "public_sha256": sha_hex(&self.public), "seconds": self.seconds, "cached": self.cached,
             "last_line": self.last_line(), "stderr_tail": self.stderr_tail,
         })
@@ -223,6 +227,7 @@ pub async fn execute(elf: &[u8], inputs: &[Vec<u8>], cache: Option<&Path>) -> Re
             return Ok(Exec {
                 exit_code: m["exit_code"].as_u64().unwrap_or(u64::MAX),
                 cycles: m["cycles"].as_u64().unwrap_or(0),
+                gas: m["gas"].as_u64(),
                 public,
                 seconds: m["seconds"].as_f64().unwrap_or(0.0),
                 stdout_tail: m["stdout_tail"].as_str().unwrap_or("").into(),
@@ -241,16 +246,22 @@ pub async fn execute(elf: &[u8], inputs: &[Vec<u8>], cache: Option<&Path>) -> Re
     let t = Instant::now();
     let r = client.execute(Elf::from(elf.to_vec()), stdin).stdout(otx).stderr(etx).await;
     let seconds = t.elapsed().as_secs_f64();
-    let (public, exit_code, cycles) = match r {
-        Ok((pv, rep)) => (pv.as_slice().to_vec(), rep.exit_code, rep.total_instruction_count()),
-        Err(e) => (Vec::new(), u64::MAX, {
-            eprintln!("executor error: {e:?}");
-            0
-        }),
+    let (public, exit_code, cycles, gas) = match r {
+        Ok((pv, rep)) => (pv.as_slice().to_vec(), rep.exit_code, rep.total_instruction_count(), rep.gas()),
+        Err(e) => (
+            Vec::new(),
+            u64::MAX,
+            {
+                eprintln!("executor error: {e:?}");
+                0
+            },
+            None,
+        ),
     };
     let out = Exec {
         exit_code,
         cycles,
+        gas,
         public,
         seconds,
         stdout_tail: orx.borrow().clone(),
@@ -462,6 +473,8 @@ async fn main_inner(a: Vec<String>) -> Res<()> {
         Some("selftest") => selftest::run(&a).await,
         Some("vk") if a.len() == 3 => cmd_vk(&a[2]).await,
         Some("prove") => prove::run(&a).await,
+        Some("params") => prove::params().await,
+        Some("request-info") if a.len() >= 3 => prove::request_info(&a[2..]).await,
         _ => Err("usage: see the top of wrapper/host/src/main.rs, or wrapper/README.md".into()),
     }
 }

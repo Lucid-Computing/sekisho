@@ -1,6 +1,7 @@
 """fixtures.py: the manifest and the fixtures backend, on synthetic manifests in a temp directory.
 
-The repository's fixtures/manifest.json lists the M3 release; test_repository_manifest_* check it.
+The repository's fixtures/manifest.json lists the M3 release and the M4 Sepolia release;
+test_repository_manifest_* check it.
 """
 
 from __future__ import annotations
@@ -86,12 +87,34 @@ def test_repository_manifest_matches_the_proved_requests() -> None:
             assert a is not None and a.verdict == verdict
         y = m.companion(stem, "token-file")
         assert y is not None and y.sha256 == hashlib.sha256(bytes(4)).hexdigest()
+    tags = ("m3-proofs-2026-12-04", "m4-sepolia-2026-12-08")
     for a in m.artifacts:
-        assert (
-            a.release_url
-            == f"https://github.com/Lucid-Computing/sekisho/releases/download/m3-proofs-2026-12-04/{a.name}"
-        )
+        tag = tags[1] if a.name.startswith(("sepolia-", "sekisho-gpu-20261207", "SHA256SUMS-m4")) else tags[0]
+        assert a.release_url == f"https://github.com/Lucid-Computing/sekisho/releases/download/{tag}/{a.name}"
         assert a.made_by.get("commit", {}).get("flashprove") == "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+
+
+def test_repository_manifest_matches_the_sepolia_requests() -> None:
+    """Each Sepolia request in the manifest is the committed Sepolia request, with its proof and token file;
+    D1 and D2 also have their wrapped proof (356 bytes, SP1 Groth16 circuit v6.1.0)."""
+    m = Manifest.load(REPO_ROOT / "fixtures" / "manifest.json")
+    sums = {}
+    sepolia = REPO_ROOT / "fixtures" / "score-set" / "sepolia"
+    for line in (sepolia / "sha256sums.txt").read_text().splitlines():
+        digest, name = line.split()
+        sums[name.removesuffix(".req")] = digest
+    for stem, verdict in M3_VERDICTS.items():
+        req = m.request_by_sha256(sums[stem])
+        assert req is not None and req.stem == f"sepolia-{stem}" and req.verdict == verdict
+        for kind in ("proof", "token-file"):
+            a = m.companion(req.stem, kind)
+            assert a is not None and a.verdict == verdict
+        wrapped = m.companion(req.stem, "wrapped-proof")
+        if stem in ("D1", "D2"):
+            assert wrapped is not None and wrapped.verdict == verdict and wrapped.size == 356
+            assert wrapped.made_by["commit"].get("sp1"), "wrapped proofs name their SP1 version"
+        else:
+            assert wrapped is None
 
 
 @pytest.mark.parametrize(

@@ -1,4 +1,5 @@
-//! `sekisho-wrap prove`: wired, NOT RUN. It spends money on the Succinct prover network, so it refuses
+//! `sekisho-wrap prove`: proves on the Succinct prover network (used for the Sepolia D1 and D2 wraps, 8 December
+//! 2026, docs/spikes/S1-results.md). It spends money, so it refuses
 //! unless all of these hold:
 //!
 //! - the flag `--network` (local CPU proving of the stages is out of scope: SP1's CPU prover ran out of
@@ -48,6 +49,54 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
 pub const SPEND_ENV: &str = "SEKISHO_ALLOW_PROVER_SPEND";
+
+/// `sekisho-wrap request-info ID...`: read only, spends nothing. Cycles, gas limit and gas used (PGU), base fee,
+/// max price per PGU and times of each request. The network left deduction and refund empty on every request of
+/// 8 December 2026, so the total cost comes from the balance difference (`params`).
+pub async fn request_info(ids: &[String]) -> Res<()> {
+    if std::env::var("NETWORK_PRIVATE_KEY").is_err() {
+        return Err("NETWORK_PRIVATE_KEY is not set".into());
+    }
+    let client = ProverClient::builder().network().build().await;
+    for id in ids {
+        let b: sp1_sdk::network::B256 = id.parse().map_err(|_| format!("not a request id: {id}"))?;
+        let r = client.get_proof_request(b).await.map_err(|e| format!("details: {e}"))?;
+        let Some(r) = r else {
+            println!("{}", serde_json::json!({"request_id": id, "found": false}));
+            continue;
+        };
+        println!(
+            "{}",
+            serde_json::json!({"request_id": id, "fulfillment_status": r.fulfillment_status,
+                "created_at": r.created_at, "fulfilled_at": r.fulfilled_at, "cycles": r.cycles,
+                "gas_limit": r.gas_limit, "gas_used": r.gas_used, "deduction_amount": r.deduction_amount,
+                "refund_amount": r.refund_amount, "base_fee": r.base_fee, "max_price_per_pgu": r.max_price_per_pgu})
+        );
+    }
+    Ok(())
+}
+
+/// `sekisho-wrap params`: read only, spends nothing. The requester's network balance and the current
+/// auction parameters for compressed and Groth16 requests, in PROVE wei. Needs `NETWORK_PRIVATE_KEY`
+/// (the SDK signs the read with it). Follows ethorhil's `fpe-host params`.
+pub async fn params() -> Res<()> {
+    if std::env::var("NETWORK_PRIVATE_KEY").is_err() {
+        return Err("NETWORK_PRIVATE_KEY is not set".into());
+    }
+    let client = ProverClient::builder().network().build().await;
+    let bal = client.get_balance().await.map_err(|e| format!("balance: {e}"))?;
+    let mut out = serde_json::json!({"balance_wei": bal.to_string()});
+    for (name, mode) in [("compressed", SP1ProofMode::Compressed), ("groth16", SP1ProofMode::Groth16)] {
+        let p = client.get_proof_request_params(mode).await.map_err(|e| format!("params: {e}"))?;
+        let sp1_sdk::network::proto::GetProofRequestParamsResponse::Auction(p) = p else {
+            return Err("not an auction network".into());
+        };
+        out[name] = serde_json::json!({"max_price_per_pgu": p.max_price_per_pgu, "base_fee": p.base_fee,
+            "network_floor_price_per_pgu": p.network_floor_price_per_pgu});
+    }
+    println!("{}", serde_json::to_string_pretty(&out).unwrap());
+    Ok(())
+}
 
 /// The refusal rules, separate so they can be tested without a network.
 pub fn gate(a: &[String], env_value: Option<&str>, key_present: bool) -> Res<()> {
@@ -214,7 +263,11 @@ pub async fn run(a: &[String]) -> Res<()> {
         stdin.write_vec(input);
         let dir = out.join(s);
         let mode = SP1ProofMode::Compressed;
-        proofs.push(prove_one(&client, &cpv, stdin, &dir, mode, stage_gas, price, None, &note).await?);
+        let p = prove_one(&client, &cpv, stdin, &dir, mode, stage_gas, price, None, &note).await?;
+        // Fresh or reused, a stage proof must commit the journal the execute run committed on the case's files
+        // (preflight checked those), or the parent and aggregation requests would be paid for nothing.
+        check_stage_public(s, p.0.public_values.as_slice(), &read(&run.join(format!("{s}.journal")))?)?;
+        proofs.push(p);
     }
     let journals: [Vec<u8>; 4] =
         proofs.iter().map(|p| p.0.public_values.to_vec()).collect::<Vec<_>>().try_into().unwrap();
@@ -260,13 +313,16 @@ async fn prove_one(
     want_vk: Option<&str>,
     note: &serde_json::Value,
 ) -> Res<(SP1ProofWithPublicValues, SP1VerifyingKey)> {
-    if dir.join("request.json").exists() {
-        return Err(format!("{} already has a request; use a new directory", dir.display()));
-    }
     let pk = client.setup(Elf::from(elf.to_vec())).await.map_err(|e| format!("setup: {e:?}"))?;
     let vk = pk.verifying_key().clone();
     if let Some(w) = want_vk {
         check_program_key(&vk.bytes32(), w)?;
+    }
+    if dir.join("receipt.json").exists() && dir.join("proof.bin").exists() {
+        return resume_one(client, elf, dir, mode, vk, note);
+    }
+    if dir.join("request.json").exists() {
+        return Err(format!("{} already has a request and no proof; use a new directory", dir.display()));
     }
     let req = client
         .prove(&pk, stdin)
@@ -295,9 +351,57 @@ async fn prove_one(
     Ok((proof, vk))
 }
 
+/// Reuse a proof an earlier run of `prove` already paid for and saved: same ELF, mode and key, made for the
+/// same run (case, expected claim, aggregation ELF, flags), the public values its receipt records, and it must
+/// verify locally again. `run` then checks a stage proof's public values against RUN's journal. The aggregation
+/// guest would refuse a stale proof anyway (A1 to A12); these checks stop the spend on one before it starts.
+fn resume_one(
+    client: &sp1_sdk::NetworkProver,
+    elf: &[u8],
+    dir: &Path,
+    mode: SP1ProofMode,
+    vk: SP1VerifyingKey,
+    note: &serde_json::Value,
+) -> Res<(SP1ProofWithPublicValues, SP1VerifyingKey)> {
+    let rec: serde_json::Value =
+        serde_json::from_slice(&read(&dir.join("receipt.json"))?).map_err(|e| format!("receipt: {e}"))?;
+    check_receipt(&rec, &sha_hex(elf), &format!("{mode:?}"), &vk.bytes32(), note)
+        .map_err(|e| format!("{}: {e}; use a new OUTDIR", dir.display()))?;
+    let proof = SP1ProofWithPublicValues::load(dir.join("proof.bin")).map_err(|e| format!("load: {e:?}"))?;
+    if rec["public_sha256"] != sha_hex(proof.public_values.as_slice()) {
+        return Err(format!("{}: the saved proof's public values differ from its receipt", dir.display()));
+    }
+    client.verify(&proof, &vk, None).map_err(|e| format!("local verification of the saved proof failed: {e:?}"))?;
+    println!("reusing the proof in {} (request {})", dir.display(), rec["request_id"]);
+    Ok((proof, vk))
+}
+
+/// A saved receipt may be reused only for the same ELF, mode, key and run note.
+fn check_receipt(rec: &serde_json::Value, elf_sha: &str, mode: &str, vk: &str, note: &serde_json::Value) -> Res<()> {
+    if rec["elf_sha256"] != elf_sha || rec["mode"] != mode || rec["vk_bytes32"] != vk {
+        return Err("the saved proof is for another ELF, mode or key".into());
+    }
+    if &rec["run"] != note {
+        return Err("the saved proof belongs to another run (case, claim, aggregation ELF or flags)".into());
+    }
+    Ok(())
+}
+
+/// A stage proof must commit exactly the journal of RUN's execute-mode run.
+fn check_stage_public(stage: &str, public: &[u8], journal: &[u8]) -> Res<()> {
+    if public != journal {
+        return Err(format!(
+            "the {stage} proof commits other public values than RUN/{stage}.journal: OUTDIR holds a proof of another run; use a new OUTDIR"
+        ));
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
-    use super::{check_journal_files, check_program_key, check_stage_inputs, gate, parse_vkey};
+    use super::{
+        check_journal_files, check_program_key, check_receipt, check_stage_inputs, check_stage_public, gate, parse_vkey,
+    };
     use crate::{write_inputs, Case};
     use sekisho_wrap_core::input::STAGES;
     use sekisho_wrap_core::journal::{FileEntry, Journal};
@@ -305,6 +409,24 @@ mod tests {
 
     fn a(x: &[&str]) -> Vec<String> {
         x.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn reuse_refuses_a_receipt_of_another_run_or_build() {
+        let note = serde_json::json!({"expected_claim_digest": "0x01", "allow_full_reply": false});
+        let rec = serde_json::json!({"elf_sha256": "aa", "mode": "Compressed", "vk_bytes32": "0x02", "run": note});
+        assert!(check_receipt(&rec, "aa", "Compressed", "0x02", &note).is_ok());
+        assert!(check_receipt(&rec, "bb", "Compressed", "0x02", &note).is_err(), "other ELF");
+        assert!(check_receipt(&rec, "aa", "Groth16", "0x02", &note).is_err(), "other mode");
+        assert!(check_receipt(&rec, "aa", "Compressed", "0x03", &note).is_err(), "other key");
+        let other = serde_json::json!({"expected_claim_digest": "0x09", "allow_full_reply": false});
+        assert!(check_receipt(&rec, "aa", "Compressed", "0x02", &other).is_err(), "other run");
+    }
+
+    #[test]
+    fn a_stage_proof_must_commit_the_run_journal() {
+        assert!(check_stage_public("key", b"journal", b"journal").is_ok());
+        assert!(check_stage_public("key", b"journal", b"journal2").is_err());
     }
 
     #[test]

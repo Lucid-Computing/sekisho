@@ -18,7 +18,8 @@ CONTRACT_DEPS := contracts/lib/forge-std contracts/lib/sp1-contracts
 
 # The gas snapshot leaves out fuzz tests: their mean gas depends on the sampled inputs, and forge's input
 # dictionary does not give the same samples on every run even with a fixed seed. forge test still runs them.
-SNAPSHOT_FILTER := --no-match-test testFuzz
+# RealWrapSepolia needs the wrapped proofs from the release (fixtures/wrapped/, git-ignored) and skips without them.
+SNAPSHOT_FILTER := --no-match-test testFuzz --no-match-contract RealWrapSepolia
 
 contracts: $(CONTRACT_DEPS)
 	cd contracts && forge fmt --check
