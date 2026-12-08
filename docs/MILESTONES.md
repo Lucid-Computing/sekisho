@@ -85,7 +85,7 @@ Owner approval, given 2026-12-04: up to $60 on `h200x2`, `SEKISHO_FIT_DIFFERS=st
 
 ## M4. SP1 wrap on chain
 
-Status: tasks 1, 2 and 4 are done, and task 5 in part. The real wrapped D1 and D2 proofs pass `submitVerdict` in `contracts/test/verifier/RealWrapSepolia.t.sol`. The test deploys the whole stack fresh (CREATE3 path, chain id 11155111) and uses no contract already on Sepolia. Its 15 tests pass locally and with `--fork-url` on Sepolia (forge 1.8.6, Apple M3 Max, 2026-12-08, working tree on 14c929d plus the commit that adds this test). In-test gas, measured around the `submitVerdict` call and not a full transaction: 469,466 for D1 (CLEAN, fast-path release) and 314,038 for D2 (SUSPICIOUS, lock). The test is not in `.gas-snapshot`: it needs the release files and skips without them. The proofs are refused for every mismatch tested; the template, config epoch and policy bindings were not tested with the real proofs. The two wraps cost 217.2 PROVE together on the Succinct prover network, 2026-12-08 ([S1-results § Cost](spikes/S1-results.md#cost)). Left: the end-to-end proof of the small upstream example with the test build (task 3); the rest of task 5, that is the guest in execute mode on D2-w1 to D2-w4 and on an altered copy of a real Sepolia proof, compared with native `cp_verify` (the tamper checks of 2026-12-04 used the small example and synthetic inputs); and publishing the release `m4-sepolia-2026-12-08` (task 6), prepared locally but not published. Details in [S1-results](spikes/S1-results.md#real-wraps-sepolia-d1-and-d2).
+Status: tasks 1, 2 and 4 are done, and task 5 in part. The real wrapped D1 and D2 proofs pass `submitVerdict` in `contracts/test/verifier/RealWrapSepolia.t.sol`. The test deploys the whole stack fresh (CREATE3 path, chain id 11155111) and uses no contract already on Sepolia. Its 15 tests pass locally and with `--fork-url` on Sepolia (forge 1.8.6, Apple M3 Max, 2026-12-08, working tree on 14c929d plus the commit that adds this test). In-test gas, measured around the `submitVerdict` call and not a full transaction: 469,466 for D1 (CLEAN, fast-path release) and 314,038 for D2 (SUSPICIOUS, lock). The test is not in `.gas-snapshot`: it needs the release files and skips without them. The proofs are refused for every mismatch tested; the template, config epoch and policy bindings were not tested with the real proofs. The two wraps cost 217.2 PROVE together on the Succinct prover network, 2026-12-08 ([S1-results § Cost](spikes/S1-results.md#cost)). Left: the end-to-end proof of the small upstream example with the test build (task 3); the rest of task 5, that is the guest in execute mode on D2-w1 to D2-w4 and on an altered copy of a real Sepolia proof, compared with native `cp_verify` (the tamper checks of 2026-12-04 used the small example and synthetic inputs); Task 6 is done: the release [`m4-sepolia-2026-12-08`](https://github.com/Lucid-Computing/sekisho/releases/tag/m4-sepolia-2026-12-08) is published (2026-12-08, 26 files, sha256 checked against `fixtures/manifest.json` after upload). Details in [S1-results](spikes/S1-results.md#real-wraps-sepolia-d1-and-d2).
 
 Owner decision, 2026-12-07: wrap only two proofs, made once for the Sepolia domain, instead of wrapping the M3 devnet proofs and then new Sepolia ones. The request binds chain id, gate and withdrawal id, so the M3 proofs (chain 31337, the devnet gate) can never serve Sepolia. The gates of the public demo now come from the CREATE3 path, so their addresses are known before the deployment ([SPEC § 8](SPEC.md#8-deployment)). A second GPU session proves D1 and D2 on that domain, and the same wrapped proofs serve the local rehearsal on a fork of Sepolia and the live demo. The proving route is the Succinct prover network (estimate and comparison with a rented GPU: owner discussion of 2026-12-07).
 
@@ -107,22 +107,22 @@ Done when:
 
 Owner approvals given: the second GPU session on 2026-12-07 (`h200x2`, 6 h job timeout, cap $60), and prover network spend for the wraps on 2026-12-08, with no ceiling, paid from a deposit of 500 PROVE.
 
-Approval still needed: publishing the release `m4-sepolia-2026-12-08`, and the Sepolia deployment (M6).
+Owner approval of 2026-12-08: publishing the release. Approval still needed: the Sepolia deployment (M6).
 
 ## M5. End to end on Anvil
 
-Status: tasks 1, 3 and 4 are done, and task 2 runs on the labelled mock route (`MockVerifier`, Anvil only): `make scenarios` and `make app-e2e` pass D1 to D4. The M3 release is published, but its devnet proofs will not be wrapped (owner decision of 2026-12-07, see M4). The only wrapped proofs, D1 and D2 from M4, bind the Sepolia domain (chain id 11155111, the CREATE3 gates). They cannot pass on the devnet, which runs at chain id 31337 (`scripts/devnet.sh`). So no existing or planned proof meets the done-when below on Anvil. Whether M5's real route moves to a fork of Sepolia is an open owner decision; until then the done-when stays as written.
+Status: tasks 1, 3 and 4 are done, and task 2 runs on the labelled mock route (`MockVerifier`, Anvil only): `make scenarios` and `make app-e2e` pass D1 to D4. The M3 release is published, but its devnet proofs will not be wrapped (owner decision of 2026-12-07, see M4). The only wrapped proofs, D1 and D2 from M4, bind the Sepolia domain (chain id 11155111, the CREATE3 gates). They cannot pass on the devnet, which runs at chain id 31337 (`scripts/devnet.sh`). So the real route moves to a local fork of Sepolia (owner decision of 2026-12-09): Anvil forked from Sepolia keeps chain id 11155111, so the CREATE3 gates and the wrapped proofs hold there. The mock route stays on the devnet.
 
 Tasks:
 
 1. Pipeline: `watch.py`, `features.py`, `prove.py`, `wrap.py`, `submit.py`, `fixtures.py` (replay mode), `status.py`, the keeper that calls `escalate`, and `cli.py`. Until wrapped proofs exist, a `mock` backend stands in for the prover on Anvil with `MockVerifier`, labelled "not verified by proof" everywhere ([SPEC § 3](SPEC.md#3-pipeline)).
-2. Scenarios D1 to D4 from the CLI on Anvil (`make scenarios`), first on the mock route, then with `ZkVmVerifier` and the precomputed proofs (`SEKISHO_BACKEND=fixtures`).
+2. Scenarios D1 to D4 from the CLI on Anvil (`make scenarios`) on the mock route. The real route: D1 and D2 with `ZkVmVerifier` and the wrapped proofs, on a local fork of Sepolia, with the same script as the Sepolia deployment (M6 task 2).
 3. Web app: Bridge, Monitor, Council, Inspector, Scenarios.
 4. Playwright tests that run D1 to D4 from the app (`make app-e2e`). `make app` and `make check`.
 
 Done when:
 
-- One command runs D1 to D4 from the CLI, with `ZkVmVerifier` and the precomputed proofs.
+- One command runs D1 to D4 from the CLI on the mock route, and one command runs D1 and D2 with `ZkVmVerifier` and the wrapped proofs on a local fork of Sepolia.
 - The same four scenarios pass from the app in Playwright.
 
 Approval needed: none.
