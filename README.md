@@ -52,7 +52,7 @@ make app-e2e      # D1 to D4 from the web app in Playwright
 make devnet       # Anvil with the stack deployed; then see app/README.md
 ```
 
-The local devnet uses a mock verifier today: its verdicts are labelled "not verified by proof". FlashProve proofs of the D1 and D2 verdicts from the real Maverick weights now exist, and native `cp_verify` accepts them (M3). The gate cannot check them on chain until the SP1 wrap is done ([milestones](docs/MILESTONES.md), [S1 results](docs/spikes/S1-results.md)).
+The local devnet uses a mock verifier today: its verdicts are labelled "not verified by proof". FlashProve proofs of the D1 and D2 verdicts for the Sepolia chain ID, from the real Maverick weights, are wrapped in SP1 Groth16 proofs (M4). A Foundry test deploys a fresh gate with SP1's v6.1.0 Groth16 verifier: `submitVerdict` accepts both proofs and refuses each mismatch the test tries ([S1 results](docs/spikes/S1-results.md#real-wraps-sepolia-d1-and-d2)). Nothing is deployed on a public chain yet ([milestones](docs/MILESTONES.md)).
 
 For the on-chain proof route, see the [proof route notes](docs/spikes/S1-onchain-verifier-route.md). For the contract checks and their negative controls, see the [binding checklist](docs/SPEC.md#9-binding-checklist).
 

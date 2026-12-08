@@ -16,7 +16,7 @@
       "host": "owner or provider, machine name, GPU, CPU, host memory",
       "date": "UTC, ISO 8601, e.g. 2026-12-04T10:00:00Z"
     },
-    "verdict": "optional, for request, proof and token-file entries: the gate's verdict, CLEAN or SUSPICIOUS (Verdict.Suspicious; the token at P is FLAG)"
+    "verdict": "optional, on request, proof, token-file and wrapped-proof entries, and on log entries tied to one case: the gate's verdict, CLEAN or SUSPICIOUS (Verdict.Suspicious; the token at P is FLAG)"
   },
   "artifacts": [
     {
@@ -477,6 +477,478 @@
         "dirty": true,
         "host": "owner's machine (Apple M3 Max, macOS 15), from the files above",
         "date": "2026-12-04T18:14:03Z"
+      }
+    },
+    {
+      "name": "sepolia-D1.proof",
+      "kind": "proof",
+      "sha256": "ea3434f8aae82f2fca2f04e435ffd458f3bb7ead27349233a747693b471051d4",
+      "size": 18758604,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m4-sepolia-2026-12-08/sepolia-D1.proof",
+      "made_by": {
+        "command": "HOME=/home/sekisho/sekisho-gpu/prove/run.1/home TMPDIR=/home/sekisho/sekisho-gpu/prove/run.1/tmp /home/sekisho/sekisho-gpu/flashprove/prover/build/hc/cp_prove -isk /home/sekisho/sekisho-gpu/work/commitment.1/isk -public-weights /home/sekisho/sekisho-gpu/flashprove/examples/maverick/public-seed.bin -in /home/sekisho/sekisho-gpu/prove/run.1/in -out /home/sekisho/sekisho-gpu/prove/run.1/out -in-step 1 -memory lean",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "Hugging Face Jobs, flavor h200x2, host j-0xchqrles-6b16cca9c52f69592717b0c0-na02ad01-2f312-lf68g, GPU GPU-aa558b5b-aa85-b0ac-72c3-098c0deeafca; GPU NVIDIA H200, 143771 MiB, 580.196.07, 96.00.D9.00.02, 9.0; CPU INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.10GHz x 224; 3119 GB host memory, 720 GB container memory limit",
+        "date": "2026-12-07T16:32:44Z"
+      },
+      "verdict": "CLEAN"
+    },
+    {
+      "name": "sepolia-D1.y",
+      "kind": "token-file",
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "size": 4,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m4-sepolia-2026-12-08/sepolia-D1.y",
+      "made_by": {
+        "command": "HOME=/home/sekisho/sekisho-gpu/prove/run.1/home TMPDIR=/home/sekisho/sekisho-gpu/prove/run.1/tmp /home/sekisho/sekisho-gpu/flashprove/prover/build/hc/cp_prove -isk /home/sekisho/sekisho-gpu/work/commitment.1/isk -public-weights /home/sekisho/sekisho-gpu/flashprove/examples/maverick/public-seed.bin -in /home/sekisho/sekisho-gpu/prove/run.1/in -out /home/sekisho/sekisho-gpu/prove/run.1/out -in-step 1 -memory lean",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "Hugging Face Jobs, flavor h200x2, host j-0xchqrles-6b16cca9c52f69592717b0c0-na02ad01-2f312-lf68g, GPU GPU-aa558b5b-aa85-b0ac-72c3-098c0deeafca; GPU NVIDIA H200, 143771 MiB, 580.196.07, 96.00.D9.00.02, 9.0; CPU INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.10GHz x 224; 3119 GB host memory, 720 GB container memory limit",
+        "date": "2026-12-07T16:32:44Z"
+      },
+      "verdict": "CLEAN"
+    },
+    {
+      "name": "sepolia-D1.req",
+      "kind": "request",
+      "sha256": "eba3c7a7ace9370793d6653069801885ce76373e47eb90a1b742e0381bfda67e",
+      "size": 4104,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m4-sepolia-2026-12-08/sepolia-D1.req",
+      "made_by": {
+        "command": "make score-set (cd pipeline && uv run python -m sekisho.score_set build)",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "the machine that ran make score-set and staged the job (scripts/gpu/hf/stage.sh)",
+        "date": "2026-12-07T15:11:22Z"
+      },
+      "verdict": "CLEAN"
+    },
+    {
+      "name": "sepolia-D2-w1.proof",
+      "kind": "proof",
+      "sha256": "d7374c7081b1cc44dbe3129fa2f06cd2a78fb049b5473f031df20132e4902a53",
+      "size": 18766652,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m4-sepolia-2026-12-08/sepolia-D2-w1.proof",
+      "made_by": {
+        "command": "HOME=/home/sekisho/sekisho-gpu/prove/run.1/home TMPDIR=/home/sekisho/sekisho-gpu/prove/run.1/tmp /home/sekisho/sekisho-gpu/flashprove/prover/build/hc/cp_prove -isk /home/sekisho/sekisho-gpu/work/commitment.1/isk -public-weights /home/sekisho/sekisho-gpu/flashprove/examples/maverick/public-seed.bin -in /home/sekisho/sekisho-gpu/prove/run.1/in -out /home/sekisho/sekisho-gpu/prove/run.1/out -in-step 1 -memory lean",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "Hugging Face Jobs, flavor h200x2, host j-0xchqrles-6b16cca9c52f69592717b0c0-na02ad01-2f312-lf68g, GPU GPU-aa558b5b-aa85-b0ac-72c3-098c0deeafca; GPU NVIDIA H200, 143771 MiB, 580.196.07, 96.00.D9.00.02, 9.0; CPU INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.10GHz x 224; 3119 GB host memory, 720 GB container memory limit",
+        "date": "2026-12-07T16:32:44Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "sepolia-D2-w1.y",
+      "kind": "token-file",
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "size": 4,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m4-sepolia-2026-12-08/sepolia-D2-w1.y",
+      "made_by": {
+        "command": "HOME=/home/sekisho/sekisho-gpu/prove/run.1/home TMPDIR=/home/sekisho/sekisho-gpu/prove/run.1/tmp /home/sekisho/sekisho-gpu/flashprove/prover/build/hc/cp_prove -isk /home/sekisho/sekisho-gpu/work/commitment.1/isk -public-weights /home/sekisho/sekisho-gpu/flashprove/examples/maverick/public-seed.bin -in /home/sekisho/sekisho-gpu/prove/run.1/in -out /home/sekisho/sekisho-gpu/prove/run.1/out -in-step 1 -memory lean",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "Hugging Face Jobs, flavor h200x2, host j-0xchqrles-6b16cca9c52f69592717b0c0-na02ad01-2f312-lf68g, GPU GPU-aa558b5b-aa85-b0ac-72c3-098c0deeafca; GPU NVIDIA H200, 143771 MiB, 580.196.07, 96.00.D9.00.02, 9.0; CPU INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.10GHz x 224; 3119 GB host memory, 720 GB container memory limit",
+        "date": "2026-12-07T16:32:44Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "sepolia-D2-w1.req",
+      "kind": "request",
+      "sha256": "76bed84dceec596b12c72017a0197ef83185429bb1875575a97c13504bece6bb",
+      "size": 4104,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m4-sepolia-2026-12-08/sepolia-D2-w1.req",
+      "made_by": {
+        "command": "make score-set (cd pipeline && uv run python -m sekisho.score_set build)",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "the machine that ran make score-set and staged the job (scripts/gpu/hf/stage.sh)",
+        "date": "2026-12-07T15:11:22Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "sepolia-D2-w2.proof",
+      "kind": "proof",
+      "sha256": "2c73b8bcbc8b3014c24ce4bcfb3bec4faf742a6cc6cc395eb5ec7611319fd1f4",
+      "size": 18776924,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m4-sepolia-2026-12-08/sepolia-D2-w2.proof",
+      "made_by": {
+        "command": "HOME=/home/sekisho/sekisho-gpu/prove/run.1/home TMPDIR=/home/sekisho/sekisho-gpu/prove/run.1/tmp /home/sekisho/sekisho-gpu/flashprove/prover/build/hc/cp_prove -isk /home/sekisho/sekisho-gpu/work/commitment.1/isk -public-weights /home/sekisho/sekisho-gpu/flashprove/examples/maverick/public-seed.bin -in /home/sekisho/sekisho-gpu/prove/run.1/in -out /home/sekisho/sekisho-gpu/prove/run.1/out -in-step 1 -memory lean",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "Hugging Face Jobs, flavor h200x2, host j-0xchqrles-6b16cca9c52f69592717b0c0-na02ad01-2f312-lf68g, GPU GPU-aa558b5b-aa85-b0ac-72c3-098c0deeafca; GPU NVIDIA H200, 143771 MiB, 580.196.07, 96.00.D9.00.02, 9.0; CPU INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.10GHz x 224; 3119 GB host memory, 720 GB container memory limit",
+        "date": "2026-12-07T16:32:44Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "sepolia-D2-w2.y",
+      "kind": "token-file",
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "size": 4,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m4-sepolia-2026-12-08/sepolia-D2-w2.y",
+      "made_by": {
+        "command": "HOME=/home/sekisho/sekisho-gpu/prove/run.1/home TMPDIR=/home/sekisho/sekisho-gpu/prove/run.1/tmp /home/sekisho/sekisho-gpu/flashprove/prover/build/hc/cp_prove -isk /home/sekisho/sekisho-gpu/work/commitment.1/isk -public-weights /home/sekisho/sekisho-gpu/flashprove/examples/maverick/public-seed.bin -in /home/sekisho/sekisho-gpu/prove/run.1/in -out /home/sekisho/sekisho-gpu/prove/run.1/out -in-step 1 -memory lean",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "Hugging Face Jobs, flavor h200x2, host j-0xchqrles-6b16cca9c52f69592717b0c0-na02ad01-2f312-lf68g, GPU GPU-aa558b5b-aa85-b0ac-72c3-098c0deeafca; GPU NVIDIA H200, 143771 MiB, 580.196.07, 96.00.D9.00.02, 9.0; CPU INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.10GHz x 224; 3119 GB host memory, 720 GB container memory limit",
+        "date": "2026-12-07T16:32:44Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "sepolia-D2-w2.req",
+      "kind": "request",
+      "sha256": "4cafbec0713f8c5899a482e43cc2301c8513c6f29a6546fe0aac02ad8919864e",
+      "size": 4104,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m4-sepolia-2026-12-08/sepolia-D2-w2.req",
+      "made_by": {
+        "command": "make score-set (cd pipeline && uv run python -m sekisho.score_set build)",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "the machine that ran make score-set and staged the job (scripts/gpu/hf/stage.sh)",
+        "date": "2026-12-07T15:11:22Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "sepolia-D2-w3.proof",
+      "kind": "proof",
+      "sha256": "fae1db9de21c9d94fc4d7ce277e45d0b9a6d25b65760d8c5a5e3e8ba7100f12d",
+      "size": 18769084,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m4-sepolia-2026-12-08/sepolia-D2-w3.proof",
+      "made_by": {
+        "command": "HOME=/home/sekisho/sekisho-gpu/prove/run.1/home TMPDIR=/home/sekisho/sekisho-gpu/prove/run.1/tmp /home/sekisho/sekisho-gpu/flashprove/prover/build/hc/cp_prove -isk /home/sekisho/sekisho-gpu/work/commitment.1/isk -public-weights /home/sekisho/sekisho-gpu/flashprove/examples/maverick/public-seed.bin -in /home/sekisho/sekisho-gpu/prove/run.1/in -out /home/sekisho/sekisho-gpu/prove/run.1/out -in-step 1 -memory lean",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "Hugging Face Jobs, flavor h200x2, host j-0xchqrles-6b16cca9c52f69592717b0c0-na02ad01-2f312-lf68g, GPU GPU-aa558b5b-aa85-b0ac-72c3-098c0deeafca; GPU NVIDIA H200, 143771 MiB, 580.196.07, 96.00.D9.00.02, 9.0; CPU INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.10GHz x 224; 3119 GB host memory, 720 GB container memory limit",
+        "date": "2026-12-07T16:32:44Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "sepolia-D2-w3.y",
+      "kind": "token-file",
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "size": 4,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m4-sepolia-2026-12-08/sepolia-D2-w3.y",
+      "made_by": {
+        "command": "HOME=/home/sekisho/sekisho-gpu/prove/run.1/home TMPDIR=/home/sekisho/sekisho-gpu/prove/run.1/tmp /home/sekisho/sekisho-gpu/flashprove/prover/build/hc/cp_prove -isk /home/sekisho/sekisho-gpu/work/commitment.1/isk -public-weights /home/sekisho/sekisho-gpu/flashprove/examples/maverick/public-seed.bin -in /home/sekisho/sekisho-gpu/prove/run.1/in -out /home/sekisho/sekisho-gpu/prove/run.1/out -in-step 1 -memory lean",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "Hugging Face Jobs, flavor h200x2, host j-0xchqrles-6b16cca9c52f69592717b0c0-na02ad01-2f312-lf68g, GPU GPU-aa558b5b-aa85-b0ac-72c3-098c0deeafca; GPU NVIDIA H200, 143771 MiB, 580.196.07, 96.00.D9.00.02, 9.0; CPU INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.10GHz x 224; 3119 GB host memory, 720 GB container memory limit",
+        "date": "2026-12-07T16:32:44Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "sepolia-D2-w3.req",
+      "kind": "request",
+      "sha256": "646b5a0989ba65d96565b477142f3e887ec255769cafa7b38020c0a8c422af6e",
+      "size": 4104,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m4-sepolia-2026-12-08/sepolia-D2-w3.req",
+      "made_by": {
+        "command": "make score-set (cd pipeline && uv run python -m sekisho.score_set build)",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "the machine that ran make score-set and staged the job (scripts/gpu/hf/stage.sh)",
+        "date": "2026-12-07T15:11:22Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "sepolia-D2-w4.proof",
+      "kind": "proof",
+      "sha256": "12e94ee58178087ab1a96c1c1fdf882105cc393b552e6224427a5bdc0efe81a5",
+      "size": 18767900,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m4-sepolia-2026-12-08/sepolia-D2-w4.proof",
+      "made_by": {
+        "command": "HOME=/home/sekisho/sekisho-gpu/prove/run.1/home TMPDIR=/home/sekisho/sekisho-gpu/prove/run.1/tmp /home/sekisho/sekisho-gpu/flashprove/prover/build/hc/cp_prove -isk /home/sekisho/sekisho-gpu/work/commitment.1/isk -public-weights /home/sekisho/sekisho-gpu/flashprove/examples/maverick/public-seed.bin -in /home/sekisho/sekisho-gpu/prove/run.1/in -out /home/sekisho/sekisho-gpu/prove/run.1/out -in-step 1 -memory lean",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "Hugging Face Jobs, flavor h200x2, host j-0xchqrles-6b16cca9c52f69592717b0c0-na02ad01-2f312-lf68g, GPU GPU-aa558b5b-aa85-b0ac-72c3-098c0deeafca; GPU NVIDIA H200, 143771 MiB, 580.196.07, 96.00.D9.00.02, 9.0; CPU INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.10GHz x 224; 3119 GB host memory, 720 GB container memory limit",
+        "date": "2026-12-07T16:32:44Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "sepolia-D2-w4.y",
+      "kind": "token-file",
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "size": 4,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m4-sepolia-2026-12-08/sepolia-D2-w4.y",
+      "made_by": {
+        "command": "HOME=/home/sekisho/sekisho-gpu/prove/run.1/home TMPDIR=/home/sekisho/sekisho-gpu/prove/run.1/tmp /home/sekisho/sekisho-gpu/flashprove/prover/build/hc/cp_prove -isk /home/sekisho/sekisho-gpu/work/commitment.1/isk -public-weights /home/sekisho/sekisho-gpu/flashprove/examples/maverick/public-seed.bin -in /home/sekisho/sekisho-gpu/prove/run.1/in -out /home/sekisho/sekisho-gpu/prove/run.1/out -in-step 1 -memory lean",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "Hugging Face Jobs, flavor h200x2, host j-0xchqrles-6b16cca9c52f69592717b0c0-na02ad01-2f312-lf68g, GPU GPU-aa558b5b-aa85-b0ac-72c3-098c0deeafca; GPU NVIDIA H200, 143771 MiB, 580.196.07, 96.00.D9.00.02, 9.0; CPU INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.10GHz x 224; 3119 GB host memory, 720 GB container memory limit",
+        "date": "2026-12-07T16:32:44Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "sepolia-D2-w4.req",
+      "kind": "request",
+      "sha256": "b6bc7f04b7e44049d587926832b72c5eaa952f20a726ec811e16cef432c11536",
+      "size": 4104,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m4-sepolia-2026-12-08/sepolia-D2-w4.req",
+      "made_by": {
+        "command": "make score-set (cd pipeline && uv run python -m sekisho.score_set build)",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "the machine that ran make score-set and staged the job (scripts/gpu/hf/stage.sh)",
+        "date": "2026-12-07T15:11:22Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "sepolia-D2.proof",
+      "kind": "proof",
+      "sha256": "f6d88cde3e64b52c9dfad89ae7f2d5c146d8d7fdb00c33a7f4d584c93d620e30",
+      "size": 18771964,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m4-sepolia-2026-12-08/sepolia-D2.proof",
+      "made_by": {
+        "command": "HOME=/home/sekisho/sekisho-gpu/prove/run.1/home TMPDIR=/home/sekisho/sekisho-gpu/prove/run.1/tmp /home/sekisho/sekisho-gpu/flashprove/prover/build/hc/cp_prove -isk /home/sekisho/sekisho-gpu/work/commitment.1/isk -public-weights /home/sekisho/sekisho-gpu/flashprove/examples/maverick/public-seed.bin -in /home/sekisho/sekisho-gpu/prove/run.1/in -out /home/sekisho/sekisho-gpu/prove/run.1/out -in-step 1 -memory lean",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "Hugging Face Jobs, flavor h200x2, host j-0xchqrles-6b16cca9c52f69592717b0c0-na02ad01-2f312-lf68g, GPU GPU-aa558b5b-aa85-b0ac-72c3-098c0deeafca; GPU NVIDIA H200, 143771 MiB, 580.196.07, 96.00.D9.00.02, 9.0; CPU INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.10GHz x 224; 3119 GB host memory, 720 GB container memory limit",
+        "date": "2026-12-07T16:32:44Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "sepolia-D2.y",
+      "kind": "token-file",
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "size": 4,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m4-sepolia-2026-12-08/sepolia-D2.y",
+      "made_by": {
+        "command": "HOME=/home/sekisho/sekisho-gpu/prove/run.1/home TMPDIR=/home/sekisho/sekisho-gpu/prove/run.1/tmp /home/sekisho/sekisho-gpu/flashprove/prover/build/hc/cp_prove -isk /home/sekisho/sekisho-gpu/work/commitment.1/isk -public-weights /home/sekisho/sekisho-gpu/flashprove/examples/maverick/public-seed.bin -in /home/sekisho/sekisho-gpu/prove/run.1/in -out /home/sekisho/sekisho-gpu/prove/run.1/out -in-step 1 -memory lean",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "Hugging Face Jobs, flavor h200x2, host j-0xchqrles-6b16cca9c52f69592717b0c0-na02ad01-2f312-lf68g, GPU GPU-aa558b5b-aa85-b0ac-72c3-098c0deeafca; GPU NVIDIA H200, 143771 MiB, 580.196.07, 96.00.D9.00.02, 9.0; CPU INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.10GHz x 224; 3119 GB host memory, 720 GB container memory limit",
+        "date": "2026-12-07T16:32:44Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "sepolia-D2.req",
+      "kind": "request",
+      "sha256": "f804a30b9415b6e718cee3196db2e6da4587c5a0120c167415ac81f0d4382aa3",
+      "size": 4104,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m4-sepolia-2026-12-08/sepolia-D2.req",
+      "made_by": {
+        "command": "make score-set (cd pipeline && uv run python -m sekisho.score_set build)",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "the machine that ran make score-set and staged the job (scripts/gpu/hf/stage.sh)",
+        "date": "2026-12-07T15:11:22Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "sekisho-gpu-20261207T163244Z.tar",
+      "kind": "log",
+      "sha256": "693afd1da980ef5d116862df4d51e5a454b99e7f5074ba7b69bbee500c0b496a",
+      "size": 138711040,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m4-sepolia-2026-12-08/sekisho-gpu-20261207T163244Z.tar",
+      "made_by": {
+        "command": "scripts/gpu/70_collect.sh (run by scripts/gpu/hf/job.sh)",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "Hugging Face Jobs, flavor h200x2, host j-0xchqrles-6b16cca9c52f69592717b0c0-na02ad01-2f312-lf68g, GPU GPU-aa558b5b-aa85-b0ac-72c3-098c0deeafca; GPU NVIDIA H200, 143771 MiB, 580.196.07, 96.00.D9.00.02, 9.0; CPU INTEL(R) XEON(R) PLATINUM 8581C CPU @ 2.10GHz x 224; 3119 GB host memory, 720 GB container memory limit",
+        "date": "2026-12-07T16:32:44Z"
+      }
+    },
+    {
+      "name": "sepolia-D1.groth16",
+      "kind": "wrapped-proof",
+      "sha256": "9399279947eff17a73051a44240b14d4e61a53663d24a9bd6ab3123915173d27",
+      "size": 356,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m4-sepolia-2026-12-08/sepolia-D1.groth16",
+      "made_by": {
+        "command": "cd ../sekisho-deps/m3-sepolia-run-20261207T151143Z && sekisho-wrap prove runs/D1 wrap/D1 --network --owner-approved-spend --cpv-elf $SEKISHO_CPV_ELF --agg-elf $REPO/wrapper/build/reproducible/sekisho-agg.elf --case cases/D1 --program-vkey 0x0018dc82fc9c39b2670d1b0af642f7c0e07a6ce1b2a7319fcf7f7a654ef8fd3a --stage-gas-limit 300000000000 --agg-gas-limit 1000000000 --max-price-per-pgu 1120000000 (cpv.elf sha256 b61e2472...d30a, sekisho-agg.elf sha256 83e8e923...021b); then the bytes of the \"proof\" field of sepolia-D1.wrapped.json (selector, then the encoded proof: what submitVerdict takes)",
+        "commit": {
+          "sekisho": "14c929d37892f137ab74dc9b459e5f1a77f3f582",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c",
+          "sp1": "sp1-sdk 6.10.0, Groth16 circuit v6.1.0"
+        },
+        "dirty": true,
+        "host": "Succinct prover network (mainnet auction), requester 0x6706fE19D442eec5D68FbbdD302F01CBe2F44503; host sekisho-wrap on the owner's machine (Apple M3 Max, macOS 15); the host had uncommitted changes (gas records; for D2's second run, reuse of saved stage proofs) that land with this manifest",
+        "date": "2026-12-08T19:58:55Z"
+      },
+      "verdict": "CLEAN"
+    },
+    {
+      "name": "sepolia-D1.wrapped.json",
+      "kind": "log",
+      "sha256": "7b18334d13e84f0303ca20432b4d5001d441c397469d4a01cca62da18bd49e07",
+      "size": 1502,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m4-sepolia-2026-12-08/sepolia-D1.wrapped.json",
+      "made_by": {
+        "command": "cd ../sekisho-deps/m3-sepolia-run-20261207T151143Z && sekisho-wrap prove runs/D1 wrap/D1 --network --owner-approved-spend --cpv-elf $SEKISHO_CPV_ELF --agg-elf $REPO/wrapper/build/reproducible/sekisho-agg.elf --case cases/D1 --program-vkey 0x0018dc82fc9c39b2670d1b0af642f7c0e07a6ce1b2a7319fcf7f7a654ef8fd3a --stage-gas-limit 300000000000 --agg-gas-limit 1000000000 --max-price-per-pgu 1120000000 (cpv.elf sha256 b61e2472...d30a, sekisho-agg.elf sha256 83e8e923...021b); then, in the wrapped.json it writes, receipts_dir (a local absolute path) replaced by \"receipts\": \"sepolia-D1.receipts.tar\"",
+        "commit": {
+          "sekisho": "14c929d37892f137ab74dc9b459e5f1a77f3f582",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c",
+          "sp1": "sp1-sdk 6.10.0, Groth16 circuit v6.1.0"
+        },
+        "dirty": true,
+        "host": "Succinct prover network (mainnet auction), requester 0x6706fE19D442eec5D68FbbdD302F01CBe2F44503; host sekisho-wrap on the owner's machine (Apple M3 Max, macOS 15); the host had uncommitted changes (gas records; for D2's second run, reuse of saved stage proofs) that land with this manifest",
+        "date": "2026-12-08T19:58:55Z"
+      },
+      "verdict": "CLEAN"
+    },
+    {
+      "name": "sepolia-D2.groth16",
+      "kind": "wrapped-proof",
+      "sha256": "e893595f07e7dfd95ec413295faf98d90fa75a21bee966594ebfc72814af4d08",
+      "size": 356,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m4-sepolia-2026-12-08/sepolia-D2.groth16",
+      "made_by": {
+        "command": "cd ../sekisho-deps/m3-sepolia-run-20261207T151143Z && sekisho-wrap prove runs/D2 wrap/D2 --network --owner-approved-spend --cpv-elf $SEKISHO_CPV_ELF --agg-elf $REPO/wrapper/build/reproducible/sekisho-agg.elf --case cases/D2 --program-vkey 0x0018dc82fc9c39b2670d1b0af642f7c0e07a6ce1b2a7319fcf7f7a654ef8fd3a --stage-gas-limit 300000000000 --agg-gas-limit 1000000000 --max-price-per-pgu 1120000000 (stopped at the parent: insufficient balance), then the same command with --stage-gas-limit 3000000000, which reused the saved key, leaf and request proofs (cpv.elf sha256 b61e2472...d30a, sekisho-agg.elf sha256 83e8e923...021b); then the bytes of the \"proof\" field of sepolia-D2.wrapped.json (selector, then the encoded proof: what submitVerdict takes)",
+        "commit": {
+          "sekisho": "14c929d37892f137ab74dc9b459e5f1a77f3f582",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c",
+          "sp1": "sp1-sdk 6.10.0, Groth16 circuit v6.1.0"
+        },
+        "dirty": true,
+        "host": "Succinct prover network (mainnet auction), requester 0x6706fE19D442eec5D68FbbdD302F01CBe2F44503; host sekisho-wrap on the owner's machine (Apple M3 Max, macOS 15); the host had uncommitted changes (gas records; for D2's second run, reuse of saved stage proofs) that land with this manifest",
+        "date": "2026-12-08T21:13:34Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "sepolia-D2.wrapped.json",
+      "kind": "log",
+      "sha256": "d59b1a0002e494f8311e0ef8dbac3455a7cbd062901924688c8dce28bda99de0",
+      "size": 1502,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m4-sepolia-2026-12-08/sepolia-D2.wrapped.json",
+      "made_by": {
+        "command": "cd ../sekisho-deps/m3-sepolia-run-20261207T151143Z && sekisho-wrap prove runs/D2 wrap/D2 --network --owner-approved-spend --cpv-elf $SEKISHO_CPV_ELF --agg-elf $REPO/wrapper/build/reproducible/sekisho-agg.elf --case cases/D2 --program-vkey 0x0018dc82fc9c39b2670d1b0af642f7c0e07a6ce1b2a7319fcf7f7a654ef8fd3a --stage-gas-limit 300000000000 --agg-gas-limit 1000000000 --max-price-per-pgu 1120000000 (stopped at the parent: insufficient balance), then the same command with --stage-gas-limit 3000000000, which reused the saved key, leaf and request proofs (cpv.elf sha256 b61e2472...d30a, sekisho-agg.elf sha256 83e8e923...021b); then, in the wrapped.json it writes, receipts_dir (a local absolute path) replaced by \"receipts\": \"sepolia-D2.receipts.tar\"",
+        "commit": {
+          "sekisho": "14c929d37892f137ab74dc9b459e5f1a77f3f582",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c",
+          "sp1": "sp1-sdk 6.10.0, Groth16 circuit v6.1.0"
+        },
+        "dirty": true,
+        "host": "Succinct prover network (mainnet auction), requester 0x6706fE19D442eec5D68FbbdD302F01CBe2F44503; host sekisho-wrap on the owner's machine (Apple M3 Max, macOS 15); the host had uncommitted changes (gas records; for D2's second run, reuse of saved stage proofs) that land with this manifest",
+        "date": "2026-12-08T21:13:34Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "sepolia-D1.receipts.tar",
+      "kind": "log",
+      "sha256": "e65248990ccb5ad270712b26e2075c39e4dd6ef7af1127c1db6ab1015e203058",
+      "size": 5197312,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m4-sepolia-2026-12-08/sepolia-D1.receipts.tar",
+      "made_by": {
+        "command": "tar cf sepolia-D1.receipts.tar D1 (request.json, receipt.json, vk.json and proof.bin of each network request of sekisho-wrap prove; wrapped.json left out)",
+        "commit": {
+          "sekisho": "14c929d37892f137ab74dc9b459e5f1a77f3f582",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c",
+          "sp1": "sp1-sdk 6.10.0, Groth16 circuit v6.1.0"
+        },
+        "dirty": true,
+        "host": "Succinct prover network (mainnet auction), requester 0x6706fE19D442eec5D68FbbdD302F01CBe2F44503; host sekisho-wrap on the owner's machine (Apple M3 Max, macOS 15)",
+        "date": "2026-12-08T21:35:45Z"
+      },
+      "verdict": "CLEAN"
+    },
+    {
+      "name": "sepolia-D2.receipts.tar",
+      "kind": "log",
+      "sha256": "077e8c3e34dcfe415dfa3723eb58a9107aade1c2298318abda842306b9473487",
+      "size": 5197312,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m4-sepolia-2026-12-08/sepolia-D2.receipts.tar",
+      "made_by": {
+        "command": "tar cf sepolia-D2.receipts.tar D2 (request.json, receipt.json, vk.json and proof.bin of each network request of sekisho-wrap prove; wrapped.json left out)",
+        "commit": {
+          "sekisho": "14c929d37892f137ab74dc9b459e5f1a77f3f582",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c",
+          "sp1": "sp1-sdk 6.10.0, Groth16 circuit v6.1.0"
+        },
+        "dirty": true,
+        "host": "Succinct prover network (mainnet auction), requester 0x6706fE19D442eec5D68FbbdD302F01CBe2F44503; host sekisho-wrap on the owner's machine (Apple M3 Max, macOS 15)",
+        "date": "2026-12-08T21:35:45Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "SHA256SUMS-m4-sepolia",
+      "kind": "log",
+      "sha256": "caf8709ee4b26f498c61e0381b7c8162832b9d5ff4b73ea02bb3e23132665b0a",
+      "size": 2123,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m4-sepolia-2026-12-08/SHA256SUMS-m4-sepolia",
+      "made_by": {
+        "command": "shasum -a 256 * > SHA256SUMS-m4-sepolia, in the release folder of m4-sepolia-2026-12-08",
+        "commit": {
+          "sekisho": "14c929d37892f137ab74dc9b459e5f1a77f3f582",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "owner's machine (Apple M3 Max, macOS 15), from the files above",
+        "date": "2026-12-08T21:36:56Z"
       }
     }
   ]

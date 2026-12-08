@@ -1,6 +1,6 @@
 # S1: the proof route (SP1 zkVM wrap)
 
-Status: route chosen. Steps 1 to 4 (milestone M1) are done: the wrap reproduces up to execute mode ([M1-results](M1-results.md), details in [wrapper/guest-notes](../../wrapper/guest-notes/README.md)). Step 5 is done in SP1 execute mode, without proofs: Sekisho's aggregation guest commits the claim digest ([wrapper](../../wrapper/README.md)). Step 6 is half done: SP1's Groth16 verifier and `ZkVmVerifier` accept a real Groth16 proof of a test guest inside `submitVerdict` on Anvil, at 466,117 gas; the small example is not proved yet. Step 7 is M4 ([MILESTONES](../MILESTONES.md)). Results so far are in [S1-results](S1-results.md).
+Status: route chosen. Steps 1 to 4 (milestone M1) are done: the wrap reproduces up to execute mode ([M1-results](M1-results.md), details in [wrapper/guest-notes](../../wrapper/guest-notes/README.md)). Step 5 is done: Sekisho's aggregation guest commits the claim digest ([wrapper](../../wrapper/README.md)), and it was proved on the Succinct prover network for the two demo proofs D1 and D2 (Sepolia domain, 8 December 2026). Step 6 is half done: SP1's Groth16 verifier and `ZkVmVerifier` accept a real Groth16 proof of a test guest inside `submitVerdict` on Anvil, at 466,117 gas; the small example is not proved yet. Step 7 is done for D1 and D2 ([Real wraps](S1-results.md#real-wraps-sepolia-d1-and-d2)); the four other Sepolia proofs are not wrapped. Results so far are in [S1-results](S1-results.md).
 
 ## The route
 
@@ -17,7 +17,7 @@ Why SP1: both existing wraps of the FlashProve verifier use it, its guest is 64-
 
 ## What others report
 
-Two third parties wrapped the FlashProve verifier in SP1 in November 2026. All numbers below are their own reports, read on 3 December 2026. We reproduced ethorhil's mainnet check and their execute-mode cycle counts (Method, steps 1 to 4). We have not reproduced any proving time, cost or gas figure.
+Two third parties wrapped the FlashProve verifier in SP1 in November 2026. All numbers below are their own reports, read on 3 December 2026. We reproduced ethorhil's mainnet check and their execute-mode cycle counts (Method, steps 1 to 4). We have not reproduced their proving times, costs or gas figures. Our own wraps are measured in [S1-results](S1-results.md#real-wraps-sepolia-d1-and-d2).
 
 | | [trustless-ai](https://github.com/trustless-ai/flashprove-onchain-verifier) ([FlashProve issue 3](https://github.com/anthropics/FlashProve/issues/3)) | [ethorhil](https://github.com/ethorhil/flashprove-sp1-ethereum) |
 |---|---|---|
@@ -47,9 +47,9 @@ Cheapest first. Record machine, commit and date for every number.
 
 Numbers and conditions for steps 1 to 4 are in [M1-results](M1-results.md).
 
-5. Done in execute mode. Add the Sekisho part to the guest: recompute `requestHash` and `configHash` from the files the verifier actually opened, require exit 0 with last line `YES`, and commit `claimDigest` as the only public value ([SPEC § 2.6](../SPEC.md#26-iinferenceverifier-and-the-proof-route)). Result: a Rust aggregation guest over ethorhil's unchanged stage guest; checks and tests in [wrapper/README.md](../../wrapper/README.md). The stage proof check runs only when proving.
+5. Done. Add the Sekisho part to the guest: recompute `requestHash` and `configHash` from the files the verifier actually opened, require exit 0 with last line `YES`, and commit `claimDigest` as the only public value ([SPEC § 2.6](../SPEC.md#26-iinferenceverifier-and-the-proof-route)). Result: a Rust aggregation guest over ethorhil's unchanged stage guest; checks and tests in [wrapper/README.md](../../wrapper/README.md). The stage proof check runs only when proving: it ran when D1 and D2 were proved on 8 December 2026 ([S1-results](S1-results.md#real-wraps-sepolia-d1-and-d2)).
 6. Half done. Deploy the SP1 Groth16 verifier and `ZkVmVerifier` on Anvil and measure `submitVerdict` gas with a real Groth16 proof. Result: done with a test guest that commits the D1 claim digest and checks nothing; 466,117 gas. Still to do: prove the small example end to end (the stages need prover network spend; the example has e = T, so only the test build of the aggregation guest accepts it).
-7. Prove one full-size wrap. This is a paid step: get the owner's approval first, with an estimate.
+7. Done for D1 and D2. Prove one full-size wrap. This is a paid step: get the owner's approval first, with an estimate. Result: the owner approved the prover network spend on 8 December 2026, with no ceiling. D1 and D2 were wrapped the same day on the Succinct prover network (mainnet auction): 217.2 PROVE for both (network balance 500 before, 282.8 after), about 108.6 PROVE per wrap. Each is a 356-byte Groth16 proof under the production key. In `RealWrapSepolia.t.sol`, `submitVerdict` releases D1 at 469,466 gas and locks D2 at 314,038 gas (gas measured inside the test around the call, not a full transaction). Conditions: [Real wraps](S1-results.md#real-wraps-sepolia-d1-and-d2) and [Cost](S1-results.md#cost). The four other Sepolia proofs (D2-w1 to D2-w4) are not wrapped.
 
 ## What steps 1 to 4 taught us for step 5
 
@@ -65,7 +65,7 @@ Numbers and conditions for steps 1 to 4 are in [M1-results](M1-results.md).
 |---|---|
 | Fidelity | The guest is the pinned C++ sources plus a reviewed patch. Its verdict matches native `cp_verify` on every fixture and every negative control |
 | Size | A full-size proof completes in SP1 execute mode |
-| Cost | One full-size wrap costs less than the ceiling the owner approved |
+| Cost | The owner approves the spend first, and one full-size wrap's cost is recorded with its source and conditions. The owner set no ceiling (approval of 8 December 2026); D1 and D2 cost 217.2 PROVE together, about 108.6 PROVE per wrap ([S1-results](S1-results.md#cost)) |
 | Chain | `ZkVmVerifier` accepts the wrapped proof inside `submitVerdict` on Anvil, under 500k gas |
 
 Wall time does not matter for the showcase: the demo replays precomputed proofs.

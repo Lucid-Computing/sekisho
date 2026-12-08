@@ -7,11 +7,13 @@ libs = ["lib"]
 solc_version = "0.8.28"
 optimizer = true
 optimizer_runs = 200
-# Deploy.s.sol writes and Seed.s.sol reads deployments/<chain>.json. test/integration/Scenarios.t.sol reads
-# the scenario fixtures.
+# Deploy.s.sol writes and Seed.s.sol reads deployments/<chain>.json. test/integration/Scenarios.t.sol and
+# SepoliaScenarios.t.sol read fixtures/scenarios; test/verifier/RealWrapSepolia.t.sol reads fixtures/wrapped
+# (git-ignored, from the release). The permission covers all of fixtures/: forge refuses a permission on a
+# directory that does not exist, and fixtures/wrapped/ is absent in a fresh clone.
 fs_permissions = [
     { access = "read-write", path = "../deployments" },
-    { access = "read", path = "../fixtures/scenarios" },
+    { access = "read", path = "../fixtures" },
 ]
 
 [profile.default.fuzz]

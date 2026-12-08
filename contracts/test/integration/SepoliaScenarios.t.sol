@@ -20,20 +20,27 @@ contract SepoliaScenariosTest is ScenariosTest {
         return string.concat("../fixtures/scenarios/sepolia/", name, ".json");
     }
 
-    function _deployFor(string memory name, string memory json) internal override {
+    /// @dev The epoch's model ID and config hash. They are not part of the request, so the replay uses
+    /// placeholders; the real-wrap test (test/verifier/RealWrapSepolia.t.sol) sets the real ones.
+    function _epochIds() internal view virtual returns (bytes32 modelId, bytes32 configHash) {
+        return (keccak256("model id: not part of the request"), keccak256("config hash: not part of the request"));
+    }
+
+    function _deployFor(string memory name, string memory json) internal virtual override {
         vm.chainId(SEPOLIA_CHAIN_ID);
         address deployer = vm.parseJsonAddress(json, ".domain.deployer");
         string memory label = vm.parseJsonString(json, ".domain.create3_label");
         assertEq(label, string.concat("sepolia-", name, "-v1"), "label");
         assertEq(vm.parseJsonAddress(json, ".domain.create3_factory"), create3Factory(), "factory");
+        (bytes32 modelId, bytes32 configHash) = _epochIds();
         Params memory p = Params({
             deployer: deployer,
             council: DEVNET_COUNCIL,
             operator: DEVNET_OPERATOR,
             codec: address(0),
             verifier: address(0),
-            modelId: keccak256("model id: not part of the request"),
-            configHash: keccak256("config hash: not part of the request"),
+            modelId: modelId,
+            configHash: configHash,
             lock: 7 days,
             grace: 1 hours,
             configDelay: 7 days,
