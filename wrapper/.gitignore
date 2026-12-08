@@ -1,0 +1,5 @@
+# Built ELFs and execute-mode runs (journals, caches, logs) stay local.
+build/
+work/
+target/
+guest/target/

@@ -32,3 +32,15 @@ target/
 
 # OS
 .DS_Store
+
+# Foundry dependencies (installed by make contracts)
+contracts/lib/
+
+# Local devnet outputs (scripts/devnet.sh, pipeline tests, a bare forge script on Anvil).
+# Public chains' deployments/<chain>.json stay tracked.
+deployments/anvil.json
+deployments/31337.json
+deployments/pytest-*.json
+deployments/scenarios-*.json
+deployments/app-e2e-*.json
+deployments/probe-*.json

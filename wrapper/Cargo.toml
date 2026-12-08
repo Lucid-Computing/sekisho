@@ -1,0 +1,9 @@
+# Host-side workspace. The aggregation guest (guest/) is built separately for the SP1 target by
+# scripts/build-guest.sh, so it is not a member.
+[workspace]
+resolver = "2"
+members = ["core", "host"]
+exclude = ["guest"]
+
+[profile.release]
+opt-level = 3

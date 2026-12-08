@@ -7,8 +7,22 @@ libs = ["lib"]
 solc_version = "0.8.28"
 optimizer = true
 optimizer_runs = 200
+# Deploy.s.sol writes and Seed.s.sol reads deployments/<chain>.json. test/integration/Scenarios.t.sol reads
+# the scenario fixtures.
+fs_permissions = [
+    { access = "read-write", path = "../deployments" },
+    { access = "read", path = "../fixtures/scenarios" },
+]
+
+[profile.default.fuzz]
+# Fixed seed so fuzz and invariant gas in .gas-snapshot is reproducible and `forge snapshot --check` is stable.
+seed = "0x5e15e0"
 
 [profile.default.invariant]
 runs = 256
 depth = 64
 fail_on_revert = false
+
+[lint]
+# The gate's timers are block timestamps by design (SPEC § 1).
+exclude_lints = ["block-timestamp"]

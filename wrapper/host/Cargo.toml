@@ -1,0 +1,18 @@
+[package]
+name = "sekisho-wrap"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+description = "Sekisho SP1 wrapper host: stage inputs, execute-mode runs, selftest, and a gated prove path"
+
+[[bin]]
+name = "sekisho-wrap"
+path = "src/main.rs"
+
+[dependencies]
+sekisho-wrap-core = { path = "../core", features = ["testkit"] }
+sp1-sdk = { version = "=6.10.0", features = ["network"] }
+serde_json = "1"
+sha2 = "0.10"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync"] }

@@ -1,0 +1,21 @@
+[package]
+name = "sekisho-agg"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+description = "Sekisho aggregation guest: verifies the four FlashProve stage proofs and commits claimDigest"
+
+[workspace]
+
+[features]
+# TEST ONLY. Accept e = T (the stored upstream exact-match examples). Changes the program key, so a proof
+# of this build cannot pass a ZkVmVerifier that pins the production key. ZkVmVerifier pins whatever key the
+# deployer gives; never deploy this build's key outside Anvil (SPEC § 2.6). scripts/build-guest.sh writes
+# it to a separate ELF whose name says so.
+allow-full-reply = []
+
+[dependencies]
+sp1-zkvm = { version = "=6.10.0", features = ["verify"] }
+sha2 = "0.10"
+sekisho-wrap-core = { path = "../core" }

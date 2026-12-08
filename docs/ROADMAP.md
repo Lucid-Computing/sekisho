@@ -1,6 +1,6 @@
 # Sekisho: roadmap
 
-The MVP milestones M0 to M5 are in [PRD.md § 11](PRD.md#11-milestones). This page is what comes after.
+The milestones M1 to M6 are in [MILESTONES.md](MILESTONES.md). This page is what comes after.
 
 ## 1. Formal verification of the gate (Verity)
 
@@ -17,23 +17,19 @@ Plan:
 
 A collaboration with the Verity team is under consideration for this step.
 
-## 2. Classifier v1
+## 2. Live proving
 
-From spike S2: a dedicated classifier with published detection numbers, replacing or sitting beside Maverick.
+Replace precomputed fixtures with live proofs behind a proving gateway. Publish measured time from withdrawal to verdict. This needs a verdict window longer than the wrap time.
 
-## 3. Live proving
-
-Replace precomputed fixtures with live proofs behind a proving gateway. Publish measured time from withdrawal to verdict.
-
-## 4. Richer, bound inputs
+## 3. Richer, bound inputs
 
 Bring inputs a rule cannot judge (the L2 transactions behind a withdrawal, the recipient's code, call traces) into the prompt, each bound by a commitment the contract checks against rollup state.
 
-## 5. Native recursion
+## 4. Native recursion
 
-Route R3 from spike S1: a hash-based proof the contract verifies directly, removing the zkVM and pairing assumptions.
+A hash-based proof the contract verifies directly, removing the zkVM and pairing assumptions.
 
-## 6. Other proof-gated actions
+## 5. Other proof-gated actions
 
 - An agentic treasury: a model judges proposals, funds move only on a verified verdict.
 - Tamper-evident logs of agent actions, with Merkle roots anchored on Ethereum, for incident reviews.

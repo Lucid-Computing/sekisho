@@ -1,0 +1,26 @@
+{
+  "circuit_version": "v6.1.0",
+  "digest": "0xa99cf4f6fca578a1cae8d70310e89b584190cb471bc3167722342a215d69d6a8",
+  "elf_sha256": "d0aa473512923c64e8666d93c6cdc62861dfd49fabc82c0a5b22879e1452ccac",
+  "proof": "0x4388a21c0000000000000000000000000000000000000000000000000000000000000000002f850ee998974d6cc00e50cd0814b098c05bfade466d28573240d057f253520000000000000000000000000000000000000000000000000000000000000000040a44cb0e1d3952a7c7ddbb64c0b27acdd5ad6668f19dce120e2cf7e6fa38b52975cfbf5d068e4a596e6a022d8288ec0b7251078001de6450064dd71697d2be0457e9be1e5a6d4956852231bc70b962ff90003f39eb9e3b7e126f2aa4c900cc11b13ea2dec71d80d03861a682ddad8b12ebd65807d904612cbb555347f9609a280484a39941a5c0a9e11ab1746792b734b81364e4b00476b6e1116dd1b47c553052c3f20b0367ced9c5c162da35c79b2d7b2700772bbf4c400ecb8b5b7931490a9fc9c0828b5d1e490e26686ed0d626aa67c262bd04c1252db39a3f201567d11e11a1195d5720961dbf480f1e225bff725afc8fd767d2319f957f89ebbe4dad",
+  "proof_bytes": 356,
+  "prove_seconds": 224.1,
+  "publicValues": "0xa99cf4f6fca578a1cae8d70310e89b584190cb471bc3167722342a215d69d6a8",
+  "setup_seconds": 10.1,
+  "sp1_sdk": "6.10.0",
+  "verifier_selector": "0x4388a21c",
+  "vkey": "0x004f2b2ffa8457b6a561db7e86d80b17c4ba2c5cc21553e373bf1eedd0b70310",
+  "what": "SP1 Groth16 proof of the tiny Sekisho test guest: it commits abi.encode(digest) and checks nothing else. Not a FlashProve proof.",
+  "claim": "Sekisho claim digest of scenario D1, withdrawal 1, verdict CLEAN, on the scripts/devnet.sh deployment (chain 31337, gate 0x0165878a594ca255338adfa4d48449f69242eb8f) with Anvil's placeholder model ID and config hash and the DRAFT template 0xd258a22fcba381d0d0f1df11368739e0e31e73447e95e5232f9839d236464d99 (request hash CLEAN 0x4d4f5ff369e6ea56a16f55724c53ad948331dbe9640c2a7dd46e7af223f263a2)",
+  "made": {
+    "command": "sekisho-deps/sp1-tiny: target/release/sekisho-tiny-host prove elf/tiny.elf <digest> out/groth16-d1.json",
+    "prover": "SP1 SDK 6.10.0 local CPU prover (ProverClient::builder().cpu()), Groth16 wrap with native gnark (feature native-gnark), circuit artifacts v6.1.0-groth16.tar.gz sha256 18beebb6cd0cc9b4d4a240ee4f49511da6c2a7e51724bad4232de538a9147810",
+    "machine": "Apple M3 Max, 36 GB RAM, macOS 15 (Darwin 24.6.0)",
+    "date": "2026-12-04",
+    "sekisho_commit": "working tree on 346898e",
+    "wall_seconds_total": 236.6,
+    "peak_rss_bytes": 13763035136,
+    "peak_memory_footprint_bytes": 27332160192,
+    "network_prover": "none"
+  }
+}

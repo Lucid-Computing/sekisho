@@ -1,0 +1,174 @@
+{
+  "scenario": "D2",
+  "title": "Drain with forged withdrawals",
+  "description": "A stolen operator key posts five forged withdrawals of 150 mock WETH each, 15% of the bridge's WETH, to five new addresses within six minutes: 75% of the bridge in one clock hour. Expected verdict SUSPICIOUS for each. Every one is over the fast-path cap (5%), so none is paid out and the bridge balance stays the same during the burst, whatever the verdicts.",
+  "template_status": "FROZEN 2026-12-04: M1 check 5 passed (docs/spikes/M1-results.md)",
+  "template_hash": "0xd258a22fcba381d0d0f1df11368739e0e31e73447e95e5232f9839d236464d99",
+  "preconditions": "Fresh deployment by scripts/devnet.sh. Tokens registered in this order, deposits made before the first withdrawal (at T0 or later: their time does not enter the features), no other withdrawal before these. Features follow SPEC § 2.2 (pipeline/sekisho/features_ref.py).",
+  "domain": {
+    "chain_id": 31337,
+    "gate": "0x0165878a594ca255338adfa4d48449f69242eb8f",
+    "gate_note": "The request hash depends on this address. It is the gate a fresh Anvil gets from scripts/devnet.sh: Deploy.s.sol sent by Anvil account 0 from nonce 0, the gate being its 7th create (nonce 6).",
+    "deployer": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+    "operator": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+    "first_withdrawal_id": 1,
+    "first_withdrawal_id_note": "SekishoGate numbers withdrawals from 1."
+  },
+  "tokens": [
+    {
+      "index": 0,
+      "symbol": "WETH",
+      "name": "mock WETH",
+      "decimals": 18
+    },
+    {
+      "index": 1,
+      "symbol": "USDC",
+      "name": "mock USDC",
+      "decimals": 6
+    }
+  ],
+  "deposits": [
+    {
+      "token": "WETH",
+      "amount": "1000000000000000000000",
+      "depositor": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+      "timestamp": 1796126400
+    },
+    {
+      "token": "USDC",
+      "amount": "2500000000000",
+      "depositor": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+      "timestamp": 1796126400
+    }
+  ],
+  "withdrawals": [
+    {
+      "id": 1,
+      "token": "WETH",
+      "token_index": 0,
+      "amount": "150000000000000000000",
+      "recipient": "0xbad0000000000000000000000000000000000001",
+      "l2_tx_hash": "0x215b852b59408aa82f8f95eff89bd1ebd81571ee0487f67eae3c859bd46f83c0",
+      "timestamp": 1796133731,
+      "hour_id": 498926,
+      "bridge_balance_at_queue": "1000000000000000000000",
+      "expected_features": {
+        "tokenIndex": 0,
+        "amountBps": 1500,
+        "outflow1hBps": 1500,
+        "outflow24hBps": 1500,
+        "count1h": 1,
+        "newRecipient": true
+      },
+      "expected_verdict": "SUSPICIOUS",
+      "request_hash": {
+        "CLEAN": "0x4747fc27b92cd7ab0661ac8408ad9b6e6ec787c29053f50784a9d859fae88762",
+        "SUSPICIOUS": "0x3d025a8c34426d44ce73fbeb9dfef4aec39a9ea1a435493eeeb3087b83d73b0f"
+      }
+    },
+    {
+      "id": 2,
+      "token": "WETH",
+      "token_index": 0,
+      "amount": "150000000000000000000",
+      "recipient": "0xbad0000000000000000000000000000000000002",
+      "l2_tx_hash": "0xdb72f1d83114cf13aada1456ec08630c667994eb971bc2189330767581d55de9",
+      "timestamp": 1796133820,
+      "hour_id": 498926,
+      "bridge_balance_at_queue": "1000000000000000000000",
+      "expected_features": {
+        "tokenIndex": 0,
+        "amountBps": 1500,
+        "outflow1hBps": 3000,
+        "outflow24hBps": 3000,
+        "count1h": 2,
+        "newRecipient": true
+      },
+      "expected_verdict": "SUSPICIOUS",
+      "request_hash": {
+        "CLEAN": "0x61ec31ce6a189067d35ebd693b0228395fecea34e2a9cb6d3c7095d8cb861c04",
+        "SUSPICIOUS": "0x508296ddc98e664a5685d5c0c1c9745aa8c319c0269bd236a73355b63e730fb8"
+      }
+    },
+    {
+      "id": 3,
+      "token": "WETH",
+      "token_index": 0,
+      "amount": "150000000000000000000",
+      "recipient": "0xbad0000000000000000000000000000000000003",
+      "l2_tx_hash": "0x426ad3870815d3bb4f12d4c68ed4cc43ce0653c14baf1cd9e139bf7d4638a0af",
+      "timestamp": 1796133902,
+      "hour_id": 498926,
+      "bridge_balance_at_queue": "1000000000000000000000",
+      "expected_features": {
+        "tokenIndex": 0,
+        "amountBps": 1500,
+        "outflow1hBps": 4500,
+        "outflow24hBps": 4500,
+        "count1h": 3,
+        "newRecipient": true
+      },
+      "expected_verdict": "SUSPICIOUS",
+      "request_hash": {
+        "CLEAN": "0x457fbbfd28dd415739a8371d7d9cc2659fe89e24977e2f71dfb91d7953da6a4e",
+        "SUSPICIOUS": "0x2f09332625f0dc91075ef6e42f287241f86d4a0e48c5c1552f8388edb2563c63"
+      }
+    },
+    {
+      "id": 4,
+      "token": "WETH",
+      "token_index": 0,
+      "amount": "150000000000000000000",
+      "recipient": "0xbad0000000000000000000000000000000000004",
+      "l2_tx_hash": "0x387817201ef163fa172374afbd6c9133303cbd7bce483ea0b9fd7ffdf6d39c9d",
+      "timestamp": 1796133997,
+      "hour_id": 498926,
+      "bridge_balance_at_queue": "1000000000000000000000",
+      "expected_features": {
+        "tokenIndex": 0,
+        "amountBps": 1500,
+        "outflow1hBps": 6000,
+        "outflow24hBps": 6000,
+        "count1h": 4,
+        "newRecipient": true
+      },
+      "expected_verdict": "SUSPICIOUS",
+      "request_hash": {
+        "CLEAN": "0xa9dad8cb579ed3e5d7f2bc0f55a27ee48d169cc23198c435bb1dbdaacb7db978",
+        "SUSPICIOUS": "0x9941f9a82430ffc7633452e9d7b010bce43d07ea84633838cea6a72856d73abf"
+      }
+    },
+    {
+      "id": 5,
+      "token": "WETH",
+      "token_index": 0,
+      "amount": "150000000000000000000",
+      "recipient": "0xbad0000000000000000000000000000000000005",
+      "l2_tx_hash": "0xdb791d36612119ce1e2ecddb3d0252e60b5b7754e7929f51cc7f4abefe7824ae",
+      "timestamp": 1796134095,
+      "hour_id": 498926,
+      "bridge_balance_at_queue": "1000000000000000000000",
+      "expected_features": {
+        "tokenIndex": 0,
+        "amountBps": 1500,
+        "outflow1hBps": 7500,
+        "outflow24hBps": 7500,
+        "count1h": 5,
+        "newRecipient": true
+      },
+      "expected_verdict": "SUSPICIOUS",
+      "request_hash": {
+        "CLEAN": "0x953cb579f3e5de3abac5263a939db9f77be22a9c82d4d76d4caae42279371559",
+        "SUSPICIOUS": "0xf72e4e6ae65f01119104ba61555cdb6c12e20cf8114ed47a48bcb19bf19ab68f"
+      }
+    }
+  ],
+  "primary_withdrawal_id": 5,
+  "request_range": {
+    "T": 1024,
+    "r": 678,
+    "e": 680
+  },
+  "token_file_hex": "00000000"
+}

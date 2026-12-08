@@ -1,0 +1,483 @@
+{
+  "about": "Large artifacts kept outside git, in GitHub releases of this repository. One entry per file. Format: fixtures/README.md, section manifest.json.",
+  "entry_format": {
+    "name": "file name as uploaded to the release",
+    "kind": "proof | token-file | request | config | ivk | commitment-id | wrapped-proof | log",
+    "sha256": "64 lowercase hex digits",
+    "size": "size in bytes (integer)",
+    "release_url": "download URL in the GitHub release",
+    "made_by": {
+      "command": "the exact command that made the file",
+      "commit": {
+        "sekisho": "40 hex digits",
+        "flashprove": "40 hex digits"
+      },
+      "dirty": "true if the Sekisho working tree had uncommitted changes, false if not, null if unknown",
+      "host": "owner or provider, machine name, GPU, CPU, host memory",
+      "date": "UTC, ISO 8601, e.g. 2026-12-04T10:00:00Z"
+    },
+    "verdict": "optional, for request, proof and token-file entries: the gate's verdict, CLEAN or SUSPICIOUS (Verdict.Suspicious; the token at P is FLAG)"
+  },
+  "artifacts": [
+    {
+      "name": "D1.proof",
+      "kind": "proof",
+      "sha256": "a6b545f2400fd0b1b2103dbd796ae8a261983cbb74a5cf3d37bd01cd271762c4",
+      "size": 18785532,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m3-proofs-2026-12-04/D1.proof",
+      "made_by": {
+        "command": "HOME=/home/sekisho/sekisho-gpu/prove/run.1/home TMPDIR=/home/sekisho/sekisho-gpu/prove/run.1/tmp /home/sekisho/sekisho-gpu/flashprove/prover/build/hc/cp_prove -isk /home/sekisho/sekisho-gpu/work/commitment.1/isk -public-weights /home/sekisho/sekisho-gpu/flashprove/examples/maverick/public-seed.bin -in /home/sekisho/sekisho-gpu/prove/run.1/in -out /home/sekisho/sekisho-gpu/prove/run.1/out -in-step 1 -memory lean",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "Hugging Face Jobs, flavor h200x2, host j-0xchqrles-6b12d23ddccc34da944de8c2-wagvwwg2-f0f92-tzbpw, GPU GPU-4d474b52-0f17-b941-11a3-65d1528d0b95; GPU NVIDIA H200, 143771 MiB, 595.112.13, 96.00.A5.00.03, 9.0; CPU Intel(R) Xeon(R) Platinum 8488C x 192; 2147 GB host memory, 512 GB container memory limit",
+        "date": "2026-12-04T17:24:14Z"
+      },
+      "verdict": "CLEAN"
+    },
+    {
+      "name": "D1.y",
+      "kind": "token-file",
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "size": 4,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m3-proofs-2026-12-04/D1.y",
+      "made_by": {
+        "command": "HOME=/home/sekisho/sekisho-gpu/prove/run.1/home TMPDIR=/home/sekisho/sekisho-gpu/prove/run.1/tmp /home/sekisho/sekisho-gpu/flashprove/prover/build/hc/cp_prove -isk /home/sekisho/sekisho-gpu/work/commitment.1/isk -public-weights /home/sekisho/sekisho-gpu/flashprove/examples/maverick/public-seed.bin -in /home/sekisho/sekisho-gpu/prove/run.1/in -out /home/sekisho/sekisho-gpu/prove/run.1/out -in-step 1 -memory lean",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "Hugging Face Jobs, flavor h200x2, host j-0xchqrles-6b12d23ddccc34da944de8c2-wagvwwg2-f0f92-tzbpw, GPU GPU-4d474b52-0f17-b941-11a3-65d1528d0b95; GPU NVIDIA H200, 143771 MiB, 595.112.13, 96.00.A5.00.03, 9.0; CPU Intel(R) Xeon(R) Platinum 8488C x 192; 2147 GB host memory, 512 GB container memory limit",
+        "date": "2026-12-04T17:24:14Z"
+      },
+      "verdict": "CLEAN"
+    },
+    {
+      "name": "D1.req",
+      "kind": "request",
+      "sha256": "f8b9fff5ef3779158dab3533674282feb76a49d88b886666ace59dac87056285",
+      "size": 4104,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m3-proofs-2026-12-04/D1.req",
+      "made_by": {
+        "command": "make score-set (cd pipeline && uv run python -m sekisho.score_set build)",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "owner's machine, Apple M3 Max, macOS 15.7 (requests built by make score-set, then staged for the Hugging Face Job)",
+        "date": "2026-12-04T13:29:47Z"
+      },
+      "verdict": "CLEAN"
+    },
+    {
+      "name": "D2-w1.proof",
+      "kind": "proof",
+      "sha256": "d34309b2d3cc0f4426eebf512f88e23aa6fa9f801eb6d647cc6b10e953b0b45e",
+      "size": 18764756,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m3-proofs-2026-12-04/D2-w1.proof",
+      "made_by": {
+        "command": "HOME=/home/sekisho/sekisho-gpu/prove/run.1/home TMPDIR=/home/sekisho/sekisho-gpu/prove/run.1/tmp /home/sekisho/sekisho-gpu/flashprove/prover/build/hc/cp_prove -isk /home/sekisho/sekisho-gpu/work/commitment.1/isk -public-weights /home/sekisho/sekisho-gpu/flashprove/examples/maverick/public-seed.bin -in /home/sekisho/sekisho-gpu/prove/run.1/in -out /home/sekisho/sekisho-gpu/prove/run.1/out -in-step 1 -memory lean",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "Hugging Face Jobs, flavor h200x2, host j-0xchqrles-6b12d23ddccc34da944de8c2-wagvwwg2-f0f92-tzbpw, GPU GPU-4d474b52-0f17-b941-11a3-65d1528d0b95; GPU NVIDIA H200, 143771 MiB, 595.112.13, 96.00.A5.00.03, 9.0; CPU Intel(R) Xeon(R) Platinum 8488C x 192; 2147 GB host memory, 512 GB container memory limit",
+        "date": "2026-12-04T17:24:14Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "D2-w1.y",
+      "kind": "token-file",
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "size": 4,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m3-proofs-2026-12-04/D2-w1.y",
+      "made_by": {
+        "command": "HOME=/home/sekisho/sekisho-gpu/prove/run.1/home TMPDIR=/home/sekisho/sekisho-gpu/prove/run.1/tmp /home/sekisho/sekisho-gpu/flashprove/prover/build/hc/cp_prove -isk /home/sekisho/sekisho-gpu/work/commitment.1/isk -public-weights /home/sekisho/sekisho-gpu/flashprove/examples/maverick/public-seed.bin -in /home/sekisho/sekisho-gpu/prove/run.1/in -out /home/sekisho/sekisho-gpu/prove/run.1/out -in-step 1 -memory lean",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "Hugging Face Jobs, flavor h200x2, host j-0xchqrles-6b12d23ddccc34da944de8c2-wagvwwg2-f0f92-tzbpw, GPU GPU-4d474b52-0f17-b941-11a3-65d1528d0b95; GPU NVIDIA H200, 143771 MiB, 595.112.13, 96.00.A5.00.03, 9.0; CPU Intel(R) Xeon(R) Platinum 8488C x 192; 2147 GB host memory, 512 GB container memory limit",
+        "date": "2026-12-04T17:24:14Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "D2-w1.req",
+      "kind": "request",
+      "sha256": "2aea61a740a9efc22e7dd6aa8841a306d27bc3f2a98f1b8927273bc0028c65e8",
+      "size": 4104,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m3-proofs-2026-12-04/D2-w1.req",
+      "made_by": {
+        "command": "make score-set (cd pipeline && uv run python -m sekisho.score_set build)",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "owner's machine, Apple M3 Max, macOS 15.7 (requests built by make score-set, then staged for the Hugging Face Job)",
+        "date": "2026-12-04T13:29:47Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "D2-w2.proof",
+      "kind": "proof",
+      "sha256": "a51f262ceddb2b7251aa905fb15dc1a1beedc8314f335193b2d4e6825e4ea1ef",
+      "size": 18780884,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m3-proofs-2026-12-04/D2-w2.proof",
+      "made_by": {
+        "command": "HOME=/home/sekisho/sekisho-gpu/prove/run.1/home TMPDIR=/home/sekisho/sekisho-gpu/prove/run.1/tmp /home/sekisho/sekisho-gpu/flashprove/prover/build/hc/cp_prove -isk /home/sekisho/sekisho-gpu/work/commitment.1/isk -public-weights /home/sekisho/sekisho-gpu/flashprove/examples/maverick/public-seed.bin -in /home/sekisho/sekisho-gpu/prove/run.1/in -out /home/sekisho/sekisho-gpu/prove/run.1/out -in-step 1 -memory lean",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "Hugging Face Jobs, flavor h200x2, host j-0xchqrles-6b12d23ddccc34da944de8c2-wagvwwg2-f0f92-tzbpw, GPU GPU-4d474b52-0f17-b941-11a3-65d1528d0b95; GPU NVIDIA H200, 143771 MiB, 595.112.13, 96.00.A5.00.03, 9.0; CPU Intel(R) Xeon(R) Platinum 8488C x 192; 2147 GB host memory, 512 GB container memory limit",
+        "date": "2026-12-04T17:24:14Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "D2-w2.y",
+      "kind": "token-file",
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "size": 4,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m3-proofs-2026-12-04/D2-w2.y",
+      "made_by": {
+        "command": "HOME=/home/sekisho/sekisho-gpu/prove/run.1/home TMPDIR=/home/sekisho/sekisho-gpu/prove/run.1/tmp /home/sekisho/sekisho-gpu/flashprove/prover/build/hc/cp_prove -isk /home/sekisho/sekisho-gpu/work/commitment.1/isk -public-weights /home/sekisho/sekisho-gpu/flashprove/examples/maverick/public-seed.bin -in /home/sekisho/sekisho-gpu/prove/run.1/in -out /home/sekisho/sekisho-gpu/prove/run.1/out -in-step 1 -memory lean",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "Hugging Face Jobs, flavor h200x2, host j-0xchqrles-6b12d23ddccc34da944de8c2-wagvwwg2-f0f92-tzbpw, GPU GPU-4d474b52-0f17-b941-11a3-65d1528d0b95; GPU NVIDIA H200, 143771 MiB, 595.112.13, 96.00.A5.00.03, 9.0; CPU Intel(R) Xeon(R) Platinum 8488C x 192; 2147 GB host memory, 512 GB container memory limit",
+        "date": "2026-12-04T17:24:14Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "D2-w2.req",
+      "kind": "request",
+      "sha256": "12644c1a1fd935a4f286badf465fffe0674aecfae18603afa71b767a4e82666f",
+      "size": 4104,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m3-proofs-2026-12-04/D2-w2.req",
+      "made_by": {
+        "command": "make score-set (cd pipeline && uv run python -m sekisho.score_set build)",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "owner's machine, Apple M3 Max, macOS 15.7 (requests built by make score-set, then staged for the Hugging Face Job)",
+        "date": "2026-12-04T13:29:47Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "D2-w3.proof",
+      "kind": "proof",
+      "sha256": "94426f45119f9506e635797d4873c7617f7fff19c1db6d55bf3680fe8f88c083",
+      "size": 18771868,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m3-proofs-2026-12-04/D2-w3.proof",
+      "made_by": {
+        "command": "HOME=/home/sekisho/sekisho-gpu/prove/run.1/home TMPDIR=/home/sekisho/sekisho-gpu/prove/run.1/tmp /home/sekisho/sekisho-gpu/flashprove/prover/build/hc/cp_prove -isk /home/sekisho/sekisho-gpu/work/commitment.1/isk -public-weights /home/sekisho/sekisho-gpu/flashprove/examples/maverick/public-seed.bin -in /home/sekisho/sekisho-gpu/prove/run.1/in -out /home/sekisho/sekisho-gpu/prove/run.1/out -in-step 1 -memory lean",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "Hugging Face Jobs, flavor h200x2, host j-0xchqrles-6b12d23ddccc34da944de8c2-wagvwwg2-f0f92-tzbpw, GPU GPU-4d474b52-0f17-b941-11a3-65d1528d0b95; GPU NVIDIA H200, 143771 MiB, 595.112.13, 96.00.A5.00.03, 9.0; CPU Intel(R) Xeon(R) Platinum 8488C x 192; 2147 GB host memory, 512 GB container memory limit",
+        "date": "2026-12-04T17:24:14Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "D2-w3.y",
+      "kind": "token-file",
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "size": 4,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m3-proofs-2026-12-04/D2-w3.y",
+      "made_by": {
+        "command": "HOME=/home/sekisho/sekisho-gpu/prove/run.1/home TMPDIR=/home/sekisho/sekisho-gpu/prove/run.1/tmp /home/sekisho/sekisho-gpu/flashprove/prover/build/hc/cp_prove -isk /home/sekisho/sekisho-gpu/work/commitment.1/isk -public-weights /home/sekisho/sekisho-gpu/flashprove/examples/maverick/public-seed.bin -in /home/sekisho/sekisho-gpu/prove/run.1/in -out /home/sekisho/sekisho-gpu/prove/run.1/out -in-step 1 -memory lean",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "Hugging Face Jobs, flavor h200x2, host j-0xchqrles-6b12d23ddccc34da944de8c2-wagvwwg2-f0f92-tzbpw, GPU GPU-4d474b52-0f17-b941-11a3-65d1528d0b95; GPU NVIDIA H200, 143771 MiB, 595.112.13, 96.00.A5.00.03, 9.0; CPU Intel(R) Xeon(R) Platinum 8488C x 192; 2147 GB host memory, 512 GB container memory limit",
+        "date": "2026-12-04T17:24:14Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "D2-w3.req",
+      "kind": "request",
+      "sha256": "87afedb9ef9ae7c5f73840ed9c837072440a7b7d9c0a5bf69823a9afa40fff9b",
+      "size": 4104,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m3-proofs-2026-12-04/D2-w3.req",
+      "made_by": {
+        "command": "make score-set (cd pipeline && uv run python -m sekisho.score_set build)",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "owner's machine, Apple M3 Max, macOS 15.7 (requests built by make score-set, then staged for the Hugging Face Job)",
+        "date": "2026-12-04T13:29:47Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "D2-w4.proof",
+      "kind": "proof",
+      "sha256": "8347dad83e3ebe7f457d5468cccf137a59eaa0dcd4396d14a4b2b0191b23ff8e",
+      "size": 18769052,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m3-proofs-2026-12-04/D2-w4.proof",
+      "made_by": {
+        "command": "HOME=/home/sekisho/sekisho-gpu/prove/run.1/home TMPDIR=/home/sekisho/sekisho-gpu/prove/run.1/tmp /home/sekisho/sekisho-gpu/flashprove/prover/build/hc/cp_prove -isk /home/sekisho/sekisho-gpu/work/commitment.1/isk -public-weights /home/sekisho/sekisho-gpu/flashprove/examples/maverick/public-seed.bin -in /home/sekisho/sekisho-gpu/prove/run.1/in -out /home/sekisho/sekisho-gpu/prove/run.1/out -in-step 1 -memory lean",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "Hugging Face Jobs, flavor h200x2, host j-0xchqrles-6b12d23ddccc34da944de8c2-wagvwwg2-f0f92-tzbpw, GPU GPU-4d474b52-0f17-b941-11a3-65d1528d0b95; GPU NVIDIA H200, 143771 MiB, 595.112.13, 96.00.A5.00.03, 9.0; CPU Intel(R) Xeon(R) Platinum 8488C x 192; 2147 GB host memory, 512 GB container memory limit",
+        "date": "2026-12-04T17:24:14Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "D2-w4.y",
+      "kind": "token-file",
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "size": 4,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m3-proofs-2026-12-04/D2-w4.y",
+      "made_by": {
+        "command": "HOME=/home/sekisho/sekisho-gpu/prove/run.1/home TMPDIR=/home/sekisho/sekisho-gpu/prove/run.1/tmp /home/sekisho/sekisho-gpu/flashprove/prover/build/hc/cp_prove -isk /home/sekisho/sekisho-gpu/work/commitment.1/isk -public-weights /home/sekisho/sekisho-gpu/flashprove/examples/maverick/public-seed.bin -in /home/sekisho/sekisho-gpu/prove/run.1/in -out /home/sekisho/sekisho-gpu/prove/run.1/out -in-step 1 -memory lean",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "Hugging Face Jobs, flavor h200x2, host j-0xchqrles-6b12d23ddccc34da944de8c2-wagvwwg2-f0f92-tzbpw, GPU GPU-4d474b52-0f17-b941-11a3-65d1528d0b95; GPU NVIDIA H200, 143771 MiB, 595.112.13, 96.00.A5.00.03, 9.0; CPU Intel(R) Xeon(R) Platinum 8488C x 192; 2147 GB host memory, 512 GB container memory limit",
+        "date": "2026-12-04T17:24:14Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "D2-w4.req",
+      "kind": "request",
+      "sha256": "73e88b087126667e89a3c4fa4b7fb2e2516a720bc4da616dbc961a0ce3caed13",
+      "size": 4104,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m3-proofs-2026-12-04/D2-w4.req",
+      "made_by": {
+        "command": "make score-set (cd pipeline && uv run python -m sekisho.score_set build)",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "owner's machine, Apple M3 Max, macOS 15.7 (requests built by make score-set, then staged for the Hugging Face Job)",
+        "date": "2026-12-04T13:29:47Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "D2.proof",
+      "kind": "proof",
+      "sha256": "cddd7d29eb808d4942763050e4cc1065c14483ded7fa918b744178bf3e0b5d03",
+      "size": 18788596,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m3-proofs-2026-12-04/D2.proof",
+      "made_by": {
+        "command": "HOME=/home/sekisho/sekisho-gpu/prove/run.1/home TMPDIR=/home/sekisho/sekisho-gpu/prove/run.1/tmp /home/sekisho/sekisho-gpu/flashprove/prover/build/hc/cp_prove -isk /home/sekisho/sekisho-gpu/work/commitment.1/isk -public-weights /home/sekisho/sekisho-gpu/flashprove/examples/maverick/public-seed.bin -in /home/sekisho/sekisho-gpu/prove/run.1/in -out /home/sekisho/sekisho-gpu/prove/run.1/out -in-step 1 -memory lean",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "Hugging Face Jobs, flavor h200x2, host j-0xchqrles-6b12d23ddccc34da944de8c2-wagvwwg2-f0f92-tzbpw, GPU GPU-4d474b52-0f17-b941-11a3-65d1528d0b95; GPU NVIDIA H200, 143771 MiB, 595.112.13, 96.00.A5.00.03, 9.0; CPU Intel(R) Xeon(R) Platinum 8488C x 192; 2147 GB host memory, 512 GB container memory limit",
+        "date": "2026-12-04T17:24:14Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "D2.y",
+      "kind": "token-file",
+      "sha256": "df3f619804a92fdb4057192dc43dd748ea778adc52bc498ce80524c014b81119",
+      "size": 4,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m3-proofs-2026-12-04/D2.y",
+      "made_by": {
+        "command": "HOME=/home/sekisho/sekisho-gpu/prove/run.1/home TMPDIR=/home/sekisho/sekisho-gpu/prove/run.1/tmp /home/sekisho/sekisho-gpu/flashprove/prover/build/hc/cp_prove -isk /home/sekisho/sekisho-gpu/work/commitment.1/isk -public-weights /home/sekisho/sekisho-gpu/flashprove/examples/maverick/public-seed.bin -in /home/sekisho/sekisho-gpu/prove/run.1/in -out /home/sekisho/sekisho-gpu/prove/run.1/out -in-step 1 -memory lean",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "Hugging Face Jobs, flavor h200x2, host j-0xchqrles-6b12d23ddccc34da944de8c2-wagvwwg2-f0f92-tzbpw, GPU GPU-4d474b52-0f17-b941-11a3-65d1528d0b95; GPU NVIDIA H200, 143771 MiB, 595.112.13, 96.00.A5.00.03, 9.0; CPU Intel(R) Xeon(R) Platinum 8488C x 192; 2147 GB host memory, 512 GB container memory limit",
+        "date": "2026-12-04T17:24:14Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "D2.req",
+      "kind": "request",
+      "sha256": "60c24172d1476c2e2a2af6f937fd3f6a49946f705204ef0cd6533fc265db0d7c",
+      "size": 4104,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m3-proofs-2026-12-04/D2.req",
+      "made_by": {
+        "command": "make score-set (cd pipeline && uv run python -m sekisho.score_set build)",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "owner's machine, Apple M3 Max, macOS 15.7 (requests built by make score-set, then staged for the Hugging Face Job)",
+        "date": "2026-12-04T13:29:47Z"
+      },
+      "verdict": "SUSPICIOUS"
+    },
+    {
+      "name": "ivk-key.bin",
+      "kind": "ivk",
+      "sha256": "178d8814def56f88fae45f273c7f70152dac887ddc9075b6aca2f895c24c7c38",
+      "size": 3297568,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m3-proofs-2026-12-04/ivk-key.bin",
+      "made_by": {
+        "command": "examples/maverick/run.sh fit, commit: cp_commit -weights WEIGHTS -config fit.N/config -M 1 -ivk commitment.N/ivk -isk commitment.N/isk -public-weights examples/maverick/public-seed.bin",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "Hugging Face Jobs, flavor h200x2, host j-0xchqrles-6b12d23ddccc34da944de8c2-wagvwwg2-f0f92-tzbpw, GPU GPU-4d474b52-0f17-b941-11a3-65d1528d0b95; GPU NVIDIA H200, 143771 MiB, 595.112.13, 96.00.A5.00.03, 9.0; CPU Intel(R) Xeon(R) Platinum 8488C x 192; 2147 GB host memory, 512 GB container memory limit",
+        "date": "2026-12-04T17:24:14Z"
+      }
+    },
+    {
+      "name": "ivk-leaf-0.bin",
+      "kind": "ivk",
+      "sha256": "e9dea311bb78bba70e6ec5db0196d5c4eba57498b0e8e4321d313025896c8dd0",
+      "size": 2943648,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m3-proofs-2026-12-04/ivk-leaf-0.bin",
+      "made_by": {
+        "command": "examples/maverick/run.sh fit, commit: cp_commit -weights WEIGHTS -config fit.N/config -M 1 -ivk commitment.N/ivk -isk commitment.N/isk -public-weights examples/maverick/public-seed.bin",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "Hugging Face Jobs, flavor h200x2, host j-0xchqrles-6b12d23ddccc34da944de8c2-wagvwwg2-f0f92-tzbpw, GPU GPU-4d474b52-0f17-b941-11a3-65d1528d0b95; GPU NVIDIA H200, 143771 MiB, 595.112.13, 96.00.A5.00.03, 9.0; CPU Intel(R) Xeon(R) Platinum 8488C x 192; 2147 GB host memory, 512 GB container memory limit",
+        "date": "2026-12-04T17:24:14Z"
+      }
+    },
+    {
+      "name": "KL.bin",
+      "kind": "config",
+      "sha256": "df29bd823d62431945c3124138ed52e1f677db9224c4196505a91663ac48ab1a",
+      "size": 2784,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m3-proofs-2026-12-04/KL.bin",
+      "made_by": {
+        "command": "examples/maverick/run.sh fit (scales/calibrate.py, scales/words_to_policy.py)",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "Hugging Face Jobs, flavor h200x2, host j-0xchqrles-6b12d23ddccc34da944de8c2-wagvwwg2-f0f92-tzbpw, GPU GPU-4d474b52-0f17-b941-11a3-65d1528d0b95; GPU NVIDIA H200, 143771 MiB, 595.112.13, 96.00.A5.00.03, 9.0; CPU Intel(R) Xeon(R) Platinum 8488C x 192; 2147 GB host memory, 512 GB container memory limit",
+        "date": "2026-12-04T17:24:14Z"
+      }
+    },
+    {
+      "name": "layout.txt",
+      "kind": "config",
+      "sha256": "a99b964bbd3648d6e3b4007fc9370b5c70c7e9668848daa039820bc9e03e8f80",
+      "size": 224975,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m3-proofs-2026-12-04/layout.txt",
+      "made_by": {
+        "command": "examples/maverick/run.sh fit (scales/calibrate.py, scales/words_to_policy.py)",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "Hugging Face Jobs, flavor h200x2, host j-0xchqrles-6b12d23ddccc34da944de8c2-wagvwwg2-f0f92-tzbpw, GPU GPU-4d474b52-0f17-b941-11a3-65d1528d0b95; GPU NVIDIA H200, 143771 MiB, 595.112.13, 96.00.A5.00.03, 9.0; CPU Intel(R) Xeon(R) Platinum 8488C x 192; 2147 GB host memory, 512 GB container memory limit",
+        "date": "2026-12-04T17:24:14Z"
+      }
+    },
+    {
+      "name": "policy.txt",
+      "kind": "config",
+      "sha256": "91803480b032dc993722b50d552703024f2e78a991c7a239852855177772ee0d",
+      "size": 2629,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m3-proofs-2026-12-04/policy.txt",
+      "made_by": {
+        "command": "examples/maverick/run.sh fit (scales/calibrate.py, scales/words_to_policy.py)",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "Hugging Face Jobs, flavor h200x2, host j-0xchqrles-6b12d23ddccc34da944de8c2-wagvwwg2-f0f92-tzbpw, GPU GPU-4d474b52-0f17-b941-11a3-65d1528d0b95; GPU NVIDIA H200, 143771 MiB, 595.112.13, 96.00.A5.00.03, 9.0; CPU Intel(R) Xeon(R) Platinum 8488C x 192; 2147 GB host memory, 512 GB container memory limit",
+        "date": "2026-12-04T17:24:14Z"
+      }
+    },
+    {
+      "name": "commitment-id.txt",
+      "kind": "commitment-id",
+      "sha256": "998c1fc7be797097e235c2e8abbfc54ce69949cd24fd932a61ba9e3083260b7b",
+      "size": 65,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m3-proofs-2026-12-04/commitment-id.txt",
+      "made_by": {
+        "command": "examples/maverick/run.sh fit, commit: cp_commit -weights WEIGHTS -config fit.N/config -M 1 -ivk commitment.N/ivk -isk commitment.N/isk -public-weights examples/maverick/public-seed.bin",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "Hugging Face Jobs, flavor h200x2, host j-0xchqrles-6b12d23ddccc34da944de8c2-wagvwwg2-f0f92-tzbpw, GPU GPU-4d474b52-0f17-b941-11a3-65d1528d0b95; GPU NVIDIA H200, 143771 MiB, 595.112.13, 96.00.A5.00.03, 9.0; CPU Intel(R) Xeon(R) Platinum 8488C x 192; 2147 GB host memory, 512 GB container memory limit",
+        "date": "2026-12-04T17:24:14Z"
+      }
+    },
+    {
+      "name": "sekisho-gpu-20261204T172414Z.tar",
+      "kind": "log",
+      "sha256": "ff7e7bac30aff047368b36677dbc4ac88a786a1aa42aa53d571b17cbb2bac6a5",
+      "size": 138752000,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m3-proofs-2026-12-04/sekisho-gpu-20261204T172414Z.tar",
+      "made_by": {
+        "command": "scripts/gpu/70_collect.sh (run by scripts/gpu/hf/job.sh)",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "Hugging Face Jobs, flavor h200x2, host j-0xchqrles-6b12d23ddccc34da944de8c2-wagvwwg2-f0f92-tzbpw, GPU GPU-4d474b52-0f17-b941-11a3-65d1528d0b95; GPU NVIDIA H200, 143771 MiB, 595.112.13, 96.00.A5.00.03, 9.0; CPU Intel(R) Xeon(R) Platinum 8488C x 192; 2147 GB host memory, 512 GB container memory limit",
+        "date": "2026-12-04T17:24:14Z"
+      }
+    },
+    {
+      "name": "SHA256SUMS",
+      "kind": "log",
+      "sha256": "1db38ef345089023b6010e848a506732ad301329b59d719a9ad8206fa2db1494",
+      "size": 1919,
+      "release_url": "https://github.com/Lucid-Computing/sekisho/releases/download/m3-proofs-2026-12-04/SHA256SUMS",
+      "made_by": {
+        "command": "shasum -a 256 * > SHA256SUMS, in the release folder of m3-proofs-2026-12-04",
+        "commit": {
+          "sekisho": "346898e41bd3e2ac3b66fdde1b2e1dbca163c280",
+          "flashprove": "9e2bdd8ff5bf9c62f18263d7dac189b0400b260c"
+        },
+        "dirty": true,
+        "host": "owner's machine (Apple M3 Max, macOS 15), from the files above",
+        "date": "2026-12-04T18:14:03Z"
+      }
+    }
+  ]
+}
