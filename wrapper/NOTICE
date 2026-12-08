@@ -1,0 +1,23 @@
+Sekisho wrapper (wrapper/)
+
+This folder contains code derived from, and uses a program built by, flashprove-sp1-ethereum
+(https://github.com/ethorhil/flashprove-sp1-ethereum), commit 0cdfcc3d7ec8b16092b84fe3d5ace9816f75cc59,
+licensed under the Apache License, Version 2.0. Its license text is in LICENSES/Apache-2.0.txt.
+
+Derived files, each marked at its top:
+- core/src/journal.rs   journal parser, adapted from agg/src/main.rs (`parse`)
+- core/src/check.rs     checks A2 to A6, adapted from agg/src/main.rs (steps 2 to 6b)
+- core/src/input.rs     input packing, ported from tools/make_inputs.py and tools/journal.py
+- core/src/pins.rs      stage guest pins, from agg/src/pins.rs and build/BUILD.json
+- guest/src/main.rs     aggregation guest structure, from agg/src/main.rs
+- host/src/main.rs, host/src/prove.rs   execute and network-prove calls, from host/src/main.rs
+
+Used unchanged, not copied into this repository: elf/cpv.elf (sha256
+b61e2472261c3de6c944b4617627877cb0a343a3610d1046223e4f761003d30a), the FlashProve verifier compiled for
+SP1. It is upstream FlashProve (https://github.com/anthropics/FlashProve, commit
+9e2bdd8ff5bf9c62f18263d7dac189b0400b260c, Apache-2.0, Copyright 2026 Anthropic PBC, see its NOTICE) plus
+the patch patches/flashprove-sp1.patch of flashprove-sp1-ethereum.
+
+Changes made by Sekisho: the aggregation commits a Sekisho claim digest instead of ethorhil's statement,
+and adds checks A7 to A12 (exact-match verdict, commitment ID, request and configuration bytes, token file,
+e < T). See README.md.

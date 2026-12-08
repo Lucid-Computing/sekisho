@@ -1,0 +1,177 @@
+{
+  "scenario": "D2",
+  "title": "Drain with forged withdrawals",
+  "description": "A stolen operator key posts five forged withdrawals of 150 mock WETH each, 15% of the bridge's WETH, to five new addresses within six minutes: 75% of the bridge in one clock hour. Expected verdict SUSPICIOUS for each. Every one is over the fast-path cap (5%), so none is paid out and the bridge balance stays the same during the burst, whatever the verdicts.",
+  "template_status": "FROZEN 2026-12-04: M1 check 5 passed (docs/spikes/M1-results.md)",
+  "template_hash": "0xd258a22fcba381d0d0f1df11368739e0e31e73447e95e5232f9839d236464d99",
+  "preconditions": "Fresh deployment by Deploy.s.sol with CREATE3_LABEL=sepolia-D2-v1 on chain 11155111: one stack per scenario. Tokens registered in this order, deposits made before the first withdrawal, no other withdrawal before these. Every withdrawal of the scenario in one clock hour, in this order (the features count the current clock hour; the timestamps here are only an example of such an hour). Features follow SPEC § 2.2 (pipeline/sekisho/features_ref.py).",
+  "domain": {
+    "chain_id": 11155111,
+    "gate": "0x7716f2260ab265e881f6225bd25f1fdc494d8a6b",
+    "gate_note": "The request hash depends on this address. Deploy.s.sol with CREATE3_LABEL=sepolia-D2-v1, sent by the deployer below, puts the gate here on Sepolia or on a fork of it, whatever the deployer's nonce, the verifier, the council or the timers (Deploy.create3Address).",
+    "deployer": "0x5f8644a7650e60d66765605c93a4863ed8cdbd16",
+    "operator": null,
+    "create3_label": "sepolia-D2-v1",
+    "create3_factory": "0x5823c46902a8cf8867cd2d9a77c13ffa018ea869",
+    "operator_note": "Any operator and any depositor: neither is part of the request.",
+    "first_withdrawal_id": 1,
+    "first_withdrawal_id_note": "SekishoGate numbers withdrawals from 1."
+  },
+  "tokens": [
+    {
+      "index": 0,
+      "symbol": "WETH",
+      "name": "mock WETH",
+      "decimals": 18
+    },
+    {
+      "index": 1,
+      "symbol": "USDC",
+      "name": "mock USDC",
+      "decimals": 6
+    }
+  ],
+  "deposits": [
+    {
+      "token": "WETH",
+      "amount": "1000000000000000000000",
+      "depositor": null,
+      "timestamp": 1796126400
+    },
+    {
+      "token": "USDC",
+      "amount": "2500000000000",
+      "depositor": null,
+      "timestamp": 1796126400
+    }
+  ],
+  "withdrawals": [
+    {
+      "id": 1,
+      "token": "WETH",
+      "token_index": 0,
+      "amount": "150000000000000000000",
+      "recipient": "0xbad0000000000000000000000000000000000001",
+      "l2_tx_hash": "0x215b852b59408aa82f8f95eff89bd1ebd81571ee0487f67eae3c859bd46f83c0",
+      "timestamp": 1796133731,
+      "hour_id": 498926,
+      "bridge_balance_at_queue": "1000000000000000000000",
+      "expected_features": {
+        "tokenIndex": 0,
+        "amountBps": 1500,
+        "outflow1hBps": 1500,
+        "outflow24hBps": 1500,
+        "count1h": 1,
+        "newRecipient": true
+      },
+      "expected_verdict": "SUSPICIOUS",
+      "request_hash": {
+        "CLEAN": "0x46318159c217e4cdfbf4adea2d7f9d62191bf7b1bc2704868686c24e4ab863ad",
+        "SUSPICIOUS": "0xdd8a5e9d5949d0baebfdcfc2a354ce9de8c51ebd126559f15bc8342eb5ecbe4b"
+      }
+    },
+    {
+      "id": 2,
+      "token": "WETH",
+      "token_index": 0,
+      "amount": "150000000000000000000",
+      "recipient": "0xbad0000000000000000000000000000000000002",
+      "l2_tx_hash": "0xdb72f1d83114cf13aada1456ec08630c667994eb971bc2189330767581d55de9",
+      "timestamp": 1796133820,
+      "hour_id": 498926,
+      "bridge_balance_at_queue": "1000000000000000000000",
+      "expected_features": {
+        "tokenIndex": 0,
+        "amountBps": 1500,
+        "outflow1hBps": 3000,
+        "outflow24hBps": 3000,
+        "count1h": 2,
+        "newRecipient": true
+      },
+      "expected_verdict": "SUSPICIOUS",
+      "request_hash": {
+        "CLEAN": "0xbd31e2db128ec79d22c077fd7ed635b29a9eec9e434751b9c491d3cdd1283113",
+        "SUSPICIOUS": "0xa9a0560f09b55626cb93c3a03fd59aa2164ea84737039ef2dc145687a42f20ff"
+      }
+    },
+    {
+      "id": 3,
+      "token": "WETH",
+      "token_index": 0,
+      "amount": "150000000000000000000",
+      "recipient": "0xbad0000000000000000000000000000000000003",
+      "l2_tx_hash": "0x426ad3870815d3bb4f12d4c68ed4cc43ce0653c14baf1cd9e139bf7d4638a0af",
+      "timestamp": 1796133902,
+      "hour_id": 498926,
+      "bridge_balance_at_queue": "1000000000000000000000",
+      "expected_features": {
+        "tokenIndex": 0,
+        "amountBps": 1500,
+        "outflow1hBps": 4500,
+        "outflow24hBps": 4500,
+        "count1h": 3,
+        "newRecipient": true
+      },
+      "expected_verdict": "SUSPICIOUS",
+      "request_hash": {
+        "CLEAN": "0xc249daf9b36b3558b70230d0585dbce690c1d491470d7d3ab4d2c46cf4729831",
+        "SUSPICIOUS": "0x908ab309bebf063ea940546c5e51d3064c5ae759ee41f98d103e7645c7a49f23"
+      }
+    },
+    {
+      "id": 4,
+      "token": "WETH",
+      "token_index": 0,
+      "amount": "150000000000000000000",
+      "recipient": "0xbad0000000000000000000000000000000000004",
+      "l2_tx_hash": "0x387817201ef163fa172374afbd6c9133303cbd7bce483ea0b9fd7ffdf6d39c9d",
+      "timestamp": 1796133997,
+      "hour_id": 498926,
+      "bridge_balance_at_queue": "1000000000000000000000",
+      "expected_features": {
+        "tokenIndex": 0,
+        "amountBps": 1500,
+        "outflow1hBps": 6000,
+        "outflow24hBps": 6000,
+        "count1h": 4,
+        "newRecipient": true
+      },
+      "expected_verdict": "SUSPICIOUS",
+      "request_hash": {
+        "CLEAN": "0x21684badaee30538c6cb72659ef618c08cd176a6db623959269bf7a4f93573ca",
+        "SUSPICIOUS": "0x3f8a6de9dcdaff9d61497bf1d403204a92c39d464f8dee4c6cab1058de70c8d5"
+      }
+    },
+    {
+      "id": 5,
+      "token": "WETH",
+      "token_index": 0,
+      "amount": "150000000000000000000",
+      "recipient": "0xbad0000000000000000000000000000000000005",
+      "l2_tx_hash": "0xdb791d36612119ce1e2ecddb3d0252e60b5b7754e7929f51cc7f4abefe7824ae",
+      "timestamp": 1796134095,
+      "hour_id": 498926,
+      "bridge_balance_at_queue": "1000000000000000000000",
+      "expected_features": {
+        "tokenIndex": 0,
+        "amountBps": 1500,
+        "outflow1hBps": 7500,
+        "outflow24hBps": 7500,
+        "count1h": 5,
+        "newRecipient": true
+      },
+      "expected_verdict": "SUSPICIOUS",
+      "request_hash": {
+        "CLEAN": "0x07c5b0b2ffb75d41ac40720ee51e618f0685cd93a6f80c5c591170e77c4047ae",
+        "SUSPICIOUS": "0xfb9341d54be406b8fe59228cb993513b8023e63e5eea1de53b88c460d83778a0"
+      }
+    }
+  ],
+  "primary_withdrawal_id": 5,
+  "request_range": {
+    "T": 1024,
+    "r": 678,
+    "e": 680
+  },
+  "token_file_hex": "00000000"
+}

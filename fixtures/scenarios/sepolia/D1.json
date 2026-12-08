@@ -1,0 +1,81 @@
+{
+  "scenario": "D1",
+  "title": "Ordinary withdrawal",
+  "description": "One small withdrawal: 1.5 mock WETH, 0.15% of the bridge's WETH, to an address that has not received a withdrawal before. Expected verdict CLEAN; under the fast-path cap, so the gate releases it at once.",
+  "template_status": "FROZEN 2026-12-04: M1 check 5 passed (docs/spikes/M1-results.md)",
+  "template_hash": "0xd258a22fcba381d0d0f1df11368739e0e31e73447e95e5232f9839d236464d99",
+  "preconditions": "Fresh deployment by Deploy.s.sol with CREATE3_LABEL=sepolia-D1-v1 on chain 11155111: one stack per scenario. Tokens registered in this order, deposits made before the first withdrawal, no other withdrawal before these. Every withdrawal of the scenario in one clock hour, in this order (the features count the current clock hour; the timestamps here are only an example of such an hour). Features follow SPEC § 2.2 (pipeline/sekisho/features_ref.py).",
+  "domain": {
+    "chain_id": 11155111,
+    "gate": "0x8cf53bd52c097400762a304d7f01784be5a4c24f",
+    "gate_note": "The request hash depends on this address. Deploy.s.sol with CREATE3_LABEL=sepolia-D1-v1, sent by the deployer below, puts the gate here on Sepolia or on a fork of it, whatever the deployer's nonce, the verifier, the council or the timers (Deploy.create3Address).",
+    "deployer": "0x5f8644a7650e60d66765605c93a4863ed8cdbd16",
+    "operator": null,
+    "create3_label": "sepolia-D1-v1",
+    "create3_factory": "0x5823c46902a8cf8867cd2d9a77c13ffa018ea869",
+    "operator_note": "Any operator and any depositor: neither is part of the request.",
+    "first_withdrawal_id": 1,
+    "first_withdrawal_id_note": "SekishoGate numbers withdrawals from 1."
+  },
+  "tokens": [
+    {
+      "index": 0,
+      "symbol": "WETH",
+      "name": "mock WETH",
+      "decimals": 18
+    },
+    {
+      "index": 1,
+      "symbol": "USDC",
+      "name": "mock USDC",
+      "decimals": 6
+    }
+  ],
+  "deposits": [
+    {
+      "token": "WETH",
+      "amount": "1000000000000000000000",
+      "depositor": null,
+      "timestamp": 1796126400
+    },
+    {
+      "token": "USDC",
+      "amount": "2500000000000",
+      "depositor": null,
+      "timestamp": 1796126400
+    }
+  ],
+  "withdrawals": [
+    {
+      "id": 1,
+      "token": "WETH",
+      "token_index": 0,
+      "amount": "1500000000000000000",
+      "recipient": "0xa11ce00000000000000000000000000000a11ce0",
+      "l2_tx_hash": "0xaa757929a8e6ee2105f80d3e99b043a428343a7f7251b4572b03e4de27f8a806",
+      "timestamp": 1796134625,
+      "hour_id": 498926,
+      "bridge_balance_at_queue": "1000000000000000000000",
+      "expected_features": {
+        "tokenIndex": 0,
+        "amountBps": 15,
+        "outflow1hBps": 15,
+        "outflow24hBps": 15,
+        "count1h": 1,
+        "newRecipient": true
+      },
+      "expected_verdict": "CLEAN",
+      "request_hash": {
+        "CLEAN": "0xd540d8eb964ad46aa7c6c13c53ff31021c0cf4ee93d52bb9ff42e5fed1f1948f",
+        "SUSPICIOUS": "0xf472c87c49690901e695d044543978365a7e3ec465ea2c0bb7007bf0ebeaa1fb"
+      }
+    }
+  ],
+  "primary_withdrawal_id": 1,
+  "request_range": {
+    "T": 1024,
+    "r": 678,
+    "e": 680
+  },
+  "token_file_hex": "00000000"
+}

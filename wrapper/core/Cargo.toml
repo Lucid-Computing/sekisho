@@ -1,0 +1,15 @@
+[package]
+name = "sekisho-wrap-core"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+publish = false
+description = "Sekisho aggregation checks, claim digest and FlashProve SP1 guest input formats"
+
+[features]
+# Builders for synthetic and rewritten stage journals. Tests and the host only; never the guest.
+testkit = []
+
+[dependencies]
+sha2 = { version = "0.10", default-features = false }
+tiny-keccak = { version = "2", features = ["keccak"] }

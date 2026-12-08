@@ -8,22 +8,19 @@ Sekisho is a showcase: a Solidity gate that releases or locks bridge withdrawals
 
 ## Read before you write code
 
-1. [docs/PRD.md](docs/PRD.md): what we build and why, milestones M0 to M6.
-2. [docs/SPEC.md](docs/SPEC.md): the contracts, the codec, the claim, the routes. It is the contract between components.
+1. [docs/PRD.md](docs/PRD.md): what we build and why.
+2. [docs/SPEC.md](docs/SPEC.md): the contracts, the codec, the claim, the proof route. It is the contract between components.
 3. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the parts connect, trust boundaries.
-4. The spike for your task: [S1](docs/spikes/S1-onchain-verifier-route.md) (proof route) or [S2](docs/spikes/S2-dedicated-classifier.md) (classifier).
+4. [docs/MILESTONES.md](docs/MILESTONES.md): the work plan, M1 to M6, with tasks and "done when".
+5. [S1](docs/spikes/S1-onchain-verifier-route.md): the proof route (SP1) and how to reproduce it.
 
-If the spec and the code disagree, the spec wins until a decision in `docs/decisions/` changes it. If a "to confirm" item in the spec turns out false, stop, write what you found in a decision file, and ask.
+The docs describe the current design only. If the spec and the code disagree, the spec wins. If the spec is wrong, fix it in the same change. If a "to confirm" item in the spec turns out false, stop and ask.
 
 ## Work order
 
-Follow the milestones. Do not start M(n+1) before M(n)'s "done when" is met and its tests pass.
+Follow [docs/MILESTONES.md](docs/MILESTONES.md). It is the only place the plan lives. Start a milestone when its "can start" condition holds. Do not close it before its "done when" is met and its tests pass.
 
-- M1: `contracts/` (bridge, gate, codec, config, `MockVerifier`), unit and invariant tests, `scripts/devnet.sh`.
-- M2: `pipeline/` codec mirror with the differential test, FlashProve request files, fixtures for D1 and D2.
-- M3: spike S1, then the chosen adapter and its gas snapshot.
-- M4: `app/`, end to end on Anvil.
-- M5: testnet.
+M1 (checks) and M2 (contracts) start now, in parallel. Do not freeze the prompt template before M1 passes.
 
 ## Commands
 
@@ -42,16 +39,17 @@ make devnet       # scripts/devnet.sh
 ### Correctness
 
 - Every binding in [SPEC § 9](docs/SPEC.md#9-binding-checklist) has a negative control test that shows a mismatch is refused. A new binding comes with its negative control in the same change.
-- Invariants S1 to S5 (SPEC § 2.2) are Foundry invariant tests and must stay green.
+- Invariants S1 to S6 (SPEC § 2.2) are Foundry invariant tests and must stay green.
 - The Solidity codec and `pipeline/sekisho/codec.py` must agree byte for byte; the differential test is required for any codec change.
-- FlashProve is pinned at `9e2bdd8ff5bf9c62f18263d7dac189b0400b260c`. Do not upgrade the pin without a decision file.
+- FlashProve is pinned at `9e2bdd8ff5bf9c62f18263d7dac189b0400b260c`. Do not upgrade the pin without asking.
 - Use only FlashProve's exact-match policy. Clipped gap is out of scope.
 - `MockVerifier` must never deploy outside Anvil. The deploy script enforces it; keep it that way.
 
 ### Claims and labels
 
 - Say "verified", "proof-gated", "bound". Never write "provably safe", "trustless" without saying which trust is removed, or "unhackable".
-- Route R2 is "attested" in the contract's route label, events, logs and UI. Never present it as a proof.
+- The only proof route is the SP1 zkVM wrap. Do not add attested, signer or TEE routes. Do not add a second scenario or a second model: the demo stays the bridge gate with Maverick.
+- Do not claim to be first to verify a FlashProve proof for Ethereum. Others did it before; the README cites them.
 - Every number in docs or UI carries its source and conditions. If you measured it, say on what machine, commit and date.
 
 ### Artifacts and secrets
@@ -69,8 +67,4 @@ make devnet       # scripts/devnet.sh
 - Solidity: NatSpec on every external function; custom errors, not revert strings; no upgradeable proxies.
 - Python: typed, `ruff` clean, `pytest`.
 - Docs: plain, short sentences, active voice. No em dashes or en dashes.
-- Keep components independent: the gate never imports an adapter; adapters implement `IInferenceVerifier`.
-
-## Decisions
-
-Anything that changes the spec, a pin, a route or a parameter gets a file in `docs/decisions/` (`NNNN-short-title.md`: context, decision, consequences).
+- Keep components independent: the gate never imports a verifier adapter or concrete codec; adapters implement `IInferenceVerifier` and codecs implement `IPromptCodec`.

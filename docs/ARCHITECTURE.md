@@ -1,6 +1,6 @@
 # Sekisho: architecture
 
-Status: draft v1, 30 November 2026. What runs where, how the parts talk, and where trust sits. Interfaces and formats are in [SPEC.md](SPEC.md).
+Status: draft v4, 4 December 2026. What runs where, how the parts talk, and where trust sits. Interfaces and formats are in [SPEC.md](SPEC.md).
 
 ## 1. Components
 
@@ -9,16 +9,16 @@ flowchart TB
   subgraph L1["Ethereum (Anvil, then Sepolia)"]
     BR[MockRollupBridge]
     GT[SekishoGate]
-    PC[PromptCodec]
+    PC["IPromptCodec / PromptCodec"]
     CF[SekishoConfig]
-    VF["IInferenceVerifier adapter"]
-    ZV["zkVM Groth16 verifier"]
+    VF["ZkVmVerifier (IInferenceVerifier)"]
+    ZV["SP1 Groth16 verifier"]
     BR -->|"queue"| GT
     GT -->|"payout"| BR
+    GT -->|"Read epoch (modelId, configHash, codec, verifier)"| CF
     GT -->|"Build request tokens"| PC
-    GT -->|"Read modelId, configHash, verifier"| CF
     GT -->|"verify(claimDigest, proof)"| VF
-    VF -.->|"R1"| ZV
+    VF --> ZV
   end
 
   subgraph OFF["Off chain"]
@@ -27,38 +27,35 @@ flowchart TB
     P[prove.py]
     FP["FlashProve prover"]
     V["Pinned cp_verify"]
-    R[route.py]
-    ZK["zkVM prover"]
-    AT["Attester"]
+    R[wrap.py]
+    ZK["SP1 prover"]
     S[submit.py]
+    ST[status.py]
     W --> C --> P
     P <-->|"Request and proof"| FP
     P --> V --> R
-    R -.->|"R1"| ZK
-    R -.->|"R2"| AT
+    R --> ZK
     ZK -->|"Groth16 proof"| S
-    AT -->|"Signed attestation"| S
   end
 
   UI["Web app: Bridge, Monitor, Council, Inspector"]
   GT -->|"Queued event"| W
   S -->|"submitVerdict"| GT
   UI <--> L1
-  OFF -.->|"Pipeline status"| UI
+  ST -.->|"Pipeline status"| UI
 ```
 
 | Component | Language | Runs on | Role |
 |---|---|---|---|
-| `MockRollupBridge` | Solidity | L1 | Holds funds, takes finalised withdrawals from an operator, pays out only via the gate |
-| `SekishoGate` | Solidity | L1 | Features, state machine, verdict check, council actions |
-| `PromptCodec` | Solidity | L1 | Builds the request token sequence and its hash |
-| `SekishoConfig` | Solidity | L1 | Pinned model, configuration, policy, template, verifier; delayed changes |
-| Verifier adapters | Solidity | L1 | `MockVerifier`, `ZkVmVerifier` (R1), `AttestedVerifier` (R2) |
-| Pipeline | Python | Any host | Watch, encode, prove, check, wrap or attest, submit |
+| `MockRollupBridge` | Solidity | L1 | Holds ERC-20 funds (mock WETH, USDC), takes finalised withdrawals from an operator, pays out only via the gate |
+| `SekishoGate` | Solidity | L1 | Features, config epoch snapshot, state machine, verdict check, fast-path cap, council actions |
+| `IPromptCodec` / `PromptCodec` | Solidity | L1 | Immutable pluggable codec contract that builds the request token sequence and its hash |
+| `SekishoConfig` | Solidity | L1 | Append-only immutable config epochs (model, configuration, policy, codec, templateHash, verifier); delayed council updates |
+| Verifier adapters | Solidity | L1 | `ZkVmVerifier` (SP1 Groth16); `MockVerifier` for tests on Anvil |
+| Pipeline | Python | Any host | Watch, encode, prove, check, wrap, submit, optional local status feed (`status.py`) |
 | FlashProve prover | C++/CUDA | One H100 80 GB | Commits once (about 39 minutes for Maverick), proves each request |
-| zkVM host and guest | Rust | GPU host for the zkVM prover | Wraps the FlashProve check into a Groth16 proof (R1) |
-| Attester | Python or Rust, ideally in a TEE | Any host | Runs the FlashProve verifier and signs the claim (R2) |
-| Web app | TypeScript | Browser | The demo surface |
+| SP1 host and guests | Rust host; C++ stage guest, Rust aggregation guest | A prover network or a GPU host | Wraps the FlashProve check into a Groth16 proof |
+| Web app | TypeScript | Browser | The demo surface; decodes prompts via a compact `vocab_subset.json` map |
 
 ## 2. Flows
 
@@ -71,7 +68,7 @@ sequenceDiagram
   participant G as Gate
   participant Pl as Pipeline
   participant Pr as FlashProve prover
-  participant Rt as Route (zkVM or attester)
+  participant Rt as SP1 wrapper
   Op->>B: finaliseWithdrawal(token, amount, recipient, l2TxHash)
   B->>G: queue(...)
   G-->>G: compute and store Features
@@ -79,18 +76,21 @@ sequenceDiagram
   Pl->>G: requestOf(id, CLEAN), requestOf(id, SUSPICIOUS)
   Pl->>Pl: codec.py builds the same sequences, compares
   Pl->>Pr: prompt tokens
-  Pr-->>Pl: CLEAN_TOKEN, end token, and proof
+  Pr-->>Pl: CLEAN, end token, and proof
   Pl->>Pl: Check cp_verify exits 0 and prints YES
   Pl->>Rt: inputs + proof
-  Rt-->>Pl: Groth16 proof or signed attestation over claimDigest
-  Pl->>G: submitVerdict(id, CLEAN, routeProof)
+  Rt-->>Pl: Groth16 proof committing claimDigest
+  Pl->>G: submitVerdict(id, CLEAN, wrappedProof)
   G->>G: claimDigestOf(id, CLEAN), verifier.verify(...)
+  G->>G: Check the fast-path cap
   G->>B: payout(id)
 ```
 
+If the release would push the token's fast-path outflow over 5% of the bridge's balance in 24 hours, the gate locks the withdrawal with reason `cap` and it takes the 7-day path.
+
 ### D2. Drain
 
-Same until the reply: the model answers `SUSPICIOUS_TOKEN`. `submitVerdict(id, SUSPICIOUS, ...)` sets `unlockAt = now + 7 days` and emits `Locked`. The Monitor turns the row red and the Council view shows it with Cancel and Release early.
+Same until the reply: the model answers FLAG, the prompt word for `Verdict.Suspicious` (SPEC § 2.3). `submitVerdict(id, SUSPICIOUS, ...)` sets `unlockAt = now + 7 days` and emits `Locked`. The Monitor turns the row red and the Council view shows it with Cancel and Release early.
 
 ### D3. Bad proof
 
@@ -105,9 +105,10 @@ No verdict arrives. After `GRACE`, anyone calls `escalate(id)` (the pipeline's k
 | Boundary | Assumption | Holds in MVP? |
 |---|---|---|
 | FlashProve protocol | Soundness proved in Lean for the Lean verifier, exact match, random-oracle model; C++ verifier tested against it, not proved | Accepted as stated by FlashProve |
-| C++ verifier inside the zkVM (R1) | The guest runs the same code as the pinned `cp_verify` | To show: build reproducibility and a conformance run against the native binary |
-| zkVM and Groth16 (R1) | zkVM soundness, the trusted setup of its Groth16 wrapper, BN254 discrete log | Accepted, stated; not post-quantum |
-| Attester (R2) | The signer ran the verifier honestly | Trust; labelled "attested" |
+| Model commitment | The commitment ID holds the model we name. FlashProve proves a quantized, fixed-point integer model, and a proof does not say whose weights were committed | Shown in M3 for the ID: our run on one H200, 2026-12-04, gave FlashProve's published ID for the public weights, made with a published seed so anyone can rerun it ([COMMITMENT.md](COMMITMENT.md#our-run)). That a commitment holds the weights we name is still not something a proof shows. Artifacts go in `fixtures/manifest.json` |
+| C++ verifier inside SP1 | The guest runs the same code as the pinned `cp_verify` | Partly shown in M1: built in linux/amd64 the stage guest ELF is byte-identical to the published one, and in execute mode its output equals native `cp_verify` on the small and full-size examples ([M1-results](spikes/M1-results.md)). Our aggregation guest commits the gate's digest in execute mode and refuses every tampered input tested; the stage proof check (A1) runs only when proving, which has not run yet ([wrapper/README.md](../wrapper/README.md#the-trust-argument), [S1-results](spikes/S1-results.md)) |
+| SP1 and Groth16 | SP1's soundness, the trusted setup of its Groth16 wrapper, BN254 discrete log | Accepted, stated; not post-quantum |
+| Fast-path cap | None on the model: a wrong CLEAN verdict releases at most 5% of a token's bridge balance per 24 hours | By construction; invariant S6 |
 | Codec | Contract and pipeline build the same request | Differential tests |
 | Features | They reflect contract state at queue time | By construction; the operator cannot inject text |
 | Model quality | The verdict is useful | Not a cryptographic property; measured and published |
@@ -119,15 +120,14 @@ No verdict arrives. After `GRACE`, anyone calls `escalate(id)` (the pipeline's k
 sekisho/
   README.md, AGENTS.md, CLAUDE.md
   docs/
-    PRD.md, SPEC.md, ARCHITECTURE.md, ROADMAP.md
-    spikes/S1-onchain-verifier-route.md, spikes/S2-dedicated-classifier.md
-    decisions/                      one file per decision, numbered
+    PRD.md, SPEC.md, ARCHITECTURE.md, MILESTONES.md, ROADMAP.md, COMMITMENT.md
+    spikes/S1-onchain-verifier-route.md, spikes/S1-results.md, spikes/M1-results.md
   contracts/                        Foundry project (src, test, script)
   pipeline/                         Python package `sekisho`
-  wrapper/                          zkVM guest and host (Rust), after S1
+  wrapper/                          SP1 guest and host
   app/                              web app
-  fixtures/                         manifest, scenarios, template; large files in releases
-  scripts/                          devnet.sh, testnet.sh
+  fixtures/                         manifest, scenarios, template, score-set; large files in releases
+  scripts/                          devnet.sh, scenarios.sh, testnet.sh, gpu/ (the GPU session runbook)
   deployments/                      addresses per chain, written by scripts
 ```
 
@@ -136,9 +136,9 @@ sekisho/
 | Step | Maverick, MVP | Source or status |
 |---|---|---|
 | Commit to the model | about 39 minutes, once | FlashProve performance guide |
-| Prove one request | to measure; FlashProve reports about 110 prompt tokens per second at 24 requests per batch, steady state | FlashProve performance guide; single-request latency not reported there |
-| Check the proof on a CPU | about 21 s, one thread | FlashProve performance guide |
-| Wrap (R1) | unknown | Spike S1 |
-| `submitVerdict` gas | target under 500k | Spike S1, then CI gas snapshot |
+| Prove one request | FlashProve reports about 110 prompt tokens per second at 24 requests per batch, steady state. Ours: 162 s for one batch of six requests, start-up included | FlashProve performance guide; single-request latency not reported there. Ours: one NVIDIA H200, Hugging Face Jobs `h200x2`, FlashProve `9e2bdd8`, Sekisho `346898e` (dirty), 4 December 2026 ([scripts/gpu](../scripts/gpu/README.md#measured-on-2026-12-04)) |
+| Check the proof on a CPU | about 21 s, one thread; ours: 12.09 s and 3.77 GiB natively, 18.67 s and 3.29 GiB in Linux arm64 Docker, default threads, `full-size` example | FlashProve performance guide; ours on an Apple M3 Max, 4 December 2026 ([M1-results](spikes/M1-results.md)) |
+| Wrap in SP1 | proving not measured by us; one third party reports 64 to 104 minutes for the request stage and about USD 12 on a prover network. Execute mode, ours: 280,086,365,287 cycles, 36 min 42 s at most, at full Maverick shape with synthetic weights | Proving: [ethorhil README](https://github.com/ethorhil/flashprove-sp1-ethereum), read 3 December 2026, unreproduced. Execute: SP1 SDK 6.10.0 on an Apple M3 Max, 4 December 2026 ([M1-results](spikes/M1-results.md)) |
+| `submitVerdict` gas | target under 500k. Ours: 466,117 for a D1 CLEAN fast-path release through `ZkVmVerifier` and SP1's v6.1.0 Groth16 verifier, with a real Groth16 proof of a test guest (not a FlashProve wrap). One third party reports 312,803 on Anvil for a small example | Ours: Anvil 1.8.6, Apple M3 Max, 4 December 2026 ([S1-results](spikes/S1-results.md)). Third party: [FlashProve issue 3](https://github.com/anthropics/FlashProve/issues/3), read 3 December 2026, unreproduced |
 
-The MVP demo replays precomputed proofs, so the on-screen time from withdrawal to release is the chain's, not the prover's. The Inspector states this.
+The demo replays precomputed proofs, so the on-screen time from withdrawal to release is the chain's, not the prover's. The Inspector states this. Live proving is not part of the showcase: the reported wrap time alone is longer than `GRACE`.

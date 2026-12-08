@@ -1,40 +1,75 @@
-# Spike S1: how the contract checks the inference proof
+# S1: the proof route (SP1 zkVM wrap)
 
-Status: open. Timebox: one week. Owner: implementing agent, decision by Abdel.
+Status: route chosen. Steps 1 to 4 (milestone M1) are done: the wrap reproduces up to execute mode ([M1-results](M1-results.md), details in [wrapper/guest-notes](../../wrapper/guest-notes/README.md)). Step 5 is done in SP1 execute mode, without proofs: Sekisho's aggregation guest commits the claim digest ([wrapper](../../wrapper/README.md)). Step 6 is half done: SP1's Groth16 verifier and `ZkVmVerifier` accept a real Groth16 proof of a test guest inside `submitVerdict` on Anvil, at 466,117 gas; the small example is not proved yet. Step 7 is M4 ([MILESTONES](../MILESTONES.md)). Results so far are in [S1-results](S1-results.md).
 
-## Question
+## The route
 
-Which route lets `SekishoGate` act on a FlashProve proof within one Ethereum transaction, at what gas, latency and added trust?
+The gate checks a small SP1 Groth16 proof that the pinned FlashProve verifier accepted the claim. The FlashProve proof itself never goes on chain: it is an input to the SP1 run.
 
-## What we already know
+| Option | Verdict |
+|---|---|
+| Verify the FlashProve proof directly in Solidity | Ruled out. Calldata alone would cost at least 187.8 million gas against a 16,777,216 cap ([SPEC § 2.7](../SPEC.md#27-direct-verification-is-ruled-out)) |
+| Run the FlashProve verifier in SP1, verify the Groth16 proof on chain | Chosen |
+| A server or TEE signs that it checked the proof | Rejected. A signature puts back the trust the showcase removes |
+| Native recursion: a small hash-based proof verified in Solidity | Research, see [ROADMAP](../ROADMAP.md) |
 
-- R0, verifying the FlashProve proof directly in Solidity, is out: the proof averages 18.78 MB and calldata alone would cost at least 187.8 million gas against a 16,777,216 cap ([SPEC.md § 2.7](../SPEC.md#27-direct-verification-is-ruled-out)).
-- The C++ verifier takes about 21 s on one thread and up to 3.53 GB of memory (FlashProve performance guide, pinned commit). Hashing is BLAKE2b based. That is the work a zkVM guest would replay.
-- The verifier already builds outside its native toolchain: [flashprove-wasm-verifier](https://github.com/AbdelStark/flashprove-wasm-verifier) compiles it to `wasm32-wasip1`. A second, independent implementation exists in Bend ([flashprove-bend-verifier](https://github.com/AbdelStark/flashprove-bend-verifier)).
+Why SP1: both existing wraps of the FlashProve verifier use it, its guest is 64-bit (RV64IM), and its Groth16 verifier is deployed on Sepolia. There is no fallback route. If the wrap does not reproduce, stop and ask.
 
-## Routes
+## What others report
 
-| Route | Mechanism | On-chain gas | Added trust | Unknowns to measure |
-|---|---|---|---|---|
-| R1a. SP1 | Guest runs the FlashProve verifier (C++ cross-compiled to RISC-V, or a port), Groth16 wrap, `SP1Verifier` on chain | about 270k to 300k (to measure) | SP1 soundness, Groth16 setup, BN254 | Cycle count, prover memory, wall time on one GPU host, cost per proof |
-| R1b. RISC Zero | Same with a RISC Zero guest and its Groth16 verifier | about 250k to 300k (to measure) | Same, for RISC Zero | Same; C++ support in the guest |
-| R2. Attested | Service runs `cp_verify`, signs `claimDigest` (EIP-712); ideally inside a TEE with a remote attestation recorded off chain | about 30k to 50k | The signer, or the TEE vendor and its attestation | TEE choice; how the UI states the label |
-| R3. Native recursion | Compress the FlashProve proof into a small hash-based proof with a Solidity verifier | Unknown, likely millions | None beyond hashing | Research; out of MVP |
+Two third parties wrapped the FlashProve verifier in SP1 in November 2026. All numbers below are their own reports, read on 3 December 2026. We reproduced ethorhil's mainnet check and their execute-mode cycle counts (Method, steps 1 to 4). We have not reproduced any proving time, cost or gas figure.
+
+| | [trustless-ai](https://github.com/trustless-ai/flashprove-onchain-verifier) ([FlashProve issue 3](https://github.com/anthropics/FlashProve/issues/3)) | [ethorhil](https://github.com/ethorhil/flashprove-sp1-ethereum) |
+|---|---|---|
+| Verifier code | Rust port of the C++ verifier (`no_std`) | Upstream C++ `cp_verify` at our pinned commit, plus an 89-line patch, compiled to RV64IM |
+| Example | Small upstream example (4.15 MB proof, synthetic model) | Full Maverick shape (48 layers, 128 routed experts, 1,001 tokens), synthetic weights |
+| SP1 cycles | About 27.5 billion | About 280 billion |
+| Proving | 1 h 6 min 9 s on one A100 80 GB | Request stage 64 to 104 minutes on the Succinct prover network; 66.6 PROVE, about USD 12 at their assumed rate, no receipt |
+| Memory | 11.7 GiB peak host memory (GPU run) | About 10 GB of RAM to execute locally |
+| Groth16 proof | 356 bytes | 356 bytes |
+| On chain | State-changing transaction on a local Anvil chain, 312,803 gas | Read-only `eth_call` to the SP1 verifier gateway on mainnet; no transaction, no gas |
+
+Neither has done what Sekisho needs:
+
+- Real Maverick weights. Both use synthetic models.
+- A state-changing verification on a public chain.
+- A contract that acts on the verdict.
+- A prompt rebuilt from contract state, so the proof is bound to one withdrawal.
 
 ## Method
 
-1. Build the pinned verifier for the zkVM target and run it on the stored example proof (`examples/accepted-proof`, small synthetic model) inside the zkVM in execute mode only. Record the cycle count. Stop if it does not build in two days; record why.
-2. Run the same on one full-size proof (Maverick shape). Record cycles and memory.
-3. Extrapolate proving time and cost from the zkVM's published throughput on the host we would rent, then prove the small example end to end to check the extrapolation.
-4. Deploy the zkVM's verifier and `ZkVmVerifier` on Anvil; measure `submitVerdict` gas with a real wrapped proof.
-5. In parallel, build `AttestedVerifier` (half a day) so M3 is never blocked.
+Cheapest first. Record machine, commit and date for every number.
 
-## Decision rule
+1. Done. Run ethorhil's read-only check against mainnet. It costs nothing and confirms or kills their acceptance claim. Result: both genuine proofs accepted, all mutations reverted.
+2. Done. Build the guest from our pinned FlashProve sources: upstream C++ `cp_verify` for SP1's RV64IM target, with the smallest patch that works. Prefer this over a Rust port, so the guest stays the pinned verifier. Review the patch. Result: ethorhil's 89-line patch, reviewed; built in linux/amd64 the ELF is byte-identical to theirs.
+3. Done. Run the small upstream example in SP1 execute mode. Record cycles and peak memory. Check that the guest's verdict matches native `cp_verify`, including on a tampered proof. Result: 28.4 billion cycles, YES, 5 of 5 tampered inputs refused.
+4. Done. Run a full-size proof in execute mode. Record cycles and peak memory. Result: 280.1 billion cycles, YES, output identical to native `cp_verify`.
 
-- Pick **R1** if a full-size wrap costs under about one GPU-hour and fits the zkVM's memory limits. The fixtures are precomputed, so hours of latency are acceptable for the MVP; cost and feasibility are what matter.
-- Otherwise ship the demo on **R2**, labelled "attested" in the contract's route, the events and the UI, and keep R1 as M6 work with the measured numbers published.
-- Record the decision in `docs/decisions/` with the numbers.
+Numbers and conditions for steps 1 to 4 are in [M1-results](M1-results.md).
+
+5. Done in execute mode. Add the Sekisho part to the guest: recompute `requestHash` and `configHash` from the files the verifier actually opened, require exit 0 with last line `YES`, and commit `claimDigest` as the only public value ([SPEC § 2.6](../SPEC.md#26-iinferenceverifier-and-the-proof-route)). Result: a Rust aggregation guest over ethorhil's unchanged stage guest; checks and tests in [wrapper/README.md](../../wrapper/README.md). The stage proof check runs only when proving.
+6. Half done. Deploy the SP1 Groth16 verifier and `ZkVmVerifier` on Anvil and measure `submitVerdict` gas with a real Groth16 proof. Result: done with a test guest that commits the D1 claim digest and checks nothing; 466,117 gas. Still to do: prove the small example end to end (the stages need prover network spend; the example has e = T, so only the test build of the aggregation guest accepts it).
+7. Prove one full-size wrap. This is a paid step: get the owner's approval first, with an estimate.
+
+## What steps 1 to 4 taught us for step 5
+
+- **Four runs, then aggregation.** ethorhil's guest splits one `cp_verify` call into four SP1 runs: the key, leaf and request stages, then a parent run that combines their journals with upstream's own code. A Rust aggregation guest checks the four proofs and binds the input files by SHA-256. A parent proof alone proves nothing; only the aggregation proof counts. So the `YES` check sits in the parent and aggregation runs.
+- **keccak from the same bytes.** `requestHash` and `configHash` are keccak256. Our guest must hash, with keccak, the same request and configuration bytes the stages opened: check them against the SHA-256 the statement binds, or have the stage guest commit keccak itself.
+- **The token file.** The host writes the zero token file. The aggregation guest takes no token file as input; it requires that the stages bound exactly four zero bytes and that `cp_verify` reported `y=no` (SPEC § 2.3).
+- **Build in linux/amd64.** Built on macOS arm64, the guest ELF differs (codegen in three `std::stable_sort` helpers, newlib build paths), and so does the program key. Build every proof ELF in linux/amd64.
+- **Memory.** The full-size request stage peaked at 13.8 GiB RSS in execute mode (Apple M3 Max, 36 GB, 4 December 2026). That is close to the 16 GB Docker VM on that machine, so it ran natively.
+
+## Done when
+
+| Check | Pass if |
+|---|---|
+| Fidelity | The guest is the pinned C++ sources plus a reviewed patch. Its verdict matches native `cp_verify` on every fixture and every negative control |
+| Size | A full-size proof completes in SP1 execute mode |
+| Cost | One full-size wrap costs less than the ceiling the owner approved |
+| Chain | `ZkVmVerifier` accepts the wrapped proof inside `submitVerdict` on Anvil, under 500k gas |
+
+Wall time does not matter for the showcase: the demo replays precomputed proofs.
 
 ## Output
 
-`docs/spikes/S1-results.md`: cycle counts, memory, time, cost, gas, the chosen route and why, and what would change the choice.
+`docs/spikes/S1-results.md`: cycles, memory, time, cost, gas, and the patch.

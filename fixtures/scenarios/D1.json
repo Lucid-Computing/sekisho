@@ -1,0 +1,78 @@
+{
+  "scenario": "D1",
+  "title": "Ordinary withdrawal",
+  "description": "One small withdrawal: 1.5 mock WETH, 0.15% of the bridge's WETH, to an address that has not received a withdrawal before. Expected verdict CLEAN; under the fast-path cap, so the gate releases it at once.",
+  "template_status": "FROZEN 2026-12-04: M1 check 5 passed (docs/spikes/M1-results.md)",
+  "template_hash": "0xd258a22fcba381d0d0f1df11368739e0e31e73447e95e5232f9839d236464d99",
+  "preconditions": "Fresh deployment by scripts/devnet.sh. Tokens registered in this order, deposits made before the first withdrawal (at T0 or later: their time does not enter the features), no other withdrawal before these. Features follow SPEC § 2.2 (pipeline/sekisho/features_ref.py).",
+  "domain": {
+    "chain_id": 31337,
+    "gate": "0x0165878a594ca255338adfa4d48449f69242eb8f",
+    "gate_note": "The request hash depends on this address. It is the gate a fresh Anvil gets from scripts/devnet.sh: Deploy.s.sol sent by Anvil account 0 from nonce 0, the gate being its 7th create (nonce 6).",
+    "deployer": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+    "operator": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
+    "first_withdrawal_id": 1,
+    "first_withdrawal_id_note": "SekishoGate numbers withdrawals from 1."
+  },
+  "tokens": [
+    {
+      "index": 0,
+      "symbol": "WETH",
+      "name": "mock WETH",
+      "decimals": 18
+    },
+    {
+      "index": 1,
+      "symbol": "USDC",
+      "name": "mock USDC",
+      "decimals": 6
+    }
+  ],
+  "deposits": [
+    {
+      "token": "WETH",
+      "amount": "1000000000000000000000",
+      "depositor": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+      "timestamp": 1796126400
+    },
+    {
+      "token": "USDC",
+      "amount": "2500000000000",
+      "depositor": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
+      "timestamp": 1796126400
+    }
+  ],
+  "withdrawals": [
+    {
+      "id": 1,
+      "token": "WETH",
+      "token_index": 0,
+      "amount": "1500000000000000000",
+      "recipient": "0xa11ce00000000000000000000000000000a11ce0",
+      "l2_tx_hash": "0xaa757929a8e6ee2105f80d3e99b043a428343a7f7251b4572b03e4de27f8a806",
+      "timestamp": 1796134625,
+      "hour_id": 498926,
+      "bridge_balance_at_queue": "1000000000000000000000",
+      "expected_features": {
+        "tokenIndex": 0,
+        "amountBps": 15,
+        "outflow1hBps": 15,
+        "outflow24hBps": 15,
+        "count1h": 1,
+        "newRecipient": true
+      },
+      "expected_verdict": "CLEAN",
+      "request_hash": {
+        "CLEAN": "0x4d4f5ff369e6ea56a16f55724c53ad948331dbe9640c2a7dd46e7af223f263a2",
+        "SUSPICIOUS": "0x6acffcdab0651d065444802328c03d6eb2e86013c14ff1b91e2c3b2388e633d8"
+      }
+    }
+  ],
+  "primary_withdrawal_id": 1,
+  "request_range": {
+    "T": 1024,
+    "r": 678,
+    "e": 680
+  },
+  "token_file_hex": "00000000"
+}
