@@ -44,3 +44,11 @@ deployments/pytest-*.json
 deployments/scenarios-*.json
 deployments/app-e2e-*.json
 deployments/probe-*.json
+# scripts/testnet.sh rehearsals on a local fork (TESTNET_PREFIX=fork) and its in-progress files
+deployments/fork-*.json
+deployments/*.pending.json
+deployments/*.plan.json
+# the Sepolia plans stay: scripts/verify-sepolia.sh rebuilds the constructor arguments from them
+!deployments/sepolia-*.plan.json
+deployments/*.tmp
+deployments/.testnet-*.lock/

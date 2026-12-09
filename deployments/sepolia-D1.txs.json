@@ -1,0 +1,104 @@
+[
+  {
+    "step": "deploy create3-factory",
+    "tx": "0x948e6c82516dfc679401e79ad5637d8448ee917f58bab763838130530d5d67d5",
+    "block": 12298588,
+    "gasUsed": 2056870
+  },
+  {
+    "step": "deploy weth",
+    "tx": "0x78a982a9faa78750afee47faee5b8a8b005556280d04e8295a833cdf7d61d746",
+    "block": 12298589,
+    "gasUsed": 3033468
+  },
+  {
+    "step": "deploy usdc",
+    "tx": "0xeb88804657ee769ce94b3127a16d2e0c34c9b9aeafd791d3d56bbbf806c45a8e",
+    "block": 12298590,
+    "gasUsed": 3033408
+  },
+  {
+    "step": "deploy codec",
+    "tx": "0x943eaf9691abe60550576a580f1db6cc0e1d38c4fa0eeec29dac8364555ad274",
+    "block": 12298592,
+    "gasUsed": 9857534
+  },
+  {
+    "step": "deploy sp1-verifier",
+    "tx": "0x509f8a61f3c2042cacd07b3b7d4c148be923b73506158fcdab22382e9b79691d",
+    "block": 12298593,
+    "gasUsed": 10833630
+  },
+  {
+    "step": "deploy verifier",
+    "tx": "0x61f47020f9f805dab352ca42c01b1747fcfe1b1c5984b4b239a57baad56f6580",
+    "block": 12298594,
+    "gasUsed": 1572810
+  },
+  {
+    "step": "deploy config",
+    "tx": "0x2d42cf90cc29d0f3076244a73567c0bff1270b9bf07881c541048d2da3c44978",
+    "block": 12298595,
+    "gasUsed": 6014307
+  },
+  {
+    "step": "deploy bridge",
+    "tx": "0x699f6b3a1bb56fc3722a3ebba0a33cbb088099bce333309960583d8c367b3099",
+    "block": 12298597,
+    "gasUsed": 5277317
+  },
+  {
+    "step": "deploy gate",
+    "tx": "0xebb893367635a45bf427b3e0f464c0f6cfa94fae8b262c176dbbc0d615bcf67b",
+    "block": 12298599,
+    "gasUsed": 16737367
+  },
+  {
+    "step": "mint WETH",
+    "tx": "0xe1d3c9be1035c1b7feab0ca8dca94d3d72b6e14614e4209c96f015e2269e4dc1",
+    "block": 12298600,
+    "gasUsed": 238218
+  },
+  {
+    "step": "approve WETH",
+    "tx": "0x317509931274e9917053180ca79e4a5c86a68c9df9faa29246cec044426754e3",
+    "block": 12298603,
+    "gasUsed": 128083
+  },
+  {
+    "step": "deposit WETH",
+    "tx": "0xecc9e5e972598d900d2ddc80ef5d78486c9454a434b616f890585cc9b4c3840d",
+    "block": 12298604,
+    "gasUsed": 249022
+  },
+  {
+    "step": "mint USDC",
+    "tx": "0x3d0a559b2e2d86911f1f9801f0c606df606cdef8160b944524eae972359a3a23",
+    "block": 12298605,
+    "gasUsed": 238194
+  },
+  {
+    "step": "approve USDC",
+    "tx": "0xa6c2ecc4b04220f8d49add26c2d65ae7c328e0f99ee96ebb6106006d45b53881",
+    "block": 12298606,
+    "gasUsed": 128059
+  },
+  {
+    "step": "deposit USDC",
+    "tx": "0x3fb1e13d6ae42b5983f4d4763f9a30046748c2bf432537f9117efdc6ed1810fa",
+    "block": 12298607,
+    "gasUsed": 248986
+  },
+  {
+    "step": "queue 1",
+    "tx": "0x1900b0a02a5bca888c83cb958c1d0a2de2e770b7bb030da969d28a1973ccaa5f",
+    "block": 12298663,
+    "gasUsed": 1326763
+  },
+  {
+    "step": "verdict 1 CLEAN",
+    "tx": "0xb7c907dabafd40e8f03e93f0198fb332967af73340d03e5ab830fef53cd355c3",
+    "block": 12298664,
+    "gasUsed": 748509
+  }
+]

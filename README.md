@@ -52,7 +52,16 @@ make app-e2e      # D1 to D4 from the web app in Playwright
 make devnet       # Anvil with the stack deployed; then see app/README.md
 ```
 
-The local devnet uses a mock verifier today: its verdicts are labelled "not verified by proof". FlashProve proofs of the D1 and D2 verdicts for the Sepolia chain ID, from the real Maverick weights, are wrapped in SP1 Groth16 proofs (M4). A Foundry test deploys a fresh gate with SP1's v6.1.0 Groth16 verifier: `submitVerdict` accepts both proofs and refuses each mismatch the test tries ([S1 results](docs/spikes/S1-results.md#real-wraps-sepolia-d1-and-d2)). Nothing is deployed on a public chain yet ([milestones](docs/MILESTONES.md)).
+The local devnet uses a mock verifier today: its verdicts are labelled "not verified by proof". FlashProve proofs of the D1 and D2 verdicts for the Sepolia chain ID, from the real Maverick weights, are wrapped in SP1 Groth16 proofs (M4). A Foundry test deploys a fresh gate with SP1's v6.1.0 Groth16 verifier: `submitVerdict` accepts both proofs and refuses each mismatch the test tries ([S1 results](docs/spikes/S1-results.md#real-wraps-sepolia-d1-and-d2)).
+
+### On Sepolia
+
+The gate runs on Sepolia, one stack per scenario, with SP1's v6.1.0 Groth16 verifier and no mock. On 9 December 2026 two verified verdicts acted on chain:
+
+- **D1:** the `CLEAN` verdict released withdrawal 1 on the fast path. Gate [`0x8Cf53Bd5...a4c24F`](https://sepolia.etherscan.io/address/0x8Cf53Bd52C097400762A304d7f01784bE5a4c24F), verdict [transaction](https://sepolia.etherscan.io/tx/0xb7c907dabafd40e8f03e93f0198fb332967af73340d03e5ab830fef53cd355c3).
+- **D2:** the `SUSPICIOUS` verdict locked withdrawal 5 for seven days. Gate [`0x7716F226...4d8A6B`](https://sepolia.etherscan.io/address/0x7716F2260Ab265e881F6225BD25F1fdC494d8A6B), verdict [transaction](https://sepolia.etherscan.io/tx/0x4e54a0e13ad39d493ec2c07e71e435eec9ab152a100fd3ce2cebd6b0144ecad0). The same day the council cancelled D2's five withdrawals, the locked one included, so their funds stay in the bridge ([cancel of withdrawal 5](https://sepolia.etherscan.io/tx/0x806a481480e48860bf9bce9cbc4fb4ed6c7569810481b8f860ae60d923a993e5)).
+
+The contracts' source is verified on Sourcify. Every address is in [`deployments/`](deployments/). Gas, timeline and what is not done yet: [M6 in the milestones](docs/MILESTONES.md#m6-sepolia-demo) and [S1 results](docs/spikes/S1-results.md#on-sepolia-2026-12-09). [`scripts/testnet.sh`](scripts/README.md) runs each scenario, on Sepolia or on a local fork of it; `scripts/council-cancel.sh` runs the council's cancellation.
 
 For the on-chain proof route, see the [proof route notes](docs/spikes/S1-onchain-verifier-route.md). For the contract checks and their negative controls, see the [binding checklist](docs/SPEC.md#9-binding-checklist).
 

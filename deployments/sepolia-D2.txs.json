@@ -1,0 +1,158 @@
+[
+  {
+    "step": "deploy weth",
+    "tx": "0xc47de8e8cba60e45570e7c950eac06a35d2767e6cf5704a218c9c58628871d3d",
+    "block": 12298609,
+    "gasUsed": 3033456
+  },
+  {
+    "step": "deploy usdc",
+    "tx": "0x82836d22636f1feed08271fa5dc2331e02c787dc045408147b6487bcced8e527",
+    "block": 12298610,
+    "gasUsed": 3033408
+  },
+  {
+    "step": "deploy codec",
+    "tx": "0x8d041a2ef963dcbfac80f9ce07180b54fe71fd4e5f6f62108336bd86762d337f",
+    "block": 12298612,
+    "gasUsed": 9857534
+  },
+  {
+    "step": "deploy sp1-verifier",
+    "tx": "0x2a7f4449f09cb2126b9e3927282f8ef2f69773752ce9c09cc47ab3e921213040",
+    "block": 12298614,
+    "gasUsed": 10833630
+  },
+  {
+    "step": "deploy verifier",
+    "tx": "0x25331c7f896a43aea39125c35c35055f0cfd8e27923a997158b2d1bf48a99c20",
+    "block": 12298615,
+    "gasUsed": 1572822
+  },
+  {
+    "step": "deploy config",
+    "tx": "0x7d0c7c13fdf8c7cdd52abc05cd6477bff301ae7eb75ac0aad741cd5f6bd53e0f",
+    "block": 12298616,
+    "gasUsed": 6014307
+  },
+  {
+    "step": "deploy bridge",
+    "tx": "0x9a4a8c8f70e8d59a1ab8849d31a4d3aed1da238cc23b5b5a529450c47dd214d5",
+    "block": 12298617,
+    "gasUsed": 5277353
+  },
+  {
+    "step": "deploy gate",
+    "tx": "0xa8662031af2a82366199219684896a94a8f17889d338962beab867da8b7cd93d",
+    "block": 12298618,
+    "gasUsed": 16737407
+  },
+  {
+    "step": "mint WETH",
+    "tx": "0xee8e07e3f0fb081a5edcb70789f04d8c29457ed11e2a632b01a2996c943786f3",
+    "block": 12298619,
+    "gasUsed": 238218
+  },
+  {
+    "step": "approve WETH",
+    "tx": "0xbdc70f1b5951cbce62c73c2350b815f02e309b4324514dfa90e18a581446690d",
+    "block": 12298620,
+    "gasUsed": 128083
+  },
+  {
+    "step": "deposit WETH",
+    "tx": "0xc1dd5f3b8b2102cf0d9f1a4589cbca99c23c74e87bf13cb95f715f12ccce4702",
+    "block": 12298621,
+    "gasUsed": 249022
+  },
+  {
+    "step": "mint USDC",
+    "tx": "0x8470bed758bd29e88722fb5bd91d3858446a459f7aa2834f5123da8ab8a0c441",
+    "block": 12298622,
+    "gasUsed": 238194
+  },
+  {
+    "step": "approve USDC",
+    "tx": "0xcba8ae4c75d2edb915aad6653abeae2d2928bfa81980e67a48c29f93ba8fbb3c",
+    "block": 12298623,
+    "gasUsed": 128059
+  },
+  {
+    "step": "deposit USDC",
+    "tx": "0x723d001aece5e747f7464b0d884cce3d88bf72d83a8eafd5aa87c93ddae57407",
+    "block": 12298624,
+    "gasUsed": 248998
+  },
+  {
+    "step": "queue 1",
+    "tx": "0x7c82fbe7a2aef5df8e3780cbd10a1ca42715b5179564c79ad958f0efd0090e34",
+    "block": 12298665,
+    "gasUsed": 1326739
+  },
+  {
+    "step": "queue 2",
+    "tx": "0xf9cad02c68be8bc697e5eade680fac4402d716e62457b9c91c9ee0e3937b5298",
+    "block": 12298666,
+    "gasUsed": 1130984
+  },
+  {
+    "step": "queue 3",
+    "tx": "0x986ab497c09790b6690d5ce03700e49c5ccfe7c300e3c5d0b1665c519f954d5f",
+    "block": 12298667,
+    "gasUsed": 1130984
+  },
+  {
+    "step": "queue 4",
+    "tx": "0x5016fc248cef0000928f5e6166d43c87f10d048f8482a619495d3e226d116d07",
+    "block": 12298668,
+    "gasUsed": 1130984
+  },
+  {
+    "step": "queue 5",
+    "tx": "0x96730f302951a3746fd52c370ef5a9bf237bb2aa52fbeeb39d792b2b5e36dd2c",
+    "block": 12298669,
+    "gasUsed": 1130984
+  },
+  {
+    "step": "verdict 5 SUSPICIOUS",
+    "tx": "0x4e54a0e13ad39d493ec2c07e71e435eec9ab152a100fd3ce2cebd6b0144ecad0",
+    "block": 12298670,
+    "gasUsed": 311721
+  },
+  {
+    "step": "fund council",
+    "tx": "0x426407e8d25943164c0cdff2316e5efa49197896fcdcdff73c57973cdb7c4bfb",
+    "block": 12302031,
+    "gasUsed": 204600
+  },
+  {
+    "step": "council cancel 1",
+    "tx": "0x344a81871bbd70e3a0a62126ef5c8a32afedacd10cc452aeeb154e164af87718",
+    "block": 12302032,
+    "gasUsed": 29264
+  },
+  {
+    "step": "council cancel 2",
+    "tx": "0x2248a294369e4ab6a5ccb03d1dcbd9f95aa1cbcdbaa12b3fb9260ce90d7d419e",
+    "block": 12302033,
+    "gasUsed": 29264
+  },
+  {
+    "step": "council cancel 3",
+    "tx": "0xf2f5a474c45f2b1b2a084cc353ee0d9926d8129a64d6f498c2ec82472ec301a2",
+    "block": 12302034,
+    "gasUsed": 29264
+  },
+  {
+    "step": "council cancel 4",
+    "tx": "0x802b0f0214999cde40f3fefe8c8db4de2dab1728aeea9a809cf28ac960b521d6",
+    "block": 12302035,
+    "gasUsed": 29264
+  },
+  {
+    "step": "council cancel 5",
+    "tx": "0x806a481480e48860bf9bce9cbc4fb4ed6c7569810481b8f860ae60d923a993e5",
+    "block": 12302036,
+    "gasUsed": 29304
+  }
+]

@@ -1,6 +1,6 @@
 # S1 results
 
-What the proof route ([S1](S1-onchain-verifier-route.md)) has shown so far, and what it has not. Steps 1 to 4 are in [M1-results](M1-results.md). This page covers step 5 (our guest) and step 6 (on chain), except the small upstream example end to end (M4 task 3). The two FlashProve proofs of the public demo, D1 and D2 on the Sepolia domain, were wrapped on 8 December 2026 and pass `submitVerdict` in a forge test on the Sepolia domain ([Real wraps](#real-wraps-sepolia-d1-and-d2)).
+What the proof route ([S1](S1-onchain-verifier-route.md)) has shown so far, and what it has not. Steps 1 to 4 are in [M1-results](M1-results.md). This page covers step 5 (our guest) and step 6 (on chain), except the small upstream example end to end (M4 task 3). The two FlashProve proofs of the public demo, D1 and D2 on the Sepolia domain, were wrapped on 8 December 2026 and pass `submitVerdict` in a forge test on the Sepolia domain ([Real wraps](#real-wraps-sepolia-d1-and-d2)). On 9 December 2026 the gates deployed on Sepolia accepted them: D1 released, D2 locked ([On Sepolia](#on-sepolia-2026-12-09)).
 
 ## Summary
 
@@ -10,12 +10,12 @@ What the proof route ([S1](S1-onchain-verifier-route.md)) has shown so far, and 
 | Aggregation guest `sekisho-agg.elf` | Works in SP1 execute mode. Commits the gate's claim digest; refuses every tampered input tested. Proved on the Succinct prover network for D1 and D2 | Below; [wrapper/README.md](../../wrapper/README.md) |
 | Host `sekisho-wrap` | Builds inputs, runs everything in execute mode, and proves on the Succinct prover network | `wrapper/host`; [Real wraps](#real-wraps-sepolia-d1-and-d2) |
 | `ZkVmVerifier` with SP1's Groth16 verifier | Accepts a real SP1 Groth16 proof inside `submitVerdict` on Anvil; refuses every mismatch tested | Below |
-| Wrap of a real FlashProve proof | Done for D1 and D2 (Sepolia domain). Each is a 356-byte Groth16 proof under the production key; `submitVerdict` accepts it in a forge test on the Sepolia domain and refuses every mismatch tested | [Real wraps](#real-wraps-sepolia-d1-and-d2) |
+| Wrap of a real FlashProve proof | Done for D1 and D2 (Sepolia domain). Each is a 356-byte Groth16 proof under the production key; `submitVerdict` accepts it in a forge test on the Sepolia domain and refuses every mismatch tested. The gates deployed on Sepolia accepted both on 9 December 2026 | [Real wraps](#real-wraps-sepolia-d1-and-d2); [On Sepolia](#on-sepolia-2026-12-09) |
 | Production program key | `0x0018dc82fc9c39b2670d1b0af642f7c0e07a6ce1b2a7319fcf7f7a654ef8fd3a` | linux/amd64 reproducible build, ELF sha256 `83e8e923...021b`; three clean builds identical; selftest 23 of 23 with it (4 December 2026) |
 
 ## Conditions
 
-Every number on this page was measured under these conditions unless a section or row says otherwise. [Real wraps](#real-wraps-sepolia-d1-and-d2) and [Cost](#cost) give their own conditions.
+Every number on this page was measured under these conditions unless a section or row says otherwise. [Real wraps](#real-wraps-sepolia-d1-and-d2), [On Sepolia](#on-sepolia-2026-12-09) and [Cost](#cost) give their own conditions.
 
 | Item | Value |
 |---|---|
@@ -119,7 +119,7 @@ The proofs come from the second GPU session on the Sepolia fixtures: Hugging Fac
 
 Each wrapped proof is 356 bytes, selector `0x4388a21c` (SP1 v6.1.0 Groth16), under the production program key `0x0018dc82...fd3a`. Before the parent and aggregation requests, the host checks that every stage proof, fresh or reused, commits exactly the journal the execute run saved for that stage.
 
-**On chain.** `contracts/test/verifier/RealWrapSepolia.t.sol` deploys the whole stack fresh, as the demo will (CREATE3 path, chain id 11155111, FlashProve's Maverick commitment ID, the M3 config hash, the production key, and SP1's v6.1.0 Groth16 verifier built by the test), and replays the Sepolia scenarios. It uses no contract already on Sepolia. So a `--fork-url` run on Sepolia adds nothing over a local run, and it gives the same result only while the CREATE3 addresses are still empty there. All 15 tests pass, locally and with `--fork-url` on Sepolia (forge 1.8.6, Apple M3 Max, 8 December 2026, working tree on `14c929d` plus this change). The test needs the release files in `fixtures/wrapped/` (git-ignored) and skips without them, so it is left out of `.gas-snapshot`.
+**On chain.** `contracts/test/verifier/RealWrapSepolia.t.sol` deploys the whole stack fresh, as the Sepolia demo did (CREATE3 path, chain id 11155111, FlashProve's Maverick commitment ID, the M3 config hash, the production key, and SP1's v6.1.0 Groth16 verifier built by the test), and replays the Sepolia scenarios. It uses no contract already on Sepolia. So a `--fork-url` run on Sepolia adds nothing over a local run, and it gives the same result only while the CREATE3 addresses are still empty there. Since the deployment of 9 December 2026 ([On Sepolia](#on-sepolia-2026-12-09)) they are not; the fork run reported next predates it. All 15 tests pass, locally and with `--fork-url` on Sepolia (forge 1.8.6, Apple M3 Max, 8 December 2026, working tree on `14c929d` plus this change). The test needs the release files in `fixtures/wrapped/` (git-ignored) and skips without them, so it is left out of `.gas-snapshot`.
 
 The gas figures below are `gasleft()` deltas around `submitVerdict` inside the forge test, not full transactions: a transaction adds the base cost and calldata.
 
@@ -129,6 +129,61 @@ The gas figures below are `gasleft()` deltas around `submitVerdict` inside the f
 - Not tested with the real proofs: the template or codec, the config epoch, and the policy (fixed at exact match). Their controls use the test stubs.
 
 **Outside the gate**, on Sepolia by `eth_call` (8 December 2026), SP1's deployed v6.1.0 Groth16 verifier `0xb69f2584CBcFf99a58C4e7002E8b89Af54a6f4e2` and SP1's gateway `0x397A5f7f3dBd538f23DE225B51f532c34448dA9B` (route `0x4388a21c` to `0xb69f...`, not frozen) accept both proofs and refuse swapped public values and flipped bytes. `cast estimate` of `verifyProof(programKey, publicValues, proof)` gives 250,720 gas (D1) and 250,708 (D2) on the verifier, and 258,048 and 258,036 through the gateway. These are whole-transaction estimates, the 21,000 base cost and calldata included.
+
+## On Sepolia (2026-12-09)
+
+The owner approved the deployment before it ran (first transaction 2026-12-08 23:45:12Z UTC). `scripts/testnet.sh D1 --broadcast`, then `D2`, deployed one stack per scenario through Deploy.s.sol's CREATE3 path (labels `sepolia-D1-v1` and `sepolia-D2-v1`) with `ZkVmVerifier`, the production program key, FlashProve's Maverick commitment ID and the M3 config hash. It then made the fixture's deposits, queued its withdrawals and submitted the wrapped proof from release `m4-sepolia-2026-12-08`. Conditions: chain id 11155111 under the Amsterdam fork (node reth 2.10, read 9 December 2026); forge 1.8.6 on the owner's Apple M3 Max; Sekisho working tree on `f7fb56b` plus the M6 change. Addresses are in `deployments/sepolia-D1.json` and `deployments/sepolia-D2.json`. Every transaction (step, hash, block, gas used) is in `deployments/sepolia-D1.txs.json` and `deployments/sepolia-D2.txs.json`.
+
+**Roles.** The deployer `0x5F8644a7650E60D66765605C93A4863ED8cDbD16` is also the bridge operator and the depositor. The council is a dedicated account, `0x96080026A89D197Af3c2c08868bC31912213306a`, immutable in both stacks, so operator and council are two roles. A 2-of-3 Safe with all keys on one laptop would show nothing more.
+
+**Results**, read back from Sepolia after the run. Both verdict transactions emit the gate's `Verdict` event. The deployer sent them, but anyone can submit one: the proof is the authority.
+
+| Scenario | Gate | Verdict transaction | Result | Gas used (receipt) |
+|---|---|---|---|---:|
+| D1 | [`0x8cf53bd52c097400762a304d7f01784be5a4c24f`](https://sepolia.etherscan.io/address/0x8cf53bd52c097400762a304d7f01784be5a4c24f) | [`0xb7c907da...d355c3`](https://sepolia.etherscan.io/tx/0xb7c907dabafd40e8f03e93f0198fb332967af73340d03e5ab830fef53cd355c3), block 12298664 | Withdrawal 1 Released (status 2) by the CLEAN verdict on the fast path; the recipient `0xa11ce...a11ce0` received 1.5 mWETH | 748,509 |
+| D2 | [`0x7716f2260ab265e881f6225bd25f1fdc494d8a6b`](https://sepolia.etherscan.io/address/0x7716f2260ab265e881f6225bd25f1fdc494d8a6b) | [`0x4e54a0e1...ecad0`](https://sepolia.etherscan.io/tx/0x4e54a0e13ad39d493ec2c07e71e435eec9ab152a100fd3ce2cebd6b0144ecad0), block 12298670 | Withdrawal 5 Locked (status 3) by the SUSPICIOUS verdict (LOCK of 7 days); withdrawals 1 to 4 Pending, no verdict. Later the council cancelled all five (below) | 311,721 |
+
+**Timeline** (block timestamps, UTC). D1 deployment and deposits: 2026-12-08 23:45:12Z (block 12298588) to 23:49:12Z (block 12298607). D2 deployment and deposits: 23:49:48Z (block 12298609) to 23:53:00Z (block 12298624). Both times the script stopped before queueing, because fewer than 1,200 s were left in the clock hour: the features count the clock hour, and D2's five withdrawals must share one hour. Queues and verdicts: 2026-12-09 00:00:48Z (block 12298663) to 00:02:12Z (block 12298670).
+
+**Council cancellation.** The owner approved it on 9 December 2026. `scripts/council-cancel.sh D2 1 2 3 4 5 --broadcast` with `TESTNET_OWNER_APPROVED=council-D2` cancelled D2's five withdrawals from the council `0x96080026A89D197Af3c2c08868bC31912213306a`, from 2026-12-09 11:54:12Z (block 12302031) to 11:55:24Z (block 12302036). Withdrawals 1 to 4 were Pending; withdrawal 5 was Locked by the SUSPICIOUS verdict. All five are now Cancelled (status 4), and each transaction emits the gate's `Cancelled(id)` event. The funds stay in the bridge: it still holds the 1,000 mWETH (1e21 wei) of D2's deposit. Without the cancel, withdrawal 5 could have been finalized by anyone from 1797379332 (2026-12-16 00:02:12Z) and paid its recipient. So D2 now runs to its end on Sepolia: the SUSPICIOUS verdict locks, the council cancels (PRD D2). Read back from Sepolia by Claude after the run.
+
+| Step | Transaction | Block | Gas used (receipt) |
+|---|---|---|---:|
+| Deployer funds the council, 0.005 ETH | [`0x426407e8...bfb`](https://sepolia.etherscan.io/tx/0x426407e8d25943164c0cdff2316e5efa49197896fcdcdff73c57973cdb7c4bfb) | 12302031 | 204,600 |
+| Council cancels withdrawal 1 | [`0x344a8187...87718`](https://sepolia.etherscan.io/tx/0x344a81871bbd70e3a0a62126ef5c8a32afedacd10cc452aeeb154e164af87718) | 12302032 | 29,264 |
+| Council cancels withdrawal 2 | [`0x2248a294...419e`](https://sepolia.etherscan.io/tx/0x2248a294369e4ab6a5ccb03d1dcbd9f95aa1cbcdbaa12b3fb9260ce90d7d419e) | 12302033 | 29,264 |
+| Council cancels withdrawal 3 | [`0xf2f5a474...301a2`](https://sepolia.etherscan.io/tx/0xf2f5a474c45f2b1b2a084cc353ee0d9926d8129a64d6f498c2ec82472ec301a2) | 12302034 | 29,264 |
+| Council cancels withdrawal 4 | [`0x802b0f02...21d6`](https://sepolia.etherscan.io/tx/0x802b0f0214999cde40f3fefe8c8db4de2dab1728aeea9a809cf28ac960b521d6) | 12302035 | 29,264 |
+| Council cancels withdrawal 5 | [`0x806a4814...993e5`](https://sepolia.etherscan.io/tx/0x806a481480e48860bf9bce9cbc4fb4ed6c7569810481b8f860ae60d923a993e5) | 12302036 | 29,304 |
+
+The six transactions used 350,960 gas and are in `deployments/sepolia-D2.txs.json`. The transfer to the empty council account costs 204,600 gas under Amsterdam (Sepolia's node estimated 207,391). Anvil 1.8.6 estimates 21,000 for the same transfer on a fork, so on a fork the script sets a floor of 300,000 gas; everywhere it sends the node's estimate plus 20 %. Council balance after: 0.004985 ETH. Deployer balance after: 0.044155 ETH.
+
+The same script ran first on a local Anvil fork of Sepolia, impersonating the council and the deployer (no real-key signature). There it cancelled the five withdrawals; a rerun sent nothing; it refused to cancel D1's released withdrawal 1 and to send live without the approval; `finalize(5)` after LOCK was refused (`WrongStatus`); and the bridge's WETH balance did not change.
+
+**Checks before the deposits**, on the deployed stacks: GRACE 3600 and LOCK 604800, cap 500 bps, the council, config epoch 0 (model ID, config hash, policy 1, codec, template hash, verifier), the verifier's program key and SP1 verifier (`VERIFIER_HASH` v6.1.0), and an `eth_call` to the deployed verifier that accepts the wrapped proof and refuses another claim.
+
+**Rehearsal.** The same script ran end to end on a local Anvil fork of Sepolia before the live run. It impersonated the deployer, so no real-key signature was made. Refusals tested there: swapped public values in the wrapped file, a missing approval, under 1,200 s left in the hour, a third-party deposit before queueing, and a kill mid-deployment followed by a resume. The same command with `TESTNET_RPC_URL` set to an Anvil fork is M5's real route; it ran D1 and D2 there on 8 December 2026 (UTC) ([MILESTONES](../MILESTONES.md)).
+
+**Gas**, from the receipts' `gasUsed` (whole transactions):
+
+| Item | D1 | D2 |
+|---|---:|---:|
+| Transactions (deployment and run) | 17 | 20 |
+| Total gas (deployment and run) | 61,722,545 | 63,752,887 |
+| Deployment | 58,416,711 (with the Create3Factory, 2,056,870) | 56,359,917 |
+| Gate creation | 16,737,367 | 16,737,407 |
+| Queue | 1,326,763 (withdrawal 1) | 1,326,739 (withdrawal 1); 1,130,984 each (withdrawals 2 to 5) |
+| Verdict | 748,509 | 311,721 |
+
+These figures cover the deployment and the run only. They are unchanged. D2's council actions came later: 6 more transactions, 350,960 gas (above). `deployments/sepolia-D2.txs.json` now holds 26 transactions, 64,103,847 gas in all.
+
+**ETH.** Both stacks used 0.000824 Sepolia ETH (deployer balance 0.05 before, 0.049176 after; the owner funded 0.05), at a base fee of about 20 wei. The council cancellation came later: the deployer sent the council 0.005 ETH, and the deployer held 0.044155 ETH after it.
+
+**Why the numbers are high.** Sepolia runs the Amsterdam fork: its blocks carry `blockAccessListHash` and `slotNumber` (node reth 2.10, 9 December 2026). Creating code costs about 1,550 gas per byte (`cast estimate` of synthetic creations on Sepolia, 9 December 2026), and new state is priced higher. forge's local simulation (EVM version prague) underestimates these costs by about 5 times, so the gas limits it set ran out of gas on a Sepolia fork. So the script plans the deployment with forge, then sends each create with `cast` and the node's estimate plus 20 %. Amsterdam accepts transactions above 2^24 gas: a creation of 19,013,088 gas passed on the fork, because state gas is not under the EIP-7825 cap.
+
+**The 500k target.** M4's "done when" asks for `submitVerdict` under 500k gas. The forge test meets it under forge's Prague gas schedule: 469,466 gas (D1) and 314,038 (D2), measured as `gasleft()` deltas around the call ([Real wraps](#real-wraps-sepolia-d1-and-d2)). On Sepolia under Amsterdam, the whole D1 verdict transaction used 748,509 gas, above 500k. The whole D2 transaction used 311,721. So the target was met under the pre-Amsterdam schedule, and the release path does not meet it on Sepolia today.
+
+**Explorer.** All 17 contracts (the Create3Factory `0x5823c46902a8Cf8867Cd2D9a77c13ffa018eA869` once, eight per stack) are verified on Sourcify by `scripts/verify-sepolia.sh` (9 December 2026): 15 exact match, and the two SP1 Groth16 verifiers "match" (same code, another metadata hash). See `https://repo.sourcify.dev/11155111/<address>`, or `https://sepolia.etherscan.io/address/<address>`, which may show the Sourcify source.
 
 ## Cost
 
@@ -150,5 +205,6 @@ The stage guest is upstream `cp_verify` at the pinned commit plus ethorhil's 89-
 - The four other Sepolia proofs (D2-w1 to D2-w4) are not wrapped and have not run through the guest in execute mode; the demo only needs D1 and D2.
 - No altered copy of a real Sepolia proof has run through the guest. The 4 December 2026 tamper checks (step 5) used the small example and synthetic inputs; the Sepolia altered copies went through native `cp_verify` only.
 - No proof made with a stage proof that does not verify, to see A1 refuse it on the network; A1 ran on the genuine stage proofs only.
-- Nothing deployed on a public chain. The gate results come from a forge test that deploys its own stack; only the checks of SP1's verifier and gateway used contracts on Sepolia, by `eth_call`. M5's real route moves to a local fork of Sepolia (owner decision of 2026-12-09, [MILESTONES](../MILESTONES.md)).
+- On Sepolia only D1 and D2 ran ([On Sepolia](#on-sepolia-2026-12-09)). D3 (refusals live) and D4 did not; M6 task 3 runs D4 and lock expiry on Anvil or a short-window deployment ([MILESTONES](../MILESTONES.md)).
+- The walkthrough recording (M6 task 5) is not made, and the app does not read `deployments/sepolia-*.json` yet, so D1 to D3 are not replayable from the app.
 - The M3 devnet proofs are not wrapped and will not be: they bind chain 31337 and the devnet gate.
