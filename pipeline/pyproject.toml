@@ -2,6 +2,7 @@
 name = "sekisho"
 version = "0.1.0"
 description = "Sekisho pipeline: codec mirror, fixtures, prover and wrapper drivers"
+license = "Apache-2.0"
 requires-python = ">=3.12"
 dependencies = [
     "eth-abi==6.0.0",
