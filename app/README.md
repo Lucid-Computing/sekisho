@@ -44,6 +44,10 @@ The dev and preview servers serve `/sekisho-config.json`, read on every request,
 
 The scenarios share one devnet and run in order. D1's request hash equals `fixtures/scenarios/D1.json` only when D1 runs first on a fresh devnet. D4 moves the chain clock forward, so run it last. Restart the devnet to start over.
 
+### Public site
+
+`https://sekisho.xyz` serves the built app read-only against the live Sepolia D1 stack (`deployments/sepolia-D1.json`) through a public RPC (`sepolia.gateway.tenderly.co`). `pnpm site` builds `dist/` and writes `dist/sekisho-config.json` with `scripts/site-config.mjs`; the event feed starts at the stack's first deployment block (`fromBlock`). `pnpm deploy:site` deploys it to the `sekisho` Cloudflare Worker (`wrangler.jsonc`) and needs `CLOUDFLARE_ACCOUNT_ID` for the Lucid Computing account. Off Anvil the app polls every 12 s and sends no transactions.
+
 ## Scripts
 
 | Command | What it does |

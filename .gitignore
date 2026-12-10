@@ -52,3 +52,4 @@ deployments/*.plan.json
 !deployments/sepolia-*.plan.json
 deployments/*.tmp
 deployments/.testnet-*.lock/
+.wrangler/

@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { parseDeployment, ConfigError } from './config';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { parseDeployment, loadRuntimeConfig, ConfigError } from './config';
 
 const good = {
   bridge: '0x5FC8d32690cc91D4c39d9d3abcBD16989F875707',
@@ -28,5 +28,25 @@ describe('parseDeployment (deployments/<name>.json from scripts/devnet.sh)', () 
     expect(() => parseDeployment({ ...good, chainId: 'x' })).toThrow(ConfigError);
     expect(() => parseDeployment({ ...good, verifierRoute: '0x6d6f636b' })).toThrow(/verifierRoute/);
     expect(() => parseDeployment(null)).toThrow(ConfigError);
+  });
+});
+
+describe('loadRuntimeConfig fromBlock', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const serve = (extra: object) =>
+    vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ rpcUrl: 'http://x', deployment: good, ...extra })));
+
+  it('defaults to block 0 and reads a start block', async () => {
+    serve({});
+    expect((await loadRuntimeConfig()).fromBlock).toBe(0n);
+    serve({ fromBlock: 12298588 });
+    expect((await loadRuntimeConfig()).fromBlock).toBe(12298588n);
+  });
+
+  it('refuses a bad start block', async () => {
+    serve({ fromBlock: -1 });
+    await expect(loadRuntimeConfig()).rejects.toThrow(/fromBlock/);
+    serve({ fromBlock: '12' });
+    await expect(loadRuntimeConfig()).rejects.toThrow(/fromBlock/);
   });
 });

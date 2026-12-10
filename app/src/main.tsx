@@ -18,12 +18,14 @@ async function boot() {
   try {
     const cfg = await loadRuntimeConfig();
     const chain = makeChain(cfg);
+    // Anvil mines on demand; a public RPC rate-limits, and Sepolia makes a block every 12 s.
+    const pollingInterval = chain.id === ANVIL_CHAIN_ID ? 500 : 12_000;
     const wagmiConfig = createConfig({
       chains: [chain],
       transports: { [chain.id]: http(cfg.rpcUrl) },
-      pollingInterval: 500,
+      pollingInterval,
     });
-    const pub = createPublicClient({ chain, transport: viemHttp(cfg.rpcUrl), pollingInterval: 500 }) as PublicClient;
+    const pub = createPublicClient({ chain, transport: viemHttp(cfg.rpcUrl), pollingInterval }) as PublicClient;
     const devnet = chain.id === ANVIL_CHAIN_ID ? new Devnet(cfg, pub) : null;
     const queryClient = new QueryClient();
     root.render(

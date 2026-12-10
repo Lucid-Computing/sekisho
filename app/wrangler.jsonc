@@ -1,0 +1,9 @@
+// Static site for https://sekisho.xyz (Cloudflare Workers assets). Deploy with `pnpm deploy:site`.
+{
+  "name": "sekisho",
+  "compatibility_date": "2026-12-03",
+  "assets": { "directory": "./dist" },
+  "workers_dev": true,
+  "preview_urls": true,
+  "routes": [{ "pattern": "sekisho.xyz", "custom_domain": true }]
+}

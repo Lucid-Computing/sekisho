@@ -23,6 +23,8 @@ export interface RuntimeConfig {
   rpcUrl: string;
   deployment: Deployment;
   deploymentSource: string;
+  /** First block the event feed scans; the gate's deployment block on a public chain. */
+  fromBlock: bigint;
 }
 
 export class ConfigError extends Error {}
@@ -54,9 +56,12 @@ export async function loadRuntimeConfig(): Promise<RuntimeConfig> {
   const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   if (!res.ok) throw new ConfigError(String(body.error ?? `config request failed: HTTP ${res.status}`));
   if (typeof body.rpcUrl !== 'string') throw new ConfigError('config has no rpcUrl');
+  const fromBlock = body.fromBlock ?? 0;
+  if (!Number.isSafeInteger(fromBlock) || (fromBlock as number) < 0) throw new ConfigError('config fromBlock is not a block number');
   return {
     rpcUrl: body.rpcUrl,
     deployment: parseDeployment(body.deployment),
     deploymentSource: String(body.deploymentSource ?? ''),
+    fromBlock: BigInt(fromBlock as number),
   };
 }

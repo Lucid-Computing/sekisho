@@ -1,4 +1,5 @@
-# Copied from inference-proofs systems/flashprove/cuda-requirements.txt (same FlashProve pin).
+# Copied from https://github.com/ai-verification-observatory/inference-proofs (Apache-2.0),
+# systems/flashprove/cuda-requirements.txt (same FlashProve pin).
 # CUDA 13.2 Update 2 (nvcc 13.2.86) from NVIDIA's PyPI packages, the install that FlashProve's
 # prover/docs/build.md#install-the-compiler shows, locked with hashes for linux x86_64:
 #   uv pip compile --generate-hashes --python-version 3.12 --python-platform x86_64-manylinux_2_28
