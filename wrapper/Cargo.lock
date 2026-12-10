@@ -5399,7 +5399,7 @@ version = "0.1.0"
 dependencies = [
  "sekisho-wrap-core",
  "serde_json",
- "sha2 0.10.9",
+ "sha2 0.11.1",
  "sp1-sdk",
  "tokio",
 ]
@@ -5408,7 +5408,7 @@ dependencies = [
 name = "sekisho-wrap-core"
 version = "0.1.0"
 dependencies = [
- "sha2 0.10.9",
+ "sha2 0.11.1",
  "tiny-keccak",
 ]
 
