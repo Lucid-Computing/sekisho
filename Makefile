@@ -1,10 +1,11 @@
+# make check runs the same fast checks CI runs, in the same order.
 SHELL := /bin/bash
 export PATH := $(HOME)/.foundry/bin:$(HOME)/.cargo/bin:$(PATH)
 
-.PHONY: check contracts snapshot pipeline score-set app app-e2e devnet scenarios wrapper wrapper-unit
+.PHONY: check contracts snapshot pipeline score-set app app-e2e devnet scenarios wrapper-core wrapper-unit wrapper
 
-# Everything fast that exists. Slow or opt-in runs (app-e2e, scenarios, wrapper) stay out; see their notes.
-check: contracts pipeline app wrapper-unit
+# Everything fast that CI runs. Slow or opt-in runs (app-e2e, scenarios, wrapper-unit, wrapper) stay out.
+check: contracts pipeline app wrapper-core
 
 # Foundry dependencies, gitignored (contracts/lib/). sp1-contracts gives SP1's v6.1.0 Groth16 verifier.
 # forge-std is pinned too: contracts/.gas-snapshot counts its helpers' gas, so another version fails the check.
@@ -34,6 +35,7 @@ snapshot: $(CONTRACT_DEPS)
 pipeline:
 	cd pipeline && uv run ruff check .
 	cd pipeline && uv run ruff format --check .
+	cd pipeline && uv run mypy
 	cd pipeline && uv run pytest
 
 # The GPU session's request set (fixtures/score-set/README.md): build it, then check it as the GPU host will.
@@ -61,8 +63,15 @@ devnet:
 scenarios:
 	scripts/scenarios.sh
 
-# The SP1 wrapper (wrapper/README.md). wrapper-unit: rustfmt and the native unit tests of the checks and the
-# claim; no SP1 execution. Its first run builds the SP1 SDK (several minutes) and needs protoc
+# Fast wrapper checks (same as CI): rustfmt on workspace and guest, clippy and unit tests on sekisho-wrap-core.
+# The three clippy allows keep wrapper/core/src byte-identical to the Sepolia-deployed sekisho-agg.elf (0x0018dc82...fd3a).
+wrapper-core:
+	source wrapper/scripts/env.sh && cd wrapper && cargo +1.99.1 fmt --all --check
+	source wrapper/scripts/env.sh && cd wrapper && cargo +1.99.1 fmt --manifest-path guest/Cargo.toml --check
+	source wrapper/scripts/env.sh && cd wrapper && cargo +1.99.1 clippy -p sekisho-wrap-core --all-targets --locked -- -D warnings -A clippy::type-complexity -A clippy::needless-range-loop -A clippy::manual-is-multiple-of
+	source wrapper/scripts/env.sh && cd wrapper && cargo +1.99.1 test -p sekisho-wrap-core --locked
+
+# Full wrapper workspace tests (core + host, no SP1 execution). Builds sp1-sdk (several minutes) and needs protoc
 # (wrapper/scripts/env.sh).
 wrapper-unit:
 	source wrapper/scripts/env.sh && cd wrapper && cargo +1.99.1 fmt --all --check

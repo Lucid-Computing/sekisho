@@ -38,5 +38,10 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "ANN", "RUF"]
 
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["sekisho"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
