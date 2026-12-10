@@ -10,6 +10,7 @@ All notable changes and milestone releases in Sekisho are documented here. Proof
   - D1 CLEAN verdict released withdrawal 1 on the fast path (`748,509` gas, block `12298664`).
   - D2 SUSPICIOUS verdict locked withdrawal 5 for seven days (`311,721` gas, block `12298670`), followed by council cancellation of withdrawals 1 to 5.
   - All 17 contracts verified on Sourcify; addresses, plans and receipts recorded in `deployments/`.
+- Public read-only site at `https://sekisho.xyz` on the Sepolia D1 stack: optional `fromBlock` in `/sekisho-config.json`, windowed log scans and 12 s polling off Anvil (`app/scripts/site-config.mjs`, `app/wrangler.jsonc`).
 - Sepolia deployment, council cancellation and Sourcify verification scripts (`scripts/testnet.sh`, `scripts/council-cancel.sh`, `scripts/verify-sepolia.sh`).
 - Apache-2.0 (`LICENSE`) and CC BY 4.0 (`LICENSES/CC-BY-4.0.txt`) licences, root `NOTICE`, CI/Dependabot/OpenSSF Scorecard workflows, strict `mypy` and `wrapper-core` `clippy` checks, and community governance files.
 
