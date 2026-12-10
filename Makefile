@@ -32,7 +32,7 @@ contracts: $(CONTRACT_DEPS)
 snapshot: $(CONTRACT_DEPS)
 	cd contracts && forge snapshot $(SNAPSHOT_FILTER)
 
-pipeline:
+pipeline: $(CONTRACT_DEPS)
 	cd pipeline && uv run ruff check .
 	cd pipeline && uv run ruff format --check .
 	cd pipeline && uv run mypy
