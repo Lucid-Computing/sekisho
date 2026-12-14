@@ -231,7 +231,7 @@ def _address(rng: random.Random) -> str:
 def _amount(balance: int, ppm: int) -> int:
     """ppm millionths of `balance`, rounded down to 3 significant digits."""
     amount = balance * ppm // 1_000_000
-    step = 10 ** max(len(str(amount)) - 3, 0)
+    step: int = 10 ** max(len(str(amount)) - 3, 0)
     return max(amount // step * step, 1)
 
 

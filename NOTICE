@@ -1,0 +1,16 @@
+Sekisho
+Copyright 2026 Lucid Computing
+
+This repository includes third-party code and pinned configuration under Apache-2.0:
+
+- wrapper/ includes code derived from flashprove-sp1-ethereum
+  (https://github.com/ethorhil/flashprove-sp1-ethereum, commit
+  0cdfcc3d7ec8b16092b84fe3d5ace9816f75cc59, Apache-2.0) and runs the compiled
+  FlashProve verifier (https://github.com/anthropics/FlashProve, commit
+  9e2bdd8ff5bf9c62f18263d7dac189b0400b260c, Apache-2.0, Copyright 2026
+  Anthropic PBC). See wrapper/NOTICE for file-level attribution.
+
+- scripts/gpu/cuda-requirements.txt and pinned calibration input digests in
+  scripts/gpu/lib.sh are copied from ai-verification-observatory/inference-proofs
+  (https://github.com/ai-verification-observatory/inference-proofs, commit
+  4295b2d, Apache-2.0).

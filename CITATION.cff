@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Sekisho: proof-gated bridge withdrawals"
+abstract: "Sekisho binds an AI model's verdict (Llama 4 Maverick under FlashProve, wrapped in an SP1 Groth16 proof) to a specific Ethereum bridge withdrawal so a Solidity gate releases or locks funds only when a verified proof matches the prompt the contract rebuilt."
+type: software
+authors:
+  - name: "Lucid Computing"
+    website: "https://lucidcomputing.ai"
+  - alias: "AbdelStark"
+    affiliation: "Lucid Computing"
+  - alias: "0xChqrles"
+    affiliation: "Lucid Computing"
+repository-code: "https://github.com/Lucid-Computing/sekisho"
+license: Apache-2.0
+version: "0.1.0"
+date-released: "2026-12-09"
+keywords:
+  - ai-verification
+  - verifiable-ai
+  - verifiable-inference
+  - zero-knowledge-proofs
+  - zkml
+  - ethereum
+  - solidity
+  - sp1
+  - flashprove

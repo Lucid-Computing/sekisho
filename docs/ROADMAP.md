@@ -15,8 +15,6 @@ Plan:
 3. **Differential test** the Verity build against the Foundry build on the same test suite.
 4. **Write the claim**: what is proved, under Verity's trust boundary, and what stays outside (the verifier adapter's soundness, the zkVM, FlashProve).
 
-A collaboration with the Verity team is under consideration for this step.
-
 ## 2. Live proving
 
 Replace precomputed fixtures with live proofs behind a proving gateway. Publish measured time from withdrawal to verdict. This needs a verdict window longer than the wrap time.

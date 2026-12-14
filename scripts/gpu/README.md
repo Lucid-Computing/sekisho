@@ -331,7 +331,7 @@ Downloads from Hugging Face cost nothing. Copying back is about 200 MB. We did n
 | `00_provision_check.sh` | Checks the machine. Writes nothing |
 | `10_fetch_inputs.sh` | FlashProve at the pin, calibration inputs, weights, all checked by sha256 |
 | `20_build.sh` | nvcc 13.2.86, two Python 3.13 environments, the three programs, the calibration set |
-| `cuda-requirements.txt` | Hash-locked CUDA 13.2.2 packages, copied from inference-proofs `systems/flashprove` |
+| `cuda-requirements.txt` | Hash-locked CUDA 13.2.2 packages, copied from [inference-proofs](https://github.com/ai-verification-observatory/inference-proofs) `systems/flashprove` (Apache-2.0) |
 | `30_fit_and_commit.sh` | `run.sh` stages `needs`, `fit`, `commit`, `compare`, `prove` |
 | `40_score.sh`, `score_requests.py` | M1 check 5: score with the integer model, then apply the pass criterion (`pipeline/sekisho/score_set.py evaluate`) |
 | `50_prove.sh` | `cp_prove` on our requests, only after M1 check 5 passed |
@@ -344,4 +344,4 @@ Downloads from Hugging Face cost nothing. Copying back is about 200 MB. We did n
 
 FlashProve at `9e2bdd8ff5bf9c62f18263d7dac189b0400b260c`: `examples/maverick/{README.md,run.sh,expected.txt,figures.txt,weights.sha256,public-seed.bin}`, `guide/performance.md`, `docs/service.md` ("One batch without a spool directory", options), `docs/verifying.md` ("The request and the token file", "Run the check", "When to accept"), `docs/operators-duties.md` ("Public weights"), `docs/what-is-not-hidden.md` ("The option -public-weights"), `prover/docs/build.md`, `scales/make_calibration_set.py`, `integrations/vllm/integer_model/{README.md,OPERATING.md,examples/score_reply.py,integer_model/model.py}`, `prover/prover/arguments.h`.
 
-inference-proofs checkout at `4295b2d` (the files used last changed in `a57124b`, 2026-11-11): `systems/flashprove/{README.md,Dockerfile,inputs.lock,cuda-requirements.txt,entrypoint}`, `workloads/fp-maverick-w1024-b1.yaml`. We reused its pinned calibration inputs (ungated tokenizer copies with Meta's sha256), the archive digest of the pin, the CUDA lock file and its integer-model folder layout. Unlike that adapter, we keep `-public-weights`, as upstream's Maverick script does.
+[ai-verification-observatory/inference-proofs](https://github.com/ai-verification-observatory/inference-proofs) (Apache-2.0), checkout at `4295b2d` (the files used last changed in `a57124b`, 2026-11-11): `systems/flashprove/{README.md,Dockerfile,inputs.lock,cuda-requirements.txt,entrypoint}`, `workloads/fp-maverick-w1024-b1.yaml`. We reused its pinned calibration inputs (ungated tokenizer copies with Meta's sha256), the archive digest of the pin, the CUDA lock file and its integer-model folder layout. Unlike that adapter, we keep `-public-weights`, as upstream's Maverick script does.

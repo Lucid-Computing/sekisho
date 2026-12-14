@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest';
-import { parseDeployment, parseRecords, parseStartBlock, pickStack, ConfigError } from './config';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { loadRuntimeConfigs, parseDeployment, parseRecords, parseStartBlock, pickStack, ConfigError } from './config';
 
 const good = {
   bridge: '0x5FC8d32690cc91D4c39d9d3abcBD16989F875707',
@@ -62,5 +62,26 @@ describe('parseRecords (deployments/<name>.txs.json)', () => {
   it('reads nothing from a missing or malformed value', () => {
     expect(parseRecords(undefined)).toEqual([]);
     expect(parseRecords([{ name: 1 }])).toEqual([]);
+  });
+});
+
+// The shape the dev server and scripts/site-config.mjs both write: every stack, each with its first block.
+describe('loadRuntimeConfigs (/sekisho-config.json)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const serve = (body: object) => vi.stubGlobal('fetch', async () => new Response(JSON.stringify(body)));
+  const stack = (name: string, startBlock?: unknown) => ({ name, deployment: good, deploymentSource: `deployments/${name}.json`, startBlock, records: [] });
+
+  it('reads every stack and picks the one the address asks for', async () => {
+    serve({ rpcUrl: 'http://x', stacks: [stack('sepolia-D1', 12298588), stack('sepolia-D2')] });
+    const { all, picked } = await loadRuntimeConfigs('?stack=sepolia-D2');
+    expect(all.map((c) => [c.stack, c.startBlock])).toEqual([['sepolia-D1', 12298588n], ['sepolia-D2', 0n]]);
+    expect(picked.stack).toBe('sepolia-D2');
+    expect(picked.stacks).toEqual(['sepolia-D1', 'sepolia-D2']);
+  });
+  it('refuses a config without stacks, or with a bad start block', async () => {
+    serve({ rpcUrl: 'http://x', deployment: good });
+    await expect(loadRuntimeConfigs('')).rejects.toThrow(/no stacks/);
+    serve({ rpcUrl: 'http://x', stacks: [stack('sepolia-D1', -1)] });
+    await expect(loadRuntimeConfigs('')).rejects.toThrow(ConfigError);
   });
 });

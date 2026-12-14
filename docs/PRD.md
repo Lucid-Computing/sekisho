@@ -105,7 +105,7 @@ The model works as a classifier. The prompt is written so that its next token is
 
 - That the committed model is exactly Llama 4 Maverick as released. FlashProve proves a quantized, fixed-point integer model. How closely it tracks the floating-point model is a measurement, not part of the proof, and a proof does not say whose weights a commitment holds ([FlashProve known limits](https://github.com/anthropics/FlashProve/blob/9e2bdd8ff5bf9c62f18263d7dac189b0400b260c/guide/known-limits.md)). We publish how the commitment was made so anyone can rebuild it.
 - That the C++ verifier is sound. FlashProve's soundness is proved in Lean for its Lean verifier. The C++ verifier, which is what the SP1 guest runs, is tested against it, not proved (same source).
-- That the model is a good detector. Detection quality is statistical; we measure precision and recall on a labelled set and publish them.
+- That the model is a good detector. Detection quality is statistical. In the MVP only the six demo rows were scored on the integer model (6 of 6 matched; the 100 synthetic rows were not scored, see [M1 results](spikes/M1-results.md#check-5-scoring)).
 - That the features capture the attack. The model sees only what the gate encodes.
 - That the model resists an adaptive attacker. Maverick's weights are public, so an attacker can test withdrawals offline until one passes. The fast-path cap bounds what that can release; the 7-day path and the council remain the backstop.
 - That the prover is live. A silent prover only slows withdrawals.
@@ -148,7 +148,7 @@ The work plan is in [MILESTONES.md](MILESTONES.md): M1 checks, M2 contracts on A
 
 ## 12. Roadmap beyond the MVP
 
-1. **Formal verification of the gate.** Write the gate and its state machine in [Verity](https://github.com/lfglabs-dev/verity) ([docs](https://veritylang.com)), a Lean 4 contract language whose compiler layers are proved down to Yul, and prove the invariants in Q3 and the spec's safety properties. A collaboration with the Verity team is under consideration. Their trust boundary (the Yul to bytecode step through pinned `solc`) goes into our claims.
+1. **Formal verification of the gate.** Write the gate and its state machine in [Verity](https://github.com/lfglabs-dev/verity) ([docs](https://veritylang.com)), a Lean 4 contract language whose compiler layers are proved down to Yul, and prove the invariants in Q3 and the spec's safety properties. Their trust boundary (the Yul to bytecode step through pinned `solc`) goes into our claims.
 2. **Live proving** behind a proving gateway, with measured verdict latency.
 3. **Native recursion** to drop the zkVM and pairing assumptions.
 4. **Other proof-gated actions**: an agentic treasury where a model judges proposals and funds move only on a verified verdict; tamper-evident logs of agent actions anchored on Ethereum.

@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any, cast
 
 import httpx
-from eth_abi import decode, encode
+from eth_abi.abi import decode, encode
 from eth_abi.grammar import TupleType, parse
 from eth_account import Account
 

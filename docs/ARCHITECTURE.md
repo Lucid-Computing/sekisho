@@ -111,7 +111,7 @@ No verdict arrives. After `GRACE`, anyone calls `escalate(id)` (the pipeline's k
 | Fast-path cap | None on the model: a wrong CLEAN verdict releases at most 5% of a token's bridge balance per 24 hours | By construction; invariant S6 |
 | Codec | Contract and pipeline build the same request | Differential tests |
 | Features | They reflect contract state at queue time | By construction; the operator cannot inject text |
-| Model quality | The verdict is useful | Not a cryptographic property; measured and published |
+| Model quality | The verdict is useful | Not a cryptographic property; only the six demo rows were scored in the MVP ([M1 results](spikes/M1-results.md#check-5-scoring)) |
 | Council | Acts in good faith during the lock | Same as today's bridges |
 
 ## 4. Repository layout
