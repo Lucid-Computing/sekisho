@@ -115,14 +115,14 @@ Owner approval of 2026-12-08: publishing the release. The owner approved the Sep
 
 Status: tasks 1, 3 and 4 are done, and task 2 runs on both routes: on the labelled mock route (`MockVerifier`, Anvil only), `make scenarios` and `make app-e2e` pass D1 to D4; the real route runs on a local fork of Sepolia (below). The M3 release is published, but its devnet proofs will not be wrapped (owner decision of 2026-12-07, see M4). The only wrapped proofs, D1 and D2 from M4, bind the Sepolia domain (chain id 11155111, the CREATE3 gates). They cannot pass on the devnet, which runs at chain id 31337 (`scripts/devnet.sh`). So the real route moves to a local fork of Sepolia (owner decision of 2026-12-09): Anvil forked from Sepolia keeps chain id 11155111, so the CREATE3 gates and the wrapped proofs hold there. The mock route stays on the devnet.
 
-The real route now runs: `TESTNET_RPC_URL=<anvil fork URL> scripts/testnet.sh D1|D2 --broadcast` is one command per scenario on a local fork of Sepolia. It ran D1 and D2 there end to end on 2026-12-08 UTC (forge 1.8.6, the owner's Apple M3 Max, working tree on f7fb56b plus the change that adds the script), impersonating the deployer, before the live run of M6. So the first done-when item is met: `make scenarios` for the mock route, `scripts/testnet.sh` on the fork for the real route. The second is met on the mock route only: `make app-e2e` passes D1 to D4, and the app does not yet run the real route.
+The real route now runs: `TESTNET_RPC_URL=<anvil fork URL> scripts/testnet.sh D1|D2 --broadcast` is one command per scenario on a local fork of Sepolia. It ran D1 and D2 there end to end on 2026-12-08 UTC (forge 1.8.6, the owner's Apple M3 Max, working tree on f7fb56b plus the change that adds the script), impersonating the deployer, before the live run of M6. So the first done-when item is met: `make scenarios` for the mock route, `scripts/testnet.sh` on the fork for the real route. The second is met on the mock route by `make app-e2e`, which passes D1 to D4. The app now also runs the real route, in a sandbox: a chain in the browser tab that replays the Sepolia deployment from its recorded transactions, where the gate verifies the wrapped D1 and D2 proofs with the deployed verifier code and refuses altered ones (`app/src/sandbox`, [SPEC § 5](SPEC.md#5-web-app); checked with `boot.live.test.ts`, last on 2026-12-11, conditions there). This is not Sepolia and not an Anvil fork: nothing is sent to a network.
 
 Tasks:
 
 1. Pipeline: `watch.py`, `features.py`, `prove.py`, `wrap.py`, `submit.py`, `fixtures.py` (replay mode), `status.py`, the keeper that calls `escalate`, and `cli.py`. Until wrapped proofs exist, a `mock` backend stands in for the prover on Anvil with `MockVerifier`, labelled "not verified by proof" everywhere ([SPEC § 3](SPEC.md#3-pipeline)).
 2. Scenarios D1 to D4 from the CLI on Anvil (`make scenarios`) on the mock route. The real route: D1 and D2 with `ZkVmVerifier` and the wrapped proofs, on a local fork of Sepolia, with the same script as the Sepolia deployment (M6 task 2).
-3. Web app: Bridge, Monitor, Council, Inspector, Scenarios.
-4. Playwright tests that run D1 to D4 from the app (`make app-e2e`). `make app` and `make check`.
+3. Web app: one page, with Details and Runs behind it ([SPEC § 5](SPEC.md#5-web-app)). On the page a widget takes one withdrawal through Request, Maverick, Proof and Gate; Activity lists every withdrawal with the council's actions. Since 2026-12-11 this page replaces the first five screens.
+4. Playwright tests that run D1 to D4 from the app's Runs screen, then the page's own paths on the mock route (`make app-e2e`). `make app` and `make check`.
 
 Done when:
 
@@ -153,7 +153,7 @@ Tasks:
 Done when:
 
 - A verdict from the real Maverick weights is accepted in a state-changing transaction on Sepolia, and the gate acts on it. Met on 2026-12-09: D1 [`0xb7c907da...d355c3`](https://sepolia.etherscan.io/tx/0xb7c907dabafd40e8f03e93f0198fb332967af73340d03e5ab830fef53cd355c3) (block 12298664, release) and D2 [`0x4e54a0e1...ecad0`](https://sepolia.etherscan.io/tx/0x4e54a0e13ad39d493ec2c07e71e435eec9ab152a100fd3ce2cebd6b0144ecad0) (block 12298670, lock). On D2 the council then cancelled the locked withdrawal 5 on 2026-12-09 ([`0x806a4814...993e5`](https://sepolia.etherscan.io/tx/0x806a481480e48860bf9bce9cbc4fb4ed6c7569810481b8f860ae60d923a993e5), block 12302036).
-- D1 to D3 are replayable from the app. Not yet: the app does not read `deployments/sepolia-*.json`.
+- D1 to D3 are replayable from the app. Partly: D1 and D2 are. With `SEKISHO_DEPLOYMENT=sepolia-D1,sepolia-D2` and a Sepolia RPC ([app/README.md](../app/README.md#the-sepolia-stacks)), the app opens each as a sandbox that replays its Sepolia deployment, and the widget offers both runs on record on one page (`Clean withdrawal`, `Try to drain`). D3 is not: the app has no deployment file for its stack.
 
 Owner approvals: the deployment, given before it ran on 2026-12-08 23:45Z UTC; the choice of council was delegated to Claude at the same time ("the cleanest and most relevant"); the council action (fund the council, cancel D2's withdrawals), given on 2026-12-09. Approval still needed: anything else made public.
 

@@ -48,7 +48,7 @@ The demo design uses precomputed proofs to exercise the on-chain flow. Lock peri
 ```sh
 make check        # contracts, pipeline, app, wrapper unit tests
 make scenarios    # D1 to D4 from the CLI on a fresh Anvil devnet
-make app-e2e      # D1 to D4 from the web app in Playwright
+make app-e2e      # the web app in Playwright: D1 to D4, then the page's own paths
 make devnet       # Anvil with the stack deployed; then see app/README.md
 ```
 

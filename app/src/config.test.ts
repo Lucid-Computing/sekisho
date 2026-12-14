@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseDeployment, ConfigError } from './config';
+import { parseDeployment, parseRecords, parseStartBlock, pickStack, ConfigError } from './config';
 
 const good = {
   bridge: '0x5FC8d32690cc91D4c39d9d3abcBD16989F875707',
@@ -28,5 +28,39 @@ describe('parseDeployment (deployments/<name>.json from scripts/devnet.sh)', () 
     expect(() => parseDeployment({ ...good, chainId: 'x' })).toThrow(ConfigError);
     expect(() => parseDeployment({ ...good, verifierRoute: '0x6d6f636b' })).toThrow(/verifierRoute/);
     expect(() => parseDeployment(null)).toThrow(ConfigError);
+  });
+});
+
+describe('parseStartBlock (first block the feed scans)', () => {
+  it('defaults to 0 and reads a block number', () => {
+    expect(parseStartBlock(undefined)).toBe(0n);
+    expect(parseStartBlock(12298588)).toBe(12298588n);
+  });
+
+  it('refuses anything else', () => {
+    expect(() => parseStartBlock(-1)).toThrow(ConfigError);
+    expect(() => parseStartBlock('x')).toThrow(ConfigError);
+    expect(() => parseStartBlock(1.5)).toThrow(ConfigError);
+  });
+});
+
+describe('pickStack (which deployment the app shows)', () => {
+  it('takes the asked stack when the server offers it, else the first', () => {
+    expect(pickStack(['sepolia-D1', 'sepolia-D2'], 'sepolia-D2')).toBe('sepolia-D2');
+    expect(pickStack(['sepolia-D1', 'sepolia-D2'], 'other')).toBe('sepolia-D1');
+    expect(pickStack(['anvil'], null)).toBe('anvil');
+    expect(() => pickStack([], null)).toThrow(ConfigError);
+  });
+});
+
+describe('parseRecords (deployments/<name>.txs.json)', () => {
+  const tx = `0x${'ab'.repeat(32)}`;
+  it('keeps mined transactions and their status', () => {
+    const r = parseRecords([{ name: 'sepolia-D3D4', entries: [{ step: 'queue 2', tx, block: 7, gasUsed: 21000, status: 'reverted' }, { step: 'no tx' }] }]);
+    expect(r).toEqual([{ name: 'sepolia-D3D4', entries: [{ step: 'queue 2', tx, block: 7, gasUsed: 21000, status: 'reverted' }] }]);
+  });
+  it('reads nothing from a missing or malformed value', () => {
+    expect(parseRecords(undefined)).toEqual([]);
+    expect(parseRecords([{ name: 1 }])).toEqual([]);
   });
 });

@@ -84,7 +84,7 @@ export function otherRelayerCheck(id: bigint, status: number, want: number = Sta
   if (status === want) return undefined;
   return (
     `withdrawal ${id} is ${statusName(status)}, not ${statusName(want)}: another relayer (the pipeline, started with ` +
-    `DEVNET_PIPELINE?) acted on #${id}. The Scenarios screen needs a chain-only devnet: run scripts/devnet.sh with ` +
+    `DEVNET_PIPELINE?) acted on #${id}. The Runs page needs a chain-only devnet: run scripts/devnet.sh with ` +
     `DEVNET_PIPELINE unset.`
   );
 }
@@ -156,7 +156,7 @@ export async function runD2(dn: Devnet, log: Log): Promise<ScenarioResult> {
     log({ text: `Withdrawal ${id} is ${statusName(st.status)}${reason ? ` (reason ${reason})` : ''}`, ok: good });
   }
   const summary = ok
-    ? `Withdrawals ${ids.join(', ')} locked for 7 days (reason suspicious). The council can cancel them on the Council screen`
+    ? `Withdrawals ${ids.join(', ')} locked for 7 days (reason suspicious). The council can cancel them from Activity`
     : `Not every withdrawal locked as expected: ${ids.join(', ')}`;
   return { ok, ids, summary };
 }

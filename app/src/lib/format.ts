@@ -68,7 +68,7 @@ export function verdictSourceText(route: string): string {
 }
 
 /**
- * What the Inspector's proof box may say. Only an accepted verdict on a proof-checking route is "verified by
+ * What the details page's proof box may say. Only an accepted verdict on a proof-checking route is "verified by
  * proof". With no verdict yet nothing was checked, whatever the epoch's route.
  */
 export type ProofStatus = 'verified' | 'not-checked' | 'no-verdict';

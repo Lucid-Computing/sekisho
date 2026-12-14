@@ -1,25 +1,21 @@
-// A small hash router: #/monitor, #/inspector/3, ...
+// A small hash router: #/ (the page), #/pass/3 (one withdrawal's details), #/runs (the recorded runs).
+// The addresses of the screens the page replaced still open something: #/bridge, #/monitor and #/council
+// open the page, #/inspector/3 the details, #/scenarios the runs.
 import { useEffect, useState } from 'react';
 
-export type Route =
-  | { screen: 'bridge' }
-  | { screen: 'monitor' }
-  | { screen: 'council' }
-  | { screen: 'inspector'; id?: bigint }
-  | { screen: 'scenarios' };
+export type Route = { screen: 'home' } | { screen: 'pass'; id?: bigint } | { screen: 'runs' };
 
 export function parseHash(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   switch (parts[0]) {
-    case 'bridge':
-    case 'council':
+    case 'runs':
     case 'scenarios':
-    case 'monitor':
-      return { screen: parts[0] };
+      return { screen: 'runs' };
+    case 'pass':
     case 'inspector':
-      return { screen: 'inspector', id: parts[1] && /^\d+$/.test(parts[1]) ? BigInt(parts[1]) : undefined };
+      return { screen: 'pass', id: parts[1] && /^\d+$/.test(parts[1]) ? BigInt(parts[1]) : undefined };
     default:
-      return { screen: 'monitor' };
+      return { screen: 'home' };
   }
 }
 
@@ -33,6 +29,7 @@ export function useRoute(): Route {
   return route;
 }
 
+/** The details of one withdrawal. */
 export function inspectorHref(id: bigint): string {
-  return `#/inspector/${id}`;
+  return `#/pass/${id.toString()}`;
 }
