@@ -400,20 +400,101 @@ The zkVM is SP1. Two third parties already wrapped the FlashProve verifier in SP
 ## 5. Web app
 
 ```
-app/   Vite, React, TypeScript, viem, wagmi
-  Bridge     deposit, request a withdrawal (devnet: as operator, to stage D1 and D2)
-  Monitor    live feed of withdrawals: features, status, verdict, route, timers, gas
-  Council    locked withdrawals, cancel, release early, pending config changes
-  Inspector  one withdrawal: decoded prompt (template text with fields filled), request hash,
-             claim digest, model ID, verifier, verification transaction, what the proof shows and not
-  Scenarios  buttons that run D1 to D4 against the devnet
+app/   Vite, React, TypeScript, viem, wagmi, @ethereumjs/vm
+  #/            the page: a top bar, a widget that takes one withdrawal through four steps (Request,
+                Maverick, Proof, Gate), an Activity panel, and a stage that draws where the money is
+  #/pass/<id>   Details: one withdrawal. Its four steps (queued, model, proof, gate) with their buttons, and
+                under disclosures: the request as a square of T tokens that the reader can change, the
+                decoded prompt, request hash, claim digest, checks redone in the browser, the epoch (model
+                ID, verifier), what a proof shows and not
+  #/runs        Runs. Anvil: buttons that run D1 to D4. Otherwise: the recorded transactions of the public runs
 ```
 
-The Inspector renders the token sequence back to text using a compact generated JSON lookup map (`fixtures/template/vocab_subset.json`) covering only the token ids `PromptCodec` can emit (template tokens, decimal/hex digit tokens, verdict and end tokens, filler token). This avoids bundling a multi-MB BPE tokenizer in the browser while showing exactly what the model saw. It shows the verifier label; a `mock` verdict is never displayed as "verified by proof". Only route `sp1-groth16` is.
+The app is one page with two screens of depth behind it. Addresses of earlier versions still open something: `#/inspector/<id>` opens Details, `#/scenarios` opens Runs, and any other hash opens the page (`app/src/router.ts`).
 
-The app reads the chain directly; the Monitor builds its feed from the gate's events and does not need the pipeline's status feed. Its runtime config comes from the same deployment file as the pipeline: the Vite dev and preview servers serve `/sekisho-config.json` from `deployments/<name>.json`, read on every request. `SEKISHO_DEPLOYMENT` (a name under `deployments/`, default `anvil`, or a path ending in `.json`) and `SEKISHO_RPC_URL` choose them; the pipeline reads the same two variables. ABIs are generated from `contracts/out` (`pnpm gen:abi`); `pnpm lint` fails when they are stale.
+### 5.1 Places
 
-On Anvil the app signs with Anvil's public default accounts and refuses any other chain id for them. Its Scenarios screen then stands in for the prover on the mock route: it arms `MockVerifier` with the gate's own digest and submits, and labels that step as a mock stand-in. A public deployment needs a wallet connector (M6).
+The app shows a stack in one of two places. It does not show a public chain itself: a stack with a recorded deployment opens only as a sandbox.
+
+- **Sandbox** (every stack with a recorded deployment). A chain in the browser tab (`app/src/sandbox`, `@ethereumjs/vm`, Prague rules). At start the app reads the stack's deployment and deposit transactions from the public chain by hash (`deployments/<name>.txs.json`, up to the first withdrawal, with the shared `Create3Factory` transaction first) and runs them again from the same sender and nonce. Every contract then sits at its public address with the same code, so a request built there for the recorded withdrawal equals the public one, and the wrapped proof binds it. Nothing is signed and nothing is sent to a network: a sender is an address taken at its word. What the visitor sends is kept for the tab (session storage) and replayed on a reload; a new visit starts again from the deployment, since a withdrawal saved longer would be past its grace hour. The transactions read from the public chain never change and stay cached across visits. `Reset` in the top bar forgets what was sent. Blocks are stamped in 12 second slots (`SLOT` in `app/src/sandbox/chain.ts`) from the top of the hour the sandbox started in; the clock follows the wall clock and can be moved forward.
+- **Anvil devnet.** The app signs with Anvil's public default accounts.
+
+**A stack starts where its story is.** When a stack's run on record is not for withdrawal No. 01, the sandbox also replays the recorded `queue N` transactions that come before the recorded verdict (`queuedBeforeRun` in `app/src/sandbox/setup.ts`). D1's run is for No. 01, so D1 starts empty. D2's run is for No. 05, so D2 starts with `queue 1` to `queue 4` replayed: four withdrawals wait at the gate, and the visitor requests the fifth, the one on record. The gate counts outflow by clock hour (§ 2.2). If the clock hour has turned since those four were queued, the fifth request no longer builds the recorded message. The form detects this before the request and offers `Reset`.
+
+In the sandbox and on Anvil the top bar has a wallet. In the sandbox it is a demo wallet with two accounts and no key: the recipient of the recorded D1 withdrawal, and the stack's council. On Anvil the two accounts are Anvil accounts 0 and 1. A request needs a connected wallet; the bridge's operator posts it, as on a rollup bridge. The page's other writes need no wallet. The verdict, `escalate` and `finalize` go from a relayer address (the demo wallet in the sandbox, account 0 on Anvil). The council's `cancel` and `releaseEarly` go from the council's address (taken at its word in the sandbox; account 1's key on Anvil), and the page shows them in a frame that names that address. On the Details screen a council button asks for the council account: the first click switches the wallet to it, the second sends.
+
+### 5.2 The page
+
+**Top bar.** The name, the place (`Sandbox`, or `Anvil devnet`; a label, since the sandbox is the only mode offered for a Sepolia stack), `Reset` (sandbox only), the chain's clock with `+1 h` and `+7 d` (sandbox and Anvil only), `Activity` with the number of withdrawals at the gate, `Runs`, and the wallet.
+
+**Widget.** It shows the withdrawal the visitor requested in this visit, or the form of a new one. The step it shows is derived from the chain and from the replay (`stepOf` in `app/src/lib/flow.ts`). The visit keeps only a pointer to the withdrawal and how far its replay went, in the tab's session storage, so a reload lands on the same step.
+
+1. **Request.** With more than one stack, the step starts with a choice of story, one per stack with a run on record (`storyOf` in `app/src/lib/story.ts`): `Clean withdrawal`, 1.5 mWETH (D1), or `Try to drain`, 150 mWETH (D2). The choice switches the stack on the same page: the app starts every stack's chain at boot, the others in the background, and keeps each one's state, so the page does not reload (`app/src/main.tsx`). In the sandbox, a story whose run the gate has numbered past (after `New withdrawal`, or on coming back to it) starts again from its deployment, so step 1 always offers both runs. Then `From Vault` with the bridge's balance of mock WETH, the typed amount, `To Wallet`, the cap line, and one button. The form starts on the next withdrawal on record for the stack: the fixture withdrawal whose number the gate gives next (`presetFor` in `app/src/lib/form.ts`). With that amount the request goes out with the record's recipient and rollup hash, so the gate builds the recorded message. In the sandbox the amount is fixed to the record's, with a line that says no model runs and the run is replayed. `Other amount` opens the field; a note then says that only the recorded amount has a run to replay, and that this withdrawal waits the grace hour and goes to the council, with `Back to` the recorded amount. With no withdrawal on record for the next number (D1 after No. 01), the field is open and the note offers `Start over`. Any other amount goes to the connected wallet. On the mock route and on a public chain the field is open as before.
+2. **Maverick.** A chat, text only. Its text is real: the system prompt and the four example exchanges of the template (`fixtures/template/template.json`), then the message the gate wrote for this withdrawal, decoded from `requestOf`. The visitor sends the message. What comes back depends on the mode (§ 5.3). Once the grace hour of the withdrawal is over, the gate takes no verdict for it: the text box gives way to `Too late for a verdict`, with the hour it ended, `Start over` in the sandbox, and `Escalate` as the step's button.
+3. **Proof.** The transcript, three rows (model, prompt, reply) that the proof binds, and a seal drawn from the model ID, the request hash and the claim digest. The proof is the one on record. The step states its size in bytes, read from the calldata of the Sepolia verdict transaction, and links that transaction. Nothing is proved in the tab.
+4. **Gate.** `Withdraw` after CLEAN, `Submit to gate` after FLAG. Both send `submitVerdict(id, v, proof)`. On a proof route the proof is the recorded one. The outcome is the chain's: released, or held with a live countdown and the gate's reason (`suspicious`, `cap` or `timeout`), or cancelled. A refusal (`ProofRejected`) is shown as refused, and nothing moves. `New withdrawal` returns to step 1.
+
+**The cap line.** The form shows `Fast path, 24 h` as `fastOutflow24h + amount` over the cap, in mock WETH. `fastOutflow24h` is the gate's view for the token: what left by the fast path in the last 24 clock hours. The cap is `FAST_CAP_BPS` of the bridge's balance now (500, so 5%, read from the gate on the devnet and on both Sepolia stacks). Past it the line says `Over cap`. The test is the gate's own (§ 2.2): a CLEAN verdict over the cap locks the withdrawal with reason `cap` (`capLine` in `app/src/lib/form.ts`).
+
+**Held.** A held withdrawal shows the council's frame with the council's address and two buttons, `← Cancel` and `Release →`. Once the latest block's time has reached `unlockAt`, anyone may `Finalize`. Every deadline is decided on the latest block's time, so the page does not offer a call before the gate would take it.
+
+**Activity.** A panel from the top bar: every withdrawal at the gate, newest first, with its number, amount, word, state and a link to its Details. Rows carry what the gate allows now: the council's cancel (pending or locked) and release (locked), `Escalate` once the grace hour is over, `Finalize` once the lock is over. On a public chain the rows carry no button. Following a link closes the panel.
+
+**Stage.** A band under the widget, drawn on a canvas from a pure function of the app's state (`sceneOf` in `app/src/stage/scene.ts`). The vault is the bridge's balance of mock WETH over 1,000 cells, or 500 or 100 on a narrower window (§ 5.7). The bridge keeps the funds until the gate releases them, so the amount of a withdrawal that has not ended is drawn as reserved cells and as a packet on the line. The wallet is the connected wallet's balance. The visitor's packet stands at the Maverick stop, then at the Proof stop, then at the gate; a held one stands at the bolted gate in red. Other waiting withdrawals are small marks before the Maverick stop. Money that passes through the gate goes behind its right post and in front of its left one.
+
+### 5.3 Three modes
+
+The app never runs the model or a prover, and nothing in the sandbox stands in for either. A reply and a proof exist only for the runs on record: D1 withdrawal No. 01 (1.5 mock WETH, CLEAN) and D2 withdrawal No. 05 (150 mock WETH, SUSPICIOUS, shown as FLAG).
+
+| Mode | When | What the widget does |
+|---|---|---|
+| Run on record | Sandbox, and the gate asks for the very claim a recorded run proved | The chat replays the recorded word. The Proof step brings out the recorded proof. The gate in the tab checks it with the real verifier code |
+| No reply on record | Sandbox, any other request | The message is sent and no reply comes: `No reply on record for this message`. The only way on is the gate's slow path: wait the grace hour (or `+1 h`), `Escalate`, held with reason `timeout`, then the council or `Finalize` |
+| Mock route | Anvil with `MockVerifier` | No chat: no model ran. Step 2 is named `Stand-in`, and the visitor chooses the stand-in's word by hand. Step 3 says `No proof on the mock route`. The app arms `MockVerifier` with the gate's own digest for that word, then submits. The gate's card says `Accepted on route mock. No proof was checked.` |
+
+**A run on record.** A run is a `verdict <id> <WORD>` entry of a stack's record that did not revert (`app/src/state/recorded.ts`). The app reads its word and its proof bytes from the calldata of that public transaction. It reads the claim digest the proof was accepted for from the transaction's `Verdict` event. Some nodes of a public RPC no longer serve an old receipt. Then the app reads the digest from the public gate's `claimDigestOf(id, v)`, which is what the gate computed when it emitted the event, and takes the record's own status for the transaction having succeeded. Either way the run is only an offer. It serves a withdrawal only when the sandbox gate's own `claimDigestOf(id, v)` equals that digest, and the gate in the tab then verifies the proof itself with the deployed verifier code and refuses what it does not bind.
+
+The Details screen can send the recorded proof with the other word, with one byte flipped, or the proof of another run. The gate refuses each with `ProofRejected`.
+
+Reproduce the sandbox check: `SEKISHO_LIVE_RPC=<Sepolia RPC URL> pnpm exec vitest run src/sandbox/boot.live.test.ts` replays both Sepolia stacks (D2 with its first four withdrawals), sends the recorded withdrawals and proofs, and checks the refusals. It passed on 2026-12-11 (Apple M3 Max, node 22.14, `@ethereumjs/vm` 10.1.3, RPC `ethereum-sepolia-rpc.publicnode.com`, working tree on 7eb9d7d plus this change). Gas in the sandbox follows the Prague schedule and is lower than on Sepolia. The D1 verdict used 466,149 gas in the sandbox (read on the Details screen, same day and machine) and 748,509 on Sepolia (`deployments/sepolia-D1.txs.json`).
+
+### 5.4 What `Verified` means
+
+`Verified` means one thing: the gate accepted this withdrawal's verdict on route `sp1-groth16`. The app reads the route from the gate's `Verdict` event (`verifiedByProof` in `app/src/lib/flow.ts`). So the word shows only after the verdict transaction has succeeded, and never on another route. On the page it is the only use of yellow: the three ticks and `Verified` in the gate's card, the mark in the step bar, and the seal at the stage's gate. On Details it is the `verified by proof` state, the yellow verdict cell of the square, and the yellow seal when the gate acted on that verdict (a fast release, or a lock with reason `suspicious`).
+
+`Verified` says the proof was checked. It does not say the withdrawal was released: a FLAG verdict is verified and held, and a CLEAN verdict over the cap is verified and held with reason `cap`. On the mock route nothing is yellow, and a word is called the stand-in's word, never the model's. A withdrawal with no verdict (escalated, or still waiting) shows no word and no `Verified`.
+
+On a FLAG transcript the Proof step marks the `outflow_1h_bps` line and states its plain reading, for example `75.00% of the vault this hour`. That is a fact about the message. The app does not say why the model answered FLAG.
+
+### 5.5 Details and Runs
+
+Details (`#/pass/<id>`) renders the token sequence back to text using a compact generated JSON lookup map (`fixtures/template/vocab_subset.json`) covering only the token ids `PromptCodec` can emit (template tokens, decimal/hex digit tokens, verdict and end tokens, filler token). This avoids bundling a multi-MB BPE tokenizer in the browser while showing exactly what the model saw. A square draws the same `T` token ids, one mark per token in reading order. The reader can change tokens of the request there; the browser recomputes the request hash and the claim digest, to show that a changed request no longer matches the gate's digest. That trial is local: it sends nothing.
+
+Details also carries its own buttons for a withdrawal that has not ended: replay the run on record one click a step, send the verdict, send a wrong proof, skip the wait, escalate, finalize, and for the council cancel and release.
+
+Runs (`#/runs`) shows the transaction records on a public chain and in the sandbox, reverted transactions included. On Anvil it stands in for the prover on the mock route: it arms `MockVerifier` with the gate's own digest and submits, and labels that step as a mock stand-in.
+
+### 5.6 Configuration
+
+The app reads the chain directly; it builds its feed from the gate's events and does not need the pipeline's status feed. Its runtime config comes from the same deployment file as the pipeline: the Vite dev and preview servers serve `/sekisho-config.json` from `deployments/<name>.json`, read on every request. `SEKISHO_DEPLOYMENT` (a name under `deployments/`, default `anvil`, or a path ending in `.json`) and `SEKISHO_RPC_URL` choose them; the pipeline reads the same two variables. For the app, `SEKISHO_DEPLOYMENT` may list several stacks on one chain, comma separated; the app shows the first and switches with `?stack=<name>`. For each stack the config also carries `startBlock`, the first block of `deployments/<name>.txs.json` when that file exists, else 0 (the app scans from there), and `records`: the transaction records `deployments/<name>.txs.json` and, for a name `<chain>-<x>`, every `deployments/<chain>-*.txs.json`. Off Anvil and outside the sandbox the app reads 2 blocks behind the RPC's head. ABIs are generated from `contracts/out` (`pnpm gen:abi`); `pnpm lint` fails when they are stale.
+
+On Anvil the app signs with Anvil's public default accounts and refuses any other chain id for them. The app never signs for a public chain; sending there would need a wallet connector, which it does not have.
+
+### 5.7 Look and sizes
+
+The look is the app's own. The page's sheet is `app/src/ui/sekisho.css`; Details and Runs have theirs in `app/src/ui/legacy.css`. The ground is near black. There is one typeface, Geist Mono (OFL), self-hosted through the `@fontsource-variable/geist-mono` package: the app asks no font service at run time. Colour has fixed meanings: yellow for verified by proof, red for FLAG and held, green for CLEAN; the money's colours live on the stage. Every number names its source. Motion needs a cause, and stops under `prefers-reduced-motion`.
+
+The page is desktop first. A narrower window drops things; nothing is redesigned for it.
+
+| Window | What changes | Source |
+|---|---|---|
+| Any width with the stage | The page takes the largest vault and wallet with which the line holds: the queue and the two stops keep at least 110 px beyond their bays, and the gate stays clear of them. The gate shrinks first, then the dots, then the boxes. Large: 50 by 20 cells (1 mWETH a cell on the 1,000 mWETH stacks). Medium: 25 by 20 (2 mWETH). Small: 10 by 10 (10 mWETH). At 800 px high the large size holds down to about 1,160 px wide, the medium to about 910, the small to about 760 | `layoutOf`, `SIZES`, `LINE_MIN` in `app/src/stage/layout.ts` |
+| Under the small size, or with less than 360 px left for the widget (about 640 px high) | The stage is dropped. The widget sits under the top bar and the page scrolls | same |
+| Any size with the stage | The widget stands under the top bar with a gap of 12% of the room between the top bar and the stage, 16 to 72 px. The gap gives way first, so the widget keeps 448 px for its proof and gate steps | same |
+| Under 1,424 px wide | Activity is 392 px wide and drops its `Details` column. The number of a row stays a link to its Details | `app/src/ui/sekisho.css` |
+| 1,240 px wide or less | The top bar drops the `Time` label and the date | same |
+| 1,000 px wide or less | The top bar takes two rows. The page measures it, and the widget, the stage and Activity stand under it | same, and `app/src/page/barHeight.ts` |
+| 560 px wide or less | The top bar drops the clock, its skips and `Runs`. The widget takes the full width | same |
 
 ## 6. Fixtures
 
@@ -421,7 +502,7 @@ On Anvil the app signs with Anvil's public default accounts and refuses any othe
 fixtures/
   manifest.json     each artifact: name, sha256, size, release URL, how it was made (command, commit, host, date)
   scenarios/D1.json withdrawal inputs, expected features, expected request hash for each verdict (also D2)
-  template/         template token ids, decoded text, and vocab_subset.json for the web Inspector
+  template/         template token ids, decoded text, and vocab_subset.json for the app's Details screen
   score-set/        the GPU session's request set: expected.tsv, set.tsv, sha256sums.txt in git;
                     requests/ (the .req files and tokens.json) built on demand, not in git
 ```

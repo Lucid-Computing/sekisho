@@ -83,7 +83,7 @@ make wrapper                          # guest builds + execute-mode selftest (ne
 | `contracts/` | Foundry project: bridge, gate, config, codec, verifier adapters, unit/binding/invariant tests |
 | `pipeline/` | Python package `sekisho`: codec mirror, claim hashing, prover/wrapper drivers, CLI |
 | `wrapper/` | SP1 aggregation guest (`guest/`), shared checks (`core/`), and host CLI (`host/`) |
-| `app/` | React/Vite/TypeScript demo UI (Bridge, Monitor, Council, Inspector, Scenarios) |
+| `app/` | React/Vite/TypeScript web app: one page in a sandbox of the Sepolia stacks, with Details and Runs |
 | `fixtures/` | Frozen prompt template, scenario inputs, score set, and release artefact manifest |
 | `deployments/` | Recorded Sepolia contract addresses, deployment plans, and transaction logs |
 | `scripts/` | Local devnet, CLI scenarios, Sepolia deploy/verify/council scripts, and GPU runbook |

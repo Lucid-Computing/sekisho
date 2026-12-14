@@ -6,6 +6,10 @@ import { inferenceVerifierAbi, mockRollupBridgeAbi, mockTokenAbi, sekishoConfigA
 import { applyGateLogs, txHashesOf, type GateLog, type WithdrawalRow } from '../lib/feed';
 import { bytes32ToLabel } from '../lib/format';
 import { useApp } from './app';
+import { ANVIL_CHAIN_ID } from '../devnet/accounts';
+
+/** Blocks the feed stays behind the RPC's head on a public chain (see scanOnce). */
+const SCAN_LAG = 2n;
 
 export interface TokenInfo {
   index: number;
@@ -39,7 +43,6 @@ export interface Feed {
 }
 
 const FeedContext = createContext<Feed | null>(null);
-const LOG_WINDOW = 50_000n;
 
 export function useFeed(): Feed {
   const f = useContext(FeedContext);
@@ -58,7 +61,7 @@ export function FeedProvider({ children }: { children: ReactNode }) {
   const { cfg, pub } = useApp();
   const d = cfg.deployment;
   const { data: watchedBlock } = useBlockNumber({ watch: true });
-  const scanRef = useRef<ScanState>({ last: cfg.fromBlock - 1n, rows: new Map(), gas: new Map(), blockTime: new Map() });
+  const scanRef = useRef<ScanState>({ last: cfg.startBlock - 1n, rows: new Map(), gas: new Map(), blockTime: new Map() });
   const running = useRef<Promise<void> | null>(null);
   const again = useRef(false);
   const [snapshot, setSnapshot] = useState<{ rows: Map<bigint, WithdrawalRow>; gas: Map<Hex, bigint>; blockNumber?: bigint; chainTime?: bigint }>({
@@ -73,25 +76,24 @@ export function FeedProvider({ children }: { children: ReactNode }) {
 
   const scanOnce = useCallback(async () => {
     let s = scanRef.current;
-    const latest = await pub.getBlockNumber({ cacheTime: 0 });
+    const head = await pub.getBlockNumber({ cacheTime: 0 });
+    // A public RPC behind a load balancer can report a head that another of its nodes has not reached yet,
+    // and then refuses eth_getLogs up to it. Off Anvil, read SCAN_LAG blocks behind the head.
+    const lag = d.chainId === ANVIL_CHAIN_ID || cfg.net === 'sandbox' ? 0n : SCAN_LAG;
+    const latest = head > lag ? head - lag : 0n;
     if (latest < s.last) {
       // The chain restarted (a new devnet on the same RPC): start over.
-      s = { last: cfg.fromBlock - 1n, rows: new Map(), gas: new Map(), blockTime: new Map() };
+      s = { last: cfg.startBlock - 1n, rows: new Map(), gas: new Map(), blockTime: new Map() };
       scanRef.current = s;
       setGeneration((g) => g + 1);
     }
     let rows = s.rows;
     if (latest > s.last) {
-      // Public RPCs cap eth_getLogs ranges (some at 50,000 blocks), so scan in windows.
-      const logs = [];
-      for (let from = s.last + 1n; from <= latest; from += LOG_WINDOW) {
-        const to = from + LOG_WINDOW - 1n < latest ? from + LOG_WINDOW - 1n : latest;
-        logs.push(...(await pub.getContractEvents({ address: d.gate, abi: sekishoGateAbi, fromBlock: from, toBlock: to })));
-      }
+      const logs = await pub.getContractEvents({ address: d.gate, abi: sekishoGateAbi, fromBlock: s.last + 1n, toBlock: latest });
       rows = applyGateLogs(s.rows, logs as unknown as GateLog[]);
     }
     const blocks = new Set<bigint>([latest]);
-    for (const r of rows.values()) if (r.queuedAt === undefined) blocks.add(r.queued.blockNumber);
+    for (const r of rows.values()) for (const tx of [r.queued, r.verdict?.tx, r.lock?.tx, r.release?.tx, r.cancel?.tx]) if (tx) blocks.add(tx.blockNumber);
     await Promise.all(
       [...blocks]
         .filter((b) => b === latest || !s.blockTime.has(b))
@@ -102,13 +104,20 @@ export function FeedProvider({ children }: { children: ReactNode }) {
     }
     const missing = [...rows.values()].flatMap(txHashesOf).filter((h) => !s.gas.has(h));
     await Promise.all(
-      [...new Set(missing)].map(async (h) => s.gas.set(h, (await pub.getTransactionReceipt({ hash: h })).gasUsed)),
+      [...new Set(missing)].map(async (h) => {
+        try {
+          s.gas.set(h, (await pub.getTransactionReceipt({ hash: h })).gasUsed);
+        } catch {
+          // Some nodes of a public RPC no longer hold an old receipt. The gas is a detail: the feed goes on
+          // without it and asks again at the next scan.
+        }
+      }),
     );
     s.rows = rows;
     s.last = latest;
     setSnapshot({ rows: new Map(rows), gas: new Map(s.gas), blockNumber: latest, chainTime: s.blockTime.get(latest) });
     setError(undefined);
-  }, [pub, d.gate, cfg.fromBlock]);
+  }, [pub, d.gate, d.chainId, cfg.startBlock, cfg.net]);
 
   const refresh = useCallback(async () => {
     if (running.current) {
@@ -138,7 +147,6 @@ export function FeedProvider({ children }: { children: ReactNode }) {
   }, [watchedBlock, refresh]);
 
   // Static reads: gate parameters, the current epoch's route, the bridge's tokens. Reread after a chain restart.
-  // (The Council screen reads the config epochs itself, block by block.)
   useEffect(() => {
     let stop = false;
     (async () => {

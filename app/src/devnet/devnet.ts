@@ -1,4 +1,5 @@
-// Devnet actions the app performs from the browser with Anvil's dev accounts (Anvil only).
+// The writes the app can make: on the Anvil devnet with Anvil's dev accounts, or on the sandbox chain in the
+// tab (src/sandbox), where a sender is named and nothing is signed. Never on a public chain.
 // Every write is simulated first, so a refusal shows the contract's own error, then sent and awaited.
 import {
   BaseError,
@@ -6,19 +7,21 @@ import {
   createPublicClient,
   createTestClient,
   createWalletClient,
+  decodeErrorResult,
   http,
   parseEventLogs,
   type Address,
   type Chain,
   type Hex,
   type PublicClient,
+  type Account,
   type TransactionReceipt,
+  type Transport,
   type WalletClient,
 } from 'viem';
 import type { PrivateKeyAccount } from 'viem/accounts';
 import {
   mockRollupBridgeAbi,
-  mockTokenAbi,
   mockVerifierAbi,
   inferenceVerifierAbi,
   sekishoConfigAbi,
@@ -76,18 +79,32 @@ export function makeChain(cfg: RuntimeConfig): Chain {
   };
 }
 
-type Wallet = WalletClient<ReturnType<typeof http>, Chain, PrivateKeyAccount>;
+type Wallet = WalletClient<Transport, Chain, Account>;
+
+/** Who sends for each role, and how. Without one, the Anvil dev accounts over the RPC URL. */
+export interface Signer {
+  transport: Transport;
+  /** The sender for a role: a key, or on the sandbox chain just an address. */
+  account(role: DevRole): PrivateKeyAccount | Address;
+  /** Move the chain's clock forward. */
+  advance(seconds: bigint): Promise<void>;
+  /** What a reverted transaction returned, when the chain keeps it. */
+  revertOf?(hash: Hex): Promise<Hex | undefined>;
+}
 
 export class Devnet {
   readonly cfg: RuntimeConfig;
   readonly chain: Chain;
   readonly pub: PublicClient;
   private readonly wallets = new Map<DevRole, Wallet>();
+  private readonly signer?: Signer;
 
-  constructor(cfg: RuntimeConfig, pub?: PublicClient) {
-    if (cfg.deployment.chainId !== ANVIL_CHAIN_ID) {
+  constructor(cfg: RuntimeConfig, pub?: PublicClient, signer?: Signer) {
+    if (!signer && cfg.deployment.chainId !== ANVIL_CHAIN_ID) {
       throw new Error(`devnet actions run on Anvil (31337) only, not chain ${cfg.deployment.chainId}`);
     }
+    if (signer && cfg.net !== 'sandbox') throw new Error('a signer without keys is for the sandbox chain only');
+    this.signer = signer;
     this.cfg = cfg;
     this.chain = makeChain(cfg);
     this.pub = pub ?? (createPublicClient({ chain: this.chain, transport: http(cfg.rpcUrl) }) as PublicClient);
@@ -97,14 +114,20 @@ export class Devnet {
     return this.cfg.deployment;
   }
 
-  account(role: DevRole): PrivateKeyAccount {
-    return devAccount(role, this.chain.id);
+  account(role: DevRole): PrivateKeyAccount | Address {
+    return this.signer ? this.signer.account(role) : devAccount(role, this.chain.id);
+  }
+
+  /** The address that sends for a role. */
+  address(role: DevRole): Address {
+    const a = this.account(role);
+    return typeof a === 'string' ? a : a.address;
   }
 
   private wallet(role: DevRole): Wallet {
     let w = this.wallets.get(role);
     if (!w) {
-      w = createWalletClient({ account: this.account(role), chain: this.chain, transport: http(this.cfg.rpcUrl) });
+      w = createWalletClient({ account: this.account(role), chain: this.chain, transport: this.signer?.transport ?? http(this.cfg.rpcUrl) }) as Wallet;
       this.wallets.set(role, w);
     }
     return w;
@@ -135,25 +158,6 @@ export class Devnet {
   }
 
   // ------------------------------------------------------------------ bridge
-
-  /** Mint `amount` of a mock token to the depositor, approve the bridge, deposit. */
-  async deposit(token: Address, amount: bigint): Promise<TxResult[]> {
-    const who = this.account('depositor').address;
-    const mint = await this.call('depositor', 'mint', { address: token, abi: mockTokenAbi, functionName: 'mint', args: [who, amount] });
-    const approve = await this.call('depositor', 'approve', {
-      address: token,
-      abi: mockTokenAbi,
-      functionName: 'approve',
-      args: [this.d.bridge, amount],
-    });
-    const dep = await this.call('depositor', 'deposit', {
-      address: this.d.bridge,
-      abi: mockRollupBridgeAbi,
-      functionName: 'deposit',
-      args: [token, amount, who],
-    });
-    return [mint, approve, dep];
-  }
 
   /** As the operator, post a finalised withdrawal; the bridge queues it in the gate. Returns the gate's id. */
   async requestWithdrawal(token: Address, amount: bigint, recipient: Address, l2TxHash: Hex): Promise<{ id: bigint; tx: TxResult }> {
@@ -237,6 +241,16 @@ export class Devnet {
     });
     const tx = await this.finish(hash);
     if (tx.status === 'success') return { tx };
+    if (this.signer?.revertOf) {
+      // The sandbox chain keeps what the reverted transaction returned: no second call, no race with later state.
+      const data = await this.signer.revertOf(hash);
+      try {
+        const e = decodeErrorResult({ abi: sekishoGateAbi, data: data ?? '0x' });
+        return { tx, error: { name: e.errorName, args: e.args ?? [], message: e.errorName } };
+      } catch {
+        return { tx, error: { name: 'reverted', args: [], message: data ?? hash } };
+      }
+    }
     try {
       await this.pub.simulateContract({
         account: this.account('deployer'),
@@ -276,17 +290,23 @@ export class Devnet {
     return (await this.pub.getBlock({ blockTag: 'latest' })).timestamp;
   }
 
-  /** Move Anvil's clock forward by `seconds` (evm_increaseTime) and mine one block. Returns the new chain time. */
+  /** Move the chain's clock forward by `seconds` (on Anvil: evm_increaseTime and one mined block). Returns the new chain time. */
   async advanceTime(seconds: bigint): Promise<bigint> {
+    if (this.signer) {
+      await this.signer.advance(seconds);
+      return this.chainTime();
+    }
     const test = createTestClient({ mode: 'anvil', chain: this.chain, transport: http(this.cfg.rpcUrl) });
     await test.increaseTime({ seconds: Number(seconds) });
     await test.mine({ blocks: 1 });
     return this.chainTime();
   }
 
-  /** Move Anvil's clock to at least `timestamp` and mine one block. */
+  /** Move the chain's clock to at least `timestamp`. */
   async advanceTo(timestamp: bigint): Promise<bigint> {
     const now = await this.chainTime();
-    return this.advanceTime(timestamp > now ? timestamp - now : 1n);
+    // The sandbox stamps blocks by 12-second slot: one slot more, so the next block is not before `timestamp`.
+    const slack = this.signer ? 12n : 0n;
+    return this.advanceTime(timestamp > now ? timestamp - now + slack : 1n);
   }
 }

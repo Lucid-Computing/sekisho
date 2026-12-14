@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { parseDeployment, loadRuntimeConfig, ConfigError } from './config';
+import { loadRuntimeConfigs, parseDeployment, parseRecords, parseStartBlock, pickStack, ConfigError } from './config';
 
 const good = {
   bridge: '0x5FC8d32690cc91D4c39d9d3abcBD16989F875707',
@@ -31,22 +31,57 @@ describe('parseDeployment (deployments/<name>.json from scripts/devnet.sh)', () 
   });
 });
 
-describe('loadRuntimeConfig fromBlock', () => {
-  afterEach(() => vi.unstubAllGlobals());
-  const serve = (extra: object) =>
-    vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ rpcUrl: 'http://x', deployment: good, ...extra })));
-
-  it('defaults to block 0 and reads a start block', async () => {
-    serve({});
-    expect((await loadRuntimeConfig()).fromBlock).toBe(0n);
-    serve({ fromBlock: 12298588 });
-    expect((await loadRuntimeConfig()).fromBlock).toBe(12298588n);
+describe('parseStartBlock (first block the feed scans)', () => {
+  it('defaults to 0 and reads a block number', () => {
+    expect(parseStartBlock(undefined)).toBe(0n);
+    expect(parseStartBlock(12298588)).toBe(12298588n);
   });
 
-  it('refuses a bad start block', async () => {
-    serve({ fromBlock: -1 });
-    await expect(loadRuntimeConfig()).rejects.toThrow(/fromBlock/);
-    serve({ fromBlock: '12' });
-    await expect(loadRuntimeConfig()).rejects.toThrow(/fromBlock/);
+  it('refuses anything else', () => {
+    expect(() => parseStartBlock(-1)).toThrow(ConfigError);
+    expect(() => parseStartBlock('x')).toThrow(ConfigError);
+    expect(() => parseStartBlock(1.5)).toThrow(ConfigError);
+  });
+});
+
+describe('pickStack (which deployment the app shows)', () => {
+  it('takes the asked stack when the server offers it, else the first', () => {
+    expect(pickStack(['sepolia-D1', 'sepolia-D2'], 'sepolia-D2')).toBe('sepolia-D2');
+    expect(pickStack(['sepolia-D1', 'sepolia-D2'], 'other')).toBe('sepolia-D1');
+    expect(pickStack(['anvil'], null)).toBe('anvil');
+    expect(() => pickStack([], null)).toThrow(ConfigError);
+  });
+});
+
+describe('parseRecords (deployments/<name>.txs.json)', () => {
+  const tx = `0x${'ab'.repeat(32)}`;
+  it('keeps mined transactions and their status', () => {
+    const r = parseRecords([{ name: 'sepolia-D3D4', entries: [{ step: 'queue 2', tx, block: 7, gasUsed: 21000, status: 'reverted' }, { step: 'no tx' }] }]);
+    expect(r).toEqual([{ name: 'sepolia-D3D4', entries: [{ step: 'queue 2', tx, block: 7, gasUsed: 21000, status: 'reverted' }] }]);
+  });
+  it('reads nothing from a missing or malformed value', () => {
+    expect(parseRecords(undefined)).toEqual([]);
+    expect(parseRecords([{ name: 1 }])).toEqual([]);
+  });
+});
+
+// The shape the dev server and scripts/site-config.mjs both write: every stack, each with its first block.
+describe('loadRuntimeConfigs (/sekisho-config.json)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const serve = (body: object) => vi.stubGlobal('fetch', async () => new Response(JSON.stringify(body)));
+  const stack = (name: string, startBlock?: unknown) => ({ name, deployment: good, deploymentSource: `deployments/${name}.json`, startBlock, records: [] });
+
+  it('reads every stack and picks the one the address asks for', async () => {
+    serve({ rpcUrl: 'http://x', stacks: [stack('sepolia-D1', 12298588), stack('sepolia-D2')] });
+    const { all, picked } = await loadRuntimeConfigs('?stack=sepolia-D2');
+    expect(all.map((c) => [c.stack, c.startBlock])).toEqual([['sepolia-D1', 12298588n], ['sepolia-D2', 0n]]);
+    expect(picked.stack).toBe('sepolia-D2');
+    expect(picked.stacks).toEqual(['sepolia-D1', 'sepolia-D2']);
+  });
+  it('refuses a config without stacks, or with a bad start block', async () => {
+    serve({ rpcUrl: 'http://x', deployment: good });
+    await expect(loadRuntimeConfigs('')).rejects.toThrow(/no stacks/);
+    serve({ rpcUrl: 'http://x', stacks: [stack('sepolia-D1', -1)] });
+    await expect(loadRuntimeConfigs('')).rejects.toThrow(ConfigError);
   });
 });

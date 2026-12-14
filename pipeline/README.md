@@ -20,7 +20,7 @@ Python package `sekisho`: watch, encode, prove, check, wrap, submit. Spec: [docs
 | `sekisho/submit.py` | `submitVerdict` and its receipt; arms MockVerifier on the mock route; route labels |
 | `sekisho/fixtures.py` | The `fixtures` backend (precomputed proofs from `fixtures/manifest.json`) and the scripted scenarios D1 to D4 |
 | `sekisho/keeper.py` | Calls `escalate` after GRACE and `finalize` after `unlockAt` |
-| `sekisho/status.py` | The JSON lines journal and the HTTP status feed for the app's Monitor and Inspector |
+| `sekisho/status.py` | The JSON lines journal and the HTTP status feed for the web app |
 | `sekisho/cli.py` | The `sekisho` command |
 
 ## Commands

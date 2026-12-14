@@ -125,7 +125,7 @@ Words used in this project: "verified", "proof-gated", "bound". Words not used: 
 | F4 | CLEAN with a valid proof releases at once, up to 5% of the bridge's balance of that token per 24 hours; above the cap, SUSPICIOUS, or no verdict after the grace period means the 7-day path |
 | F5 | The council can cancel a locked withdrawal or release it early; every council action emits an event |
 | F6 | The pipeline watches the bridge, builds the prompt, proves, wraps, and submits the verdict |
-| F7 | The web app shows a bridge view, a live monitor, a council view and a proof inspector |
+| F7 | The web app shows a withdrawal's path from request to gate, every withdrawal at the gate with the council's actions, and a proof inspector |
 | F8 | Model, configuration, prompt codec and verifier adapter are pinned per immutable epoch and change only through a council action with its own delay; existing withdrawals keep their queued epoch |
 | F9 | Scripted scenarios D1 to D4 run with one command on a local devnet |
 | F10 | The same stack deploys to a public testnet with one command |

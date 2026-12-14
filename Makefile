@@ -51,7 +51,8 @@ app/node_modules: app/pnpm-lock.yaml
 app: app/node_modules
 	cd app && pnpm lint && pnpm test && pnpm build
 
-# D1 to D4 from the app in Playwright, on its own fresh Anvil devnet (app/README.md). About 15 s.
+# The app in Playwright on its own fresh Anvil devnet, mock route: D1 to D4 from its Runs screen, then the page's
+# own paths (app/README.md). Seven tests, 36.7 s after the build on an Apple M3 Max on 2026-12-11.
 # Needs Playwright's Chromium once: cd app && pnpm exec playwright install chromium.
 app-e2e: app/node_modules $(CONTRACT_DEPS)
 	cd app && pnpm e2e

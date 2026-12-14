@@ -20,8 +20,9 @@
 #                     `sekisho run` with that prover backend. fixtures serves the precomputed proofs in
 #                     fixtures/manifest.json (none are published yet, so every job waits and the keeper
 #                     escalates). mock is the labelled stand-in on MockVerifier: not verified by proof.
-#                     The app's Scenarios screen needs DEVNET_PIPELINE unset: the pipeline would act on the
-#                     withdrawals the app posts and re-arm the shared MockVerifier (app/README.md).
+#                     The app's stand-in (its page and its Runs screen) needs DEVNET_PIPELINE unset: the
+#                     pipeline would act on the withdrawals the app posts and re-arm the shared MockVerifier
+#                     (app/README.md).
 #   DEVNET_STATUS_PORT   port of the pipeline's status feed (default 8787)
 #
 # The web app reads the same deployments/<name>.json: see app/README.md (cd app && pnpm dev).
@@ -146,7 +147,7 @@ if [[ -n "$PIPELINE" ]]; then
   done
   echo "devnet: pipeline pid $PIPELINE_PID, backend $PIPELINE, log $PIPELINE_LOG"
   echo "devnet: status feed http://127.0.0.1:${STATUS_PORT}/status"
-  echo "devnet: the pipeline relays verdicts here, so do not use the app's Scenarios screen on this devnet (app/README.md)"
+  echo "devnet: the pipeline relays verdicts here, so do not use the app's stand-in (its page, its Runs screen) on this devnet (app/README.md)"
 else
   echo "devnet: chain only; set DEVNET_PIPELINE=fixtures (or mock) to start the pipeline too"
 fi

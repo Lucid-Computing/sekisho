@@ -1,7 +1,7 @@
 """Status: the pipeline journal and a small HTTP JSON feed for the web app. SPEC § 3 and § 5.
 
 The feed reads the chain (withdrawals, features, events, receipts for gas) and the pipeline's journal
-(jobs, refusals, keeper actions). It serves JSON with CORS open, for the app's Monitor and Inspector:
+(jobs, refusals, keeper actions). It serves JSON with CORS open, for the web app:
 
     GET /health                 {"ok": true}
     GET /status                 deployment, route, timers and every withdrawal

@@ -63,7 +63,7 @@ To run the local demo flows (Anvil devnet with `MockVerifier`, labelled "not ver
 
 ```sh
 make scenarios    # D1 to D4 from the CLI on a fresh Anvil devnet (~6 s)
-make app-e2e      # D1 to D4 from the web app in Playwright (~15 s; install Chromium once)
+make app-e2e      # the web app in Playwright on Anvil: D1 to D4, then the page's own paths (install Chromium once)
 make devnet       # Start Anvil with the stack deployed; then see app/README.md
 ```
 
@@ -113,7 +113,7 @@ A verified proof establishes that the pinned C++ FlashProve verifier accepted a 
 | [`contracts/`](contracts/) | Foundry project: mock bridge, `SekishoGate`, `SekishoConfig`, `PromptCodec`, `ZkVmVerifier`, `MockVerifier`, unit/binding/invariant tests. |
 | [`pipeline/`](pipeline/) | Python package `sekisho`: codec mirror, claim hashing, prover and wrapper drivers, keeper, CLI and differential tests. |
 | [`wrapper/`](wrapper/) | SP1 aggregation guest (`guest/`), shared checks (`core/`), and `sekisho-wrap` host CLI (`host/`). |
-| [`app/`](app/) | React/Vite/TypeScript web UI for Bridge, Monitor, Council, Inspector and Scenarios. |
+| [`app/`](app/) | React/Vite/TypeScript web app: one page, a withdrawal widget over a stage, in a sandbox of the Sepolia stacks, with Details and Runs behind it. |
 | [`fixtures/`](fixtures/) | Frozen prompt template, scenario inputs, GPU score set and release artefact manifest (`manifest.json`). |
 | [`deployments/`](deployments/) | Sepolia contract addresses, deployment plans and transaction receipts for D1 and D2. |
 | [`scripts/`](scripts/) | Local devnet, CLI scenarios, Sepolia deployment/council/Sourcify scripts and GPU runbook. |

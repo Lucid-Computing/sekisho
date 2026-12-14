@@ -4,13 +4,17 @@ All notable changes and milestone releases in Sekisho are documented here. Proof
 
 ## [Unreleased]
 
+### Changed
+
+- The web app is one page, a sandbox of the Sepolia stacks: a chain in the tab replays each stack's deployment by transaction hash, and nothing is sent to Sepolia. A widget takes one withdrawal through Request, Maverick, Proof and Gate over a stage that draws the vault, the gate and the wallet. Step 1 offers the two runs on record, `Clean withdrawal` (D1) and `Try to drain` (D2). The Bridge, Monitor and Council screens are gone; Details and Runs stay. `app/scripts/site-config.mjs` writes the site's config for both stacks.
+
 ### Added
 
 - Live Sepolia demo deployments for scenarios D1 and D2 with SP1 v6.1.0 Groth16 verifier and no mock (9 December 2026):
   - D1 CLEAN verdict released withdrawal 1 on the fast path (`748,509` gas, block `12298664`).
   - D2 SUSPICIOUS verdict locked withdrawal 5 for seven days (`311,721` gas, block `12298670`), followed by council cancellation of withdrawals 1 to 5.
   - All 17 contracts verified on Sourcify; addresses, plans and receipts recorded in `deployments/`.
-- Public read-only site at `https://sekisho.xyz` on the Sepolia D1 stack: optional `fromBlock` in `/sekisho-config.json`, windowed log scans and 12 s polling off Anvil (`app/scripts/site-config.mjs`, `app/wrangler.jsonc`).
+- Public site at `https://sekisho.xyz` (`app/scripts/site-config.mjs`, `app/wrangler.jsonc`).
 - Sepolia deployment, council cancellation and Sourcify verification scripts (`scripts/testnet.sh`, `scripts/council-cancel.sh`, `scripts/verify-sepolia.sh`).
 - Apache-2.0 (`LICENSE`) and CC BY 4.0 (`LICENSES/CC-BY-4.0.txt`) licences, root `NOTICE`, CI/Dependabot/OpenSSF Scorecard workflows, strict `mypy` and `wrapper-core` `clippy` checks, and community governance files.
 
