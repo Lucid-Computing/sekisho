@@ -49,14 +49,14 @@ export function routeInfo(label: string): RouteInfo {
     return {
       label,
       proofChecked: false,
-      description: 'MockVerifier: no proof is checked. The demo sets which claim it accepts. Anvil only.',
+      description: 'MockVerifier (Anvil only · no proof checked).',
     };
   }
   if (label === 'sp1-groth16') {
     return {
       label,
       proofChecked: true,
-      description: 'ZkVmVerifier: an SP1 Groth16 proof that the pinned FlashProve verifier accepted the claim.',
+      description: 'ZkVmVerifier · SP1 Groth16 proof of FlashProve verification.',
     };
   }
   return { label: label || '(none)', proofChecked: false, description: 'Unknown verifier route.' };
@@ -64,7 +64,7 @@ export function routeInfo(label: string): RouteInfo {
 
 /** How a verdict was accepted, in words that never call a mock verdict "verified by proof". */
 export function verdictSourceText(route: string): string {
-  return routeInfo(route).proofChecked ? 'verified by proof (sp1-groth16)' : `accepted by the ${route || 'unknown'} route, no proof checked`;
+  return routeInfo(route).proofChecked ? 'verified by proof (sp1-groth16)' : `route ${route || 'unknown'} (no proof checked)`;
 }
 
 /**
@@ -84,9 +84,9 @@ export function proofStatus(verdictRoute: string | undefined): ProofStatus {
  */
 export function verdictWordText(v: number, route: string): string {
   const word = promptWord(v);
-  if (routeInfo(route).proofChecked) return `the model's word: ${word}`;
-  if (route === 'mock') return `prompt word: ${word}; chosen by the mock stand-in, no model ran`;
-  return `prompt word: ${word}; no proof checked, so nothing shows a model chose it`;
+  if (routeInfo(route).proofChecked) return `model verdict: ${word}`;
+  if (route === 'mock') return `${word} (mock · no model ran)`;
+  return `${word} (no proof checked)`;
 }
 
 /** Basis points as a percentage, e.g. 15 -> "0.15%". 99_999 is the clamp (SPEC § 2.2). */
@@ -172,7 +172,7 @@ export function timerOf(
 }
 
 export function timerText(t: Timer): string {
-  if (t.kind === 'grace') return t.passed ? 'grace over: escalate' : `grace ${formatDuration(t.left)}`;
-  if (t.kind === 'unlock') return t.passed ? 'unlocked: finalize' : `unlock in ${formatDuration(t.left)}`;
+  if (t.kind === 'grace') return t.passed ? 'grace ended' : `grace ${formatDuration(t.left)}`;
+  if (t.kind === 'unlock') return t.passed ? 'unlocked' : `unlocks in ${formatDuration(t.left)}`;
   return '';
 }

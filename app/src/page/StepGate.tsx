@@ -31,11 +31,11 @@ export function StepGate() {
   const allowed = allowedOf(row, m.blockTime, feed.params?.grace);
   const council = feed.params?.council;
   const mockRoute = row.verdict ? !verified : m.mode === 'mock';
-  const checking = <span className="br blink chk">{mockRoute ? 'Sending the verdict' : 'Checking proof'}</span>;
+  const checking = <span className="br blink chk">{mockRoute ? 'Submitting…' : 'Checking proof'}</span>;
 
   let status: React.ReactNode;
   if (gate === 'sending' || waiting) status = checking;
-  else if (gate === 'refused') status = <span className="rd plain">{m.error ?? 'Refused. Nothing moved.'}</span>;
+  else if (gate === 'refused') status = <span className="rd plain">{m.error ?? 'Reverted: ProofRejected'}</span>;
   else if (verified)
     status = (
       <>
@@ -46,9 +46,9 @@ export function StepGate() {
         </span>
       </>
     );
-  else if (row.verdict) status = <span className="dim plain res">Accepted on route {row.verdict.route}. No proof was checked.</span>;
-  else if (row.lock?.reason === 'timeout') status = <span className="dim plain">No verdict in the grace hour. Escalated.</span>;
-  else status = <span className="dim plain">No verdict.</span>;
+  else if (row.verdict) status = <span className="dim plain res">Accepted ({row.verdict.route} · no proof checked)</span>;
+  else if (row.lock?.reason === 'timeout') status = <span className="dim plain">Timed out · escalated</span>;
+  else status = <span className="dim plain">No verdict</span>;
 
   return (
     <div className="gvw" data-testid="gate">
@@ -62,19 +62,19 @@ export function StepGate() {
         <div className={`gr${ticked ? ' ok' : ''}`}>
           <Tick />
           <span className="k">Model</span>
-          <span className="v">{mockRoute ? 'None ran' : MODEL_NAME}</span>
+          <span className="v">{mockRoute ? 'None (mock)' : MODEL_NAME}</span>
         </div>
         <div className={`gr${ticked ? ' ok' : ''}`}>
           <Tick />
           <span className="k">Message</span>
           <span className="v">
-            Withdrawal {no(row.id)}, {amount}
+            {no(row.id)} · {amount}
           </span>
         </div>
         <div className={`gr${ticked ? ' ok' : ''}`}>
           <Tick />
-          <span className="k">{mockRoute ? 'Stand-in' : 'Reply'}</span>
-          <span className="v">{word !== undefined ? <Word v={word} /> : 'none'}</span>
+          <span className="k">Verdict</span>
+          <span className="v">{word !== undefined ? <Word v={word} /> : 'None'}</span>
         </div>
         <div className="gv">{status}</div>
       </div>
@@ -82,15 +82,21 @@ export function StepGate() {
         {!m.outcomeHeld && out.kind === 'released' && (
           <span>
             <span className="box f" />
-            {out.path === 'council' ? 'Released by council' : out.path === 'timelock' ? 'Released after the lock' : 'Released'}, {amount} to {to}
+            {out.path === 'council' ? 'Released by council' : out.path === 'timelock' ? 'Finalized' : 'Released'} · {amount} to {to}
           </span>
         )}
         {!m.outcomeHeld && out.kind === 'held' && (
           <>
-            <span className="rd">
+            <span className="rd helds">
               <i className="mk h" />
-              Held <span className="tm">{m.timer.kind === 'unlock' && !m.timer.passed ? countdown(m.timer.left) : ''}</span>
-              {m.timer.kind === 'unlock' && m.timer.passed ? 'lock over' : ''}
+              Held{' '}
+              {m.timer.kind === 'unlock' && !m.timer.passed && <span className="tm">{countdown(m.timer.left)}</span>}
+              {m.timer.kind === 'unlock' && m.timer.passed && 'unlocked'}
+              {m.canSend && m.timer.kind === 'unlock' && !m.timer.passed && (
+                <button type="button" className="sbtn" disabled={m.busy} onClick={() => void m.skipWait()} data-testid="skip-7d">
+                  +7 d
+                </button>
+              )}
             </span>
             <span className="why" data-testid="reason">
               <small>reason</small>
@@ -101,7 +107,7 @@ export function StepGate() {
         {!m.outcomeHeld && out.kind === 'cancelled' && (
           <span>
             <span className="box" />
-            Cancelled by council, {amount} stay in the vault
+            Cancelled · {amount} kept in vault
           </span>
         )}
       </div>
@@ -121,7 +127,7 @@ export function StepGate() {
       )}
       {!m.outcomeHeld && allowed.finalize && ops.available && (
         <div className="anyone">
-          <span>The lock is over: anyone may finalize.</span>
+          <span>Lock ended</span>
           <button type="button" className="btn" disabled={m.busy} onClick={() => void m.finalize()} data-testid="finalize">
             Finalize
           </button>

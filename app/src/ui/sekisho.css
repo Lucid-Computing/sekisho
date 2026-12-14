@@ -93,8 +93,6 @@ html.staged, html.staged body { height: 100%; overflow: hidden; }
   .tbtn .box { margin-right: 0; }
   .tbtn .caret { width: 0; height: 0; border: 3px solid transparent; border-top-color: currentColor; border-bottom-width: 0; margin-left: 1px; }
   .net { font-size: 11px; margin-left: 10px; color: var(--g2); display: inline-flex; align-items: center; gap: 7px; }
-  .time { display: flex; align-items: center; gap: 10px; font-size: 11px; }
-  .clock { color: var(--g1); font-size: 12px; font-variant-numeric: tabular-nums; }
   .act b { font-weight: 500; color: var(--g2); margin-left: 1px; }
   .act.some b { color: var(--w); }
   .act.on { border-color: var(--w); color: var(--w); }
@@ -273,6 +271,11 @@ html.staged .sk.wg { position: fixed; left: 50%; margin: 0 0 0 -220px; top: var(
   .standin p { font-size: 12px; line-height: 17px; color: var(--g1); letter-spacing: 0.02em; white-space: normal; margin-bottom: 14px; }
   .standin .pair { display: flex; gap: 8px; }
   .standin .pair .btn { flex: 1; height: 44px; font-size: 13px; }
+  .skipbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; font-size: 11px; color: var(--g2); font-variant-numeric: tabular-nums; }
+  .skipbar.quiet { margin: 0 16px 12px; }
+  .sbtn { height: 24px; padding: 0 8px; font-size: 11px; background: none; border: 1px solid var(--g3); color: var(--g1); cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; }
+  .sbtn:hover { border-color: var(--w); color: var(--w); }
+  .sbtn:disabled { color: var(--g2); border-color: var(--g4); cursor: default; }
 
   /* ---------- step 3: the proof, made from the transcript of the chat ---------- */
   .pv { position: relative; padding: 16px; }
@@ -356,6 +359,9 @@ html.staged .sk.wg { position: fixed; left: 50%; margin: 0 0 0 -220px; top: var(
   .endl .why { font-size: 12px; color: var(--g1); }
   .endl .why small { font-size: 11px; color: var(--g2); margin-right: 8px; }
   .endl .tm { font-variant-numeric: tabular-nums; }
+  .endl .helds { display: inline-flex; align-items: center; gap: 6px; }
+  .endl .helds .mk { margin-right: 0; }
+  .endl .helds .sbtn { margin-left: 4px; }
   /* the council is not the withdrawer: its two actions sit in a frame of their own, under its name and address */
   .cnc { position: relative; display: flex; gap: 8px; margin: 6px 0 14px; padding: 13px 9px 9px; border: 1px solid var(--g3); animation: in 0.3s both; }
   .cnc .btn { flex: 1; height: 36px; font-size: 12px; }
@@ -407,7 +413,6 @@ dialog.sk.dlg {
   .sk.actp .arow .dt { display: none; }
 }
 @media (max-width: 1240px) {
-  .sk.top .time .cap, .sk.top .clock .day { display: none; }
   .sk.top { gap: 12px; }
 }
 /* no stage: the page is a column and scrolls */
@@ -425,7 +430,7 @@ html:not(.staged) .legacy-page { padding-top: 0; }
 }
 @media (max-width: 560px) {
   :root { --px: 12px; }
-  .sk.top .time, .sk.top .runs { display: none; }
+  .sk.top .runs { display: none; }
   .sk.top .tsp { flex-basis: auto; height: auto; }
   .sk.wg { width: 100%; border-left: 0; border-right: 0; margin-bottom: 24px; }
   .sk.actp { right: 8px; }

@@ -106,6 +106,8 @@ export interface PageModel {
   councilCancel(): Promise<void>;
   councilRelease(): Promise<void>;
   finalize(): Promise<void>;
+  /** Advance the local chain clock past the active timer (grace or lock). */
+  skipWait(): Promise<void>;
   startNew(): void;
 }
 
@@ -232,7 +234,7 @@ export function PageModelProvider({ children }: { children: ReactNode }) {
   const errKey = id !== undefined ? `row:${key}` : 'request';
   const error = actions.errors[errKey];
 
-  const connect = () => wallet.ask(true);
+  const connect = () => (cfg.net === 'sandbox' ? wallet.connect('user') : wallet.ask(true));
   const request = async () => {
     if (!devnet || !formOk || amount === undefined || !recipient) return;
     const l2 = onRecord && preset ? preset.l2 : randomL2Hash();
@@ -290,6 +292,11 @@ export function PageModelProvider({ children }: { children: ReactNode }) {
   const councilCancel = async () => void (await moving((i) => devnet!.cancel(i)));
   const councilRelease = async () => void (await moving((i) => devnet!.releaseEarly(i)));
   const finalize = async () => void (await moving((i) => devnet!.finalize(i)));
+  const skipWait = async () => {
+    if (!devnet || timer.kind === 'none' || timer.passed || timer.deadline === undefined) return;
+    const target = timer.kind === 'grace' ? timer.deadline + 1n : timer.deadline;
+    await act('clock', () => devnet.advanceTo(target));
+  };
   const startNew = () => {
     setCurrent(null);
     setFilled(undefined);
@@ -344,6 +351,7 @@ export function PageModelProvider({ children }: { children: ReactNode }) {
     councilCancel,
     councilRelease,
     finalize,
+    skipWait,
     startNew,
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

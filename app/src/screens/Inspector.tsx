@@ -1,40 +1,40 @@
-// The details of one withdrawal (#/pass/<id>). On the surface: the withdrawal as one line, then its four steps
-// (queued, model, proof, gate) with the buttons that move it on. One step down, behind disclosures: the trial
-// of forging its request, what the model read, the claim, the checks the browser can redo, the epoch, and what
-// a proof shows and does not show.
+// Details of one withdrawal (#/pass/<id>): summary, transactions, interactive 32x32 token forge (open by default)
+// with optional on-chain rejection tests when pending, plus prompt, claim hashes, local checks, and epoch params.
 import { useMemo, useState, type ReactNode } from 'react';
 import type { Hex } from 'viem';
 import { useApp } from '../state/app';
 import { useFeed } from '../state/feed';
+import { useRunFor, type RecordedRun } from '../state/recorded';
 import { useRequest, type LoadedRequest } from '../state/request';
-import { formatAmount, formatBps, formatTimestamp, promptWord, proofStatus, routeInfo, shortHex, Status, timerOf, Verdict, verdictName, verdictWordText } from '../lib/format';
+import { formatBps, formatTimestamp, promptWord, proofStatus, routeInfo, shortHex, Status, timerOf, Verdict, verdictName, verdictWordText } from '../lib/format';
 import { claimDigest } from '../lib/claims';
 import { requestHashOfTokens } from '../lib/requestFile';
 import { decodeRequest, decodeToken, isDraft, segmentRequest, TEMPLATE, unknownIds, type DecodedRequest, type Segment } from '../lib/template';
 import { fixtureFor } from '../lib/fixtures';
-import { Block, Explorer, Full, More, Note, RouteState, ScreenHead, State, StatusState, Tx } from '../ui/common';
+import { ActionButton, Block, Full, More, Note, RouteState, ScreenHead, State, StatusState, Tx } from '../ui/common';
 import { no } from '../page/bits';
-import { Pass, Seal, TimerCell } from '../ui/Pass';
-import { GateStep, ModelStep, ProofStep } from '../ui/Steps';
+import { Pass, Seal } from '../ui/Pass';
 import { EpochFields } from '../ui/Epoch';
 import { RequestSquare } from '../ui/RequestSquare';
 import { cellInfo, changedToken, type CellInfo, type SquareModel } from '../figures/requestSquare';
 
 type Range = [number, number];
 
+const LIMITS_URL = 'https://github.com/Lucid-Computing/sekisho#limits';
+
 function kindLabel(c: CellInfo): string {
   switch (c.kind) {
     case 'template':
-      return 'fixed prompt';
+      return 'template';
     case 'field':
     case 'name':
       return `field ${c.field}`;
     case 'verdict':
-      return 'verdict at P';
+      return 'verdict';
     case 'end':
       return 'end token';
     case 'domain':
-      return `domain separator, ${c.field}`;
+      return `domain · ${c.field}`;
     default:
       return 'padding';
   }
@@ -43,8 +43,8 @@ function kindLabel(c: CellInfo): string {
 function SegmentView({ s, lit, mark, setMark }: { s: Segment; lit: boolean; mark: Range | null; setMark: (r: Range | null) => void }) {
   if (s.kind === 'filler') {
     return (
-      <span className="tok k-filler" title={`positions ${s.start} to ${s.end - 1}`}>
-        [padding: token {TEMPLATE.fillerId} x {s.end - s.start}]
+      <span className="tok k-filler" title={`positions ${s.start}–${s.end - 1}`}>
+        [pad: {TEMPLATE.fillerId} × {s.end - s.start}]
       </span>
     );
   }
@@ -64,12 +64,12 @@ function SegmentView({ s, lit, mark, setMark }: { s: Segment; lit: boolean; mark
       </>
     );
   }
-  const label = s.kind === 'verdict' ? 'verdict at P' : s.kind === 'end' ? 'end token' : s.field;
+  const label = s.kind === 'verdict' ? 'verdict' : s.kind === 'end' ? 'end token' : s.field;
   const on = mark !== null && mark[0] === s.start && mark[1] === s.end - 1;
   return (
     <span
       className={`tok k-${s.kind}${s.kind === 'verdict' && lit ? ' lit' : ''}`}
-      title={`${label}, positions ${s.start} to ${s.end - 1}`}
+      title={`${label} [${s.start}..${s.end - 1}]`}
       data-testid={`seg-${s.field ?? s.kind}`}
       data-on={on}
       onPointerEnter={() => setMark([s.start, s.end - 1])}
@@ -83,7 +83,7 @@ function SegmentView({ s, lit, mark, setMark }: { s: Segment; lit: boolean; mark
 function Check({ ok, children, testId }: { ok: boolean; children: ReactNode; testId?: string }) {
   return (
     <li data-testid={testId} data-ok={ok}>
-      <State kind={ok ? 'verified' : 'failed'}>{ok ? 'Holds' : 'Differs'}</State>
+      <State kind={ok ? 'verified' : 'failed'}>{ok ? 'Pass' : 'Fail'}</State>
       <span>{children}</span>
     </li>
   );
@@ -104,15 +104,15 @@ function RequestChecks({ data, dec }: { data: LoadedRequest; dec: DecodedRequest
   return (
     <ul className="checks" data-testid="request-checks">
       <Check ok={browserHash === data.requestHash} testId="check-request-hash">
-        keccak256 of the request file built in the browser from requestOf equals requestHashOf
+        <code>requestHashOf</code> matches local <code>keccak256(tokens)</code>
       </Check>
       <Check ok={browserDigest === data.claimDigest} testId="check-claim-digest">
-        the claim digest recomputed in the browser equals claimDigestOf
+        <code>claimDigestOf</code> matches local claim hash
       </Check>
       <Check ok={dec.templateMismatches.length === 0 && data.epoch.templateHash === TEMPLATE.templateHash}>
-        the fixed template tokens equal fixtures/template/template.json, and the epoch pins its template hash
+        Template tokens match frozen hash <code>{shortHex(TEMPLATE.templateHash, 4)}</code>
       </Check>
-      <Check ok={unknown.length === 0}>every token id is in vocab_subset.json{unknown.length ? ` (unknown: ${unknown.join(', ')})` : ''}</Check>
+      <Check ok={unknown.length === 0}>All token IDs in vocab subset{unknown.length ? ` (unknown: ${unknown.join(', ')})` : ''}</Check>
       <Check
         ok={
           dec.tokenIndex === f.tokenIndex &&
@@ -124,16 +124,16 @@ function RequestChecks({ data, dec }: { data: LoadedRequest; dec: DecodedRequest
         }
         testId="check-features"
       >
-        the feature fields in the prompt equal the features the gate stored at queue time
+        Prompt feature fields match on-chain snapshot
       </Check>
       <Check ok={dec.verdict === verdictName(data.v) && dec.endOk} testId="check-verdict">
-        the token at P is {promptWord(data.v)} and the end token follows it
+        Token at P ({TEMPLATE.P}) is <code>{promptWord(data.v)}</code> followed by end token
       </Check>
       <Check ok={dec.chainId === BigInt(d.chainId) && dec.gate === d.gate.toLowerCase() && dec.withdrawalId === data.id} testId="check-domain">
-        the domain separator names chain {dec.chainId.toString()}, gate 0x...{dec.gate.slice(-6)} and withdrawal {dec.withdrawalId.toString()}
+        Domain binds chain {dec.chainId.toString()}, gate <code>{shortHex(dec.gate, 4)}</code>, withdrawal #{dec.withdrawalId.toString()}
       </Check>
       <Check ok={dec.fillerMismatches === 0}>
-        padding is token {TEMPLATE.fillerId} to position {TEMPLATE.T - 1}
+        Padding is token {TEMPLATE.fillerId} through position {TEMPLATE.T - 1}
       </Check>
     </ul>
   );
@@ -158,8 +158,8 @@ function FieldsTable({ data, dec, setMark }: { data: LoadedRequest; dec: Decoded
             <th scope="col" className="wide-only">
               Positions
             </th>
-            <th scope="col">In the prompt</th>
-            <th scope="col">Stored by the gate</th>
+            <th scope="col">Prompt</th>
+            <th scope="col">On-chain</th>
           </tr>
         </thead>
         <tbody>
@@ -168,16 +168,14 @@ function FieldsTable({ data, dec, setMark }: { data: LoadedRequest; dec: Decoded
             const range: Range = [slot.position, slot.position + slot.width - 1];
             return (
               <tr key={name} onPointerEnter={() => setMark(range)} onPointerLeave={() => setMark(null)}>
-                <th scope="row">
-                  {name}
-                </th>
+                <th scope="row">{name}</th>
                 <td className="v wide-only" data-label="Positions">
-                  {range[0]} to {range[1]}
+                  {range[0]}–{range[1]}
                 </td>
-                <td className="v" data-label="In the prompt">
+                <td className="v" data-label="Prompt">
                   {inPrompt}
                 </td>
-                <td className="v" data-label="Stored by the gate">
+                <td className="v" data-label="On-chain">
                   {stored}
                 </td>
               </tr>
@@ -189,75 +187,102 @@ function FieldsTable({ data, dec, setMark }: { data: LoadedRequest; dec: Decoded
   );
 }
 
-/** The proof box. It takes the accepted verdict's route, not the epoch's: with no verdict, nothing was checked. */
-function ProofBox({ verdictRoute, epochRoute }: { verdictRoute: string | undefined; epochRoute: string }) {
+/** One-line verification status + link to the full trust assumptions and limits. */
+function ProofSummary({ verdictRoute, epochRoute }: { verdictRoute: string | undefined; epochRoute: string }) {
   const status = proofStatus(verdictRoute);
   const info = routeInfo(verdictRoute ?? epochRoute);
   return (
-    <div data-testid="proof-box" style={{ display: 'grid', gap: 'var(--s5)' }}>
+    <div className="proof-line" data-testid="proof-box">
       {status === 'verified' && (
-        <p className="say" data-testid="proof-box-verified">
-          This verdict was <b>verified by proof</b>: the gate checked an SP1 Groth16 proof that the pinned FlashProve verifier accepted the claim digest above.
-        </p>
+        <span data-testid="proof-box-verified">
+          <b>Verified by proof</b> · SP1 Groth16 wrap of FlashProve.{' '}
+          <a href={LIMITS_URL} target="_blank" rel="noreferrer">
+            Limits ↗
+          </a>
+        </span>
       )}
       {status === 'no-verdict' && (
-        <p className="say" data-testid="proof-box-none">
-          <b>No verdict yet: nothing has been verified for this withdrawal.</b> Its epoch's route is "{info.label}". {info.description}
-        </p>
+        <span className="muted" data-testid="proof-box-none">
+          No verdict yet · epoch route <code>{info.label}</code>.{' '}
+          <a href={LIMITS_URL} target="_blank" rel="noreferrer">
+            Limits ↗
+          </a>
+        </span>
       )}
       {status === 'not-checked' && (
-        <p className="say" data-testid="proof-box-mock">
-          <b>No proof was checked for this withdrawal.</b> Its route is "{info.label}". {info.description} On this devnet MockVerifier stands in for the prover and the
-          SP1 wrap. The claim digest and the request are real and built by the contracts; the acceptance is not.
-        </p>
+        <span className="muted" data-testid="proof-box-mock">
+          <b>No proof checked</b> · route <code>{info.label}</code> (MockVerifier, Anvil only).{' '}
+          <a href={LIMITS_URL} target="_blank" rel="noreferrer">
+            Limits ↗
+          </a>
+        </span>
       )}
-      <div className="shows">
-        <div>
-          <p className="lab" style={{ paddingBottom: 'var(--s2)' }}>
-            <b>With the real route, a proof shows</b>
-          </p>
-          <ul className="list">
-            <li>
-              that the verdict token is the committed model's top choice on the exact prompt the contract rebuilt from this withdrawal, under the pinned configuration, given
-              the soundness of FlashProve and of the SP1 wrap.
-            </li>
-          </ul>
-        </div>
-        <div>
-          <p className="lab" style={{ paddingBottom: 'var(--s2)' }}>
-            <b>It does not show</b>
-          </p>
-          <ul className="list">
-            <li>that the committed model is exactly Llama 4 Maverick as released (FlashProve proves a quantized integer model);</li>
-            <li>that the C++ verifier is sound (FlashProve's soundness is proved in Lean for its Lean verifier; the C++ verifier is tested against it);</li>
-            <li>that the model is a good detector, or that the features capture the attack;</li>
-            <li>that the model resists an adaptive attacker (the weights are public; the fast-path cap bounds what a wrong CLEAN can release);</li>
-            <li>that the prover is live (a silent prover only slows withdrawals);</li>
-            <li>anything beyond SP1's own assumptions: its soundness, its Groth16 setup and BN254.</li>
-          </ul>
-        </div>
-      </div>
     </div>
   );
 }
 
 const LEGEND: { key: string; label: string; range: Range; k: string }[] = [
-  { key: 'template', label: 'The fixed prompt', range: [0, TEMPLATE.fields.tokenName.position - 1], k: 'faint' },
-  { key: 'fields', label: "The withdrawal's lines", range: [TEMPLATE.fields.tokenName.position, TEMPLATE.P - 1], k: 'solid' },
-  { key: 'verdict', label: 'The verdict word', range: [TEMPLATE.P, TEMPLATE.P], k: 'verdict' },
+  { key: 'template', label: 'Template', range: [0, TEMPLATE.fields.tokenName.position - 1], k: 'faint' },
+  { key: 'fields', label: 'Withdrawal', range: [TEMPLATE.fields.tokenName.position, TEMPLATE.P - 1], k: 'solid' },
+  { key: 'verdict', label: 'Verdict', range: [TEMPLATE.P, TEMPLATE.P], k: 'verdict' },
   { key: 'end', label: 'End token', range: [TEMPLATE.P + 1, TEMPLATE.P + 1], k: 'dia' },
-  { key: 'domain', label: 'Chain, gate, withdrawal number', range: [TEMPLATE.fields.chainId.position, TEMPLATE.fields.withdrawalId.position + TEMPLATE.fields.withdrawalId.width - 1], k: 'out' },
+  { key: 'domain', label: 'Domain', range: [TEMPLATE.fields.chainId.position, TEMPLATE.fields.withdrawalId.position + TEMPLATE.fields.withdrawalId.width - 1], k: 'out' },
   { key: 'filler', label: 'Padding', range: [TEMPLATE.fields.withdrawalId.position + TEMPLATE.fields.withdrawalId.width, TEMPLATE.T - 1], k: 'dot' },
 ];
 
 const TRIALS: { label: string; position: number }[] = [
-  { label: 'Flip the verdict', position: TEMPLATE.P },
-  { label: 'Lower the amount', position: TEMPLATE.fields.amountBps.position + 1 },
-  { label: 'Another withdrawal number', position: TEMPLATE.fields.withdrawalId.position + TEMPLATE.fields.withdrawalId.width - 1 },
-  { label: 'Another gate', position: TEMPLATE.fields.gate.position },
+  { label: 'Flip verdict', position: TEMPLATE.P },
+  { label: 'Lower amount', position: TEMPLATE.fields.amountBps.position + 1 },
+  { label: 'Wrong ID', position: TEMPLATE.fields.withdrawalId.position + TEMPLATE.fields.withdrawalId.width - 1 },
+  { label: 'Wrong gate', position: TEMPLATE.fields.gate.position },
 ];
 
-/** The trial: the request as a square, tokens the reader can change, and the gate's answer to the changed request. */
+function flipOneByte(proof: Hex): Hex {
+  const at = 2 + 2 * 40;
+  const was = proof.slice(at, at + 2);
+  return `${proof.slice(0, at)}${was === '00' ? '01' : '00'}${proof.slice(at + 2)}` as Hex;
+}
+
+const stackOf = (r: RecordedRun) => r.stack.split('-').pop() ?? r.stack;
+
+/** On-chain bad-proof tests (D3) for pending withdrawals on a proof route. */
+function OnChainRejection({ id }: { id: bigint }) {
+  const { devnet } = useApp();
+  const feed = useFeed();
+  const row = feed.byId.get(id);
+  const { run, match, others } = useRunFor(id);
+  if (!devnet || !row || row.status !== Status.Pending || row.verdict) return null;
+  const mock = feed.params !== undefined && !routeInfo(feed.params.currentRoute).proofChecked;
+  if (mock) return null;
+  const t = timerOf(row.status, row.queuedAt, row.lock?.unlockAt, feed.params?.grace, feed.chainTime);
+  if (t.kind === 'grace' && t.passed) return null;
+
+  const mine = run && match ? run : undefined;
+  const tries: { key: string; label: string; v: number; proof: Hex }[] = [];
+  if (mine) {
+    const other = mine.v === Verdict.Clean ? Verdict.Suspicious : Verdict.Clean;
+    tries.push({ key: 'word', label: `Submit as ${promptWord(other)}`, v: other, proof: mine.proof });
+    tries.push({ key: 'flip', label: 'Flip 1 proof byte', v: mine.v, proof: flipOneByte(mine.proof) });
+  }
+  for (const r of others) tries.push({ key: `${stackOf(r)}-${r.id}`, label: `Reuse ${stackOf(r)} ${no(r.id)} proof`, v: r.v, proof: r.proof });
+  if (tries.length === 0) return null;
+
+  const attempt = (v: number, proof: Hex) => async () => {
+    const res = await devnet.attemptVerdict(id, v, proof);
+    return res.tx.status === 'reverted' ? `Reverted: ${res.error?.name ?? 'reverted'}` : `${no(id)} accepted (${promptWord(v)})`;
+  };
+
+  return (
+    <div className="act tries" data-testid="tries">
+      <span className="lab">Test on-chain rejection</span>
+      {tries.map((tr) => (
+        <ActionButton key={tr.key} label={tr.label} testId={`try-${tr.key}`} run={attempt(tr.v, tr.proof)} />
+      ))}
+    </div>
+  );
+}
+
+/** Interactive 32×32 token grid: click any token to see the claim digest diverge. */
 function Forge({ data, lit, accepted, mark, setMark }: { data: LoadedRequest; lit: boolean; accepted: boolean; mark: Range | null; setMark: (r: Range | null) => void }) {
   const [hover, setHover] = useState<number | null>(null);
   const [changed, setChanged] = useState<ReadonlySet<number>>(new Set());
@@ -291,13 +316,15 @@ function Forge({ data, lit, accepted, mark, setMark }: { data: LoadedRequest; li
           mark={mark}
           onHover={setHover}
           onPick={toggle}
-          label={`The ${TEMPLATE.T} tokens of the request for withdrawal ${no(data.id)}, as a 32 by 32 square, one mark a token in reading order. The legend beside it names each kind of mark.`}
+          label={`${TEMPLATE.T} tokens for withdrawal ${no(data.id)} as a 32×32 grid.`}
         />
         <figcaption className="lab">
           <span>
-            <b>{TEMPLATE.T} tokens</b>, one mark each
+            <b>{TEMPLATE.T} tokens</b> (32×32)
           </span>
-          <span>requestOf({data.id.toString()}, {promptWord(data.v)})</span>
+          <span>
+            requestOf({data.id.toString()}, {promptWord(data.v)})
+          </span>
         </figcaption>
       </figure>
 
@@ -307,21 +334,21 @@ function Forge({ data, lit, accepted, mark, setMark }: { data: LoadedRequest; li
             <>
               <p className="lab">
                 <b>Token {cell.position}</b> · {kindLabel(cell)}
-                {changed.has(cell.position) ? ' · changed by you' : ''}
+                {changed.has(cell.position) ? ' · modified' : ''}
               </p>
               <p className="tok">{JSON.stringify(decodeToken(trialTokens[cell.position])).slice(1, -1) || ' '}</p>
             </>
           ) : (
             <>
               <p className="lab">
-                <b>This is what the model read</b>
+                <b>Interactive token map</b>
               </p>
-              <p className="say">Point at a mark to read its token. Select any mark to change it, or use a button below.</p>
+              <p className="muted">Hover to inspect, click any token to tamper.</p>
             </>
           )}
         </div>
 
-        <div className="legend" role="group" aria-label="What the marks are">
+        <div className="legend" role="group" aria-label="Token regions">
           {LEGEND.map((l) => (
             <button key={l.key} type="button" onPointerEnter={() => setMark(l.range)} onPointerLeave={() => setMark(null)} onFocus={() => setMark(l.range)} onBlur={() => setMark(null)}>
               <span className={`k ${l.k === 'verdict' ? (lit ? 'seal-k' : accepted ? 'ink-k' : 'dash') : l.k}`} aria-hidden="true" />
@@ -331,7 +358,7 @@ function Forge({ data, lit, accepted, mark, setMark }: { data: LoadedRequest; li
           ))}
         </div>
 
-        <div className="cluster" style={{ marginTop: 'var(--s5)' }}>
+        <div className="cluster" style={{ marginTop: 'var(--s4)' }}>
           {TRIALS.map((t) => (
             <button key={t.label} type="button" className="btn small" aria-pressed={changed.has(t.position)} onClick={() => toggle(t.position)}>
               {t.label}
@@ -345,37 +372,33 @@ function Forge({ data, lit, accepted, mark, setMark }: { data: LoadedRequest; li
         <div className="answer" aria-live="polite">
           {same ? (
             <Seal kind="wait" now>
-              as queued
+              match
             </Seal>
           ) : (
             <Seal key={trialDigest} kind="hold" now />
           )}
           <div>
-            <h3 data-testid="trial-state">{same ? 'Unchanged. This is the request the gate asks a proof for.' : 'Refused. A proof of this request is not a proof for this withdrawal.'}</h3>
+            <h3 data-testid="trial-state">{same ? 'Digest matches' : 'Digest mismatch · ProofRejected'}</h3>
             <p className="pair">
               <span>
-                <span className="muted">the gate asks for </span>
+                <span className="muted">Expected </span>
                 {shortHex(data.claimDigest, 8)}
               </span>
               <span>
-                <span className="muted">this request gives </span>
+                <span className="muted">Modified </span>
                 {shortHex(trialDigest, 8)}
               </span>
             </p>
           </div>
         </div>
-        <p className="note">
-          <b>In this browser only</b>
-          The claim digest is recomputed here from the tokens{changed.size === 0 ? '' : `, ${changed.size} of them changed`}. Nothing is sent. On chain the gate answers a
-          mismatch with ProofRejected (see Runs, scenario D3).
-        </p>
+        <p className="note">Local recomputation{changed.size > 0 ? ` · ${changed.size} token${changed.size > 1 ? 's' : ''} modified` : ''}.</p>
+        <OnChainRejection id={data.id} />
       </div>
     </div>
   );
 }
 
 export function InspectorScreen({ id }: { id?: bigint }) {
-  const { devnet } = useApp();
   const feed = useFeed();
   const row = id !== undefined ? feed.byId.get(id) : undefined;
   const accepted = row?.verdict?.v;
@@ -396,7 +419,6 @@ export function InspectorScreen({ id }: { id?: bigint }) {
   const fixture = data ? fixtureFor(data.requestHash) : undefined;
   const lit = row?.verdict !== undefined && routeInfo(row.verdict.route).proofChecked;
 
-  // The fixed part (system prompt and examples) is one step away; the withdrawal's own message is shown.
   const [fixed, live] = useMemo(() => {
     const first = segments[0];
     if (!first || first.kind !== 'text') return [undefined, segments] as const;
@@ -407,10 +429,9 @@ export function InspectorScreen({ id }: { id?: bigint }) {
     return [head, [tail, ...segments.slice(1)]] as const;
   }, [segments]);
 
-  // The way back and the picker sit in the margin column, on the left: the Activity panel opens on the right.
   const nav = (
     <>
-      <a href="#/">Back to the page</a>
+      <a href="#/">← Back</a>
       <div className="field pick">
         <select
           id="inspector-pick"
@@ -420,7 +441,7 @@ export function InspectorScreen({ id }: { id?: bigint }) {
           onChange={(e) => e.target.value && (window.location.hash = `#/pass/${e.target.value}`)}
           data-testid="inspector-pick"
         >
-          {!row && <option value="">Choose</option>}
+          {!row && <option value="">Select</option>}
           {feed.rows.map((r) => (
             <option key={r.id.toString()} value={r.id.toString()}>
               {no(r.id)}
@@ -434,18 +455,12 @@ export function InspectorScreen({ id }: { id?: bigint }) {
   if (id === undefined || !row) {
     return (
       <section>
-        <ScreenHead name={nav} title={id !== undefined ? `Withdrawal ${no(id)} is not at this gate.` : 'Choose a withdrawal.'}>
-          {id !== undefined ? 'It appears once the gate has queued it.' : feed.rows.length > 0 ? 'Every withdrawal at this gate is in the list.' : 'No withdrawals yet.'}
+        <ScreenHead name={nav} title={id !== undefined ? `Withdrawal ${no(id)} not found` : 'Select a withdrawal'}>
+          {id !== undefined ? 'Not queued on this gate.' : feed.rows.length > 0 ? 'Pick a withdrawal from the selector.' : 'No withdrawals yet.'}
         </ScreenHead>
       </section>
     );
   }
-
-  const tok = feed.token(row.token);
-  const t = timerOf(row.status, row.queuedAt, row.lock?.unlockAt, feed.params?.grace, feed.chainTime);
-  // With a wallet at hand and a verdict still possible, the steps carry buttons instead of "nothing yet" sentences.
-  const acting = devnet !== null && row.status === Status.Pending && !row.verdict && !(t.kind === 'grace' && t.passed);
-  const total = t.kind === 'grace' ? feed.params?.grace : t.kind === 'unlock' ? feed.params?.lock : undefined;
 
   return (
     <section>
@@ -459,89 +474,61 @@ export function InspectorScreen({ id }: { id?: bigint }) {
         }
       />
 
-      <Block label="The withdrawal">
-        <div className="detail">
+      <Block label="Overview">
         <div className="led">
           <Pass row={row} />
         </div>
-        <ol className="route">
-          <li>
-            <span className="k">1</span>
-            <div className="what">
-              <h3>Queued</h3>
-              <p className="fact">
-                {tok ? `${formatAmount(row.amount, tok.decimals)} ${tok.symbol}` : row.amount.toString()} for{' '}
-                <Explorer kind="address" value={row.recipient}>
-                  <code className="hash">{shortHex(row.recipient, 6)}</code>
-                </Explorer>
-                , queued {row.queuedAt !== undefined ? formatTimestamp(row.queuedAt) : '...'} in block {row.queued.blockNumber.toString()}. <Tx hash={row.queued.hash} label="tx" />
-              </p>
+        <dl className="meta-strip">
+          <div>
+            <dt>Queued</dt>
+            <dd>
+              {row.queuedAt !== undefined ? formatTimestamp(row.queuedAt) : '…'} · block {row.queued.blockNumber.toString()} · <Tx hash={row.queued.hash} />
+            </dd>
+          </div>
+          <div>
+            <dt>Verdict</dt>
+            <dd data-testid="inspector-verdict">
+              {row.verdict ? `${verdictName(row.verdict.v)} · ${verdictWordText(row.verdict.v, row.verdict.route)}` : 'Pending'}
+            </dd>
+          </div>
+          <div>
+            <dt>Proof</dt>
+            <dd data-testid="inspector-verification-tx">
+              {row.verdict ? (
+                <>
+                  <RouteState route={row.verdict.route} /> · <Tx hash={row.verdict.tx.hash} /> (block {row.verdict.tx.blockNumber.toString()})
+                </>
+              ) : (
+                'None'
+              )}
+            </dd>
+          </div>
+          {row.status === Status.Locked && row.lock && (
+            <div>
+              <dt>Lock</dt>
+              <dd>
+                {row.lock.reason} until {formatTimestamp(row.lock.unlockAt)} · <Tx hash={row.lock.tx.hash} />
+              </dd>
             </div>
-          </li>
-          <li data-on={row.verdict !== undefined}>
-            <span className="k">2</span>
-            <div className="what">
-              <h3>Model</h3>
-              <p className="fact" data-testid="inspector-verdict">
-                {row.verdict ? (
-                  <>
-                    {verdictName(row.verdict.v)} ({verdictWordText(row.verdict.v, row.verdict.route)})
-                  </>
-                ) : acting ? null : (
-                  'No verdict yet.'
-                )}
-              </p>
-              <ModelStep row={row} />
+          )}
+          {row.status === Status.Released && row.release && (
+            <div>
+              <dt>Release</dt>
+              <dd>
+                {row.release.path} · <Tx hash={row.release.tx.hash} />
+              </dd>
             </div>
-          </li>
-          <li data-on={row.verdict !== undefined}>
-            <span className="k">3</span>
-            <div className="what">
-              <h3>Proof</h3>
-              <p className="fact" data-testid="inspector-verification-tx">
-                {row.verdict ? (
-                  <>
-                    <RouteState route={row.verdict.route} /> <Tx hash={row.verdict.tx.hash} label="tx" /> in block {row.verdict.tx.blockNumber.toString()}
-                    {!routeInfo(row.verdict.route).proofChecked && <span className="muted"> (called MockVerifier, which checks no proof)</span>}
-                  </>
-                ) : acting ? null : (
-                  'Nothing has been verified.'
-                )}
-              </p>
-              <ProofStep row={row} />
+          )}
+          {row.status === Status.Cancelled && row.cancel && (
+            <div>
+              <dt>Cancel</dt>
+              <dd>
+                Council · <Tx hash={row.cancel.tx.hash} />
+              </dd>
             </div>
-          </li>
-          <li>
-            <span className="k">4</span>
-            <div className="what">
-              <h3>Gate</h3>
-              <p className="fact">
-                {row.status === Status.Pending && (
-                  <>
-                    Pending. <TimerCell t={t} total={total} />
-                  </>
-                )}
-                {row.status === Status.Locked && row.lock && (
-                  <>
-                    Held, reason {row.lock.reason}, until {formatTimestamp(row.lock.unlockAt)}. <Tx hash={row.lock.tx.hash} label="tx" />
-                  </>
-                )}
-                {row.status === Status.Released && row.release && (
-                  <>
-                    Released, path {row.release.path}. <Tx hash={row.release.tx.hash} label="tx" />
-                  </>
-                )}
-                {row.status === Status.Cancelled && (
-                  <>
-                    Cancelled by council. The funds stay in the vault. <Tx hash={row.cancel?.tx.hash} label="tx" />
-                  </>
-                )}
-              </p>
-              <GateStep row={row} />
-            </div>
-          </li>
-        </ol>
-      </div>
+          )}
+        </dl>
+        {data && <ProofSummary verdictRoute={row.verdict?.route} epochRoute={data.epochRoute} />}
       </Block>
 
       {error && (
@@ -549,15 +536,15 @@ export function InspectorScreen({ id }: { id?: bigint }) {
           {error}
         </p>
       )}
-      {!data && !error && <State kind="pending">Reading requestOf</State>}
+      {!data && !error && <State kind="pending">Reading requestOf…</State>}
 
       {data && (
-        <Block label="Details">
-          <More title="Try to forge it" aside="Change a token the model read">
+        <>
+          <Block label="Token forge">
             {accepted === undefined && (
               <p className="cluster lab" style={{ marginBottom: 'var(--s4)' }}>
-                No verdict yet. Show the request for
-                <span className="seg" role="group" aria-label="Show the request for a verdict">
+                Preview verdict
+                <span className="seg" role="group" aria-label="Preview verdict">
                   <button type="button" aria-pressed={choice === Verdict.Clean} onClick={() => setChoice(Verdict.Clean)}>
                     CLEAN
                   </button>
@@ -568,80 +555,77 @@ export function InspectorScreen({ id }: { id?: bigint }) {
               </p>
             )}
             <Forge key={data.requestHash} data={data} lit={lit} accepted={accepted !== undefined} mark={mark} setMark={setMark} />
-          </More>
-          <More title="What the model read" aside={`${TEMPLATE.T} tokens · ${isDraft() ? 'template: draft' : 'template: frozen'}`}>
-            {dec && <FieldsTable data={data} dec={dec} setMark={setMark} />}
-            <div data-testid="decoded-prompt">
-              {fixed && (
-                <More plain title="The fixed part: system prompt and four examples">
-                  <pre className="prompt">
-                    <SegmentView s={fixed} lit={lit} mark={mark} setMark={setMark} />
-                  </pre>
-                </More>
-              )}
-              <pre className="prompt">
-                {live.map((s, i) => (
-                  <SegmentView key={i} s={s} lit={lit} mark={mark} setMark={setMark} />
-                ))}
-              </pre>
-            </div>
-            <Note>
-              Rendered from the {TEMPLATE.T} token ids that requestOf returns, with fixtures/template/vocab_subset.json. Range r:e = {TEMPLATE.r}:{TEMPLATE.e}. Prompt at 0 to{' '}
-              {TEMPLATE.P - 1}, verdict at {TEMPLATE.P}, end token at {TEMPLATE.P + 1}, domain separator at {TEMPLATE.fields.chainId.position} to{' '}
-              {TEMPLATE.fields.withdrawalId.position + TEMPLATE.fields.withdrawalId.width - 1}, then padding (docs/SPEC.md § 2.3).
-            </Note>
-          </More>
+          </Block>
 
-          <More title="The claim a proof must bind" aside={shortHex(data.claimDigest, 6)}>
-            <dl className="kv">
-              <div>
-                <dt>Verdict in the request</dt>
-                <dd>
-                  {verdictName(data.v)} (token {promptWord(data.v)} at position {TEMPLATE.P})
-                </dd>
+          <Block label="Inspection">
+            <More title="Decoded prompt" aside={`${TEMPLATE.T} tokens · ${isDraft() ? 'draft' : 'frozen'}`}>
+              {dec && <FieldsTable data={data} dec={dec} setMark={setMark} />}
+              <div data-testid="decoded-prompt">
+                {fixed && (
+                  <More plain title="System prompt & examples">
+                    <pre className="prompt">
+                      <SegmentView s={fixed} lit={lit} mark={mark} setMark={setMark} />
+                    </pre>
+                  </More>
+                )}
+                <pre className="prompt">
+                  {live.map((s, i) => (
+                    <SegmentView key={i} s={s} lit={lit} mark={mark} setMark={setMark} />
+                  ))}
+                </pre>
               </div>
-              <div>
-                <dt>Request hash</dt>
-                <dd>
-                  <Full value={data.requestHash} testId="request-hash" /> <span className="muted">(requestHashOf)</span>
-                  {fixture && (
-                    <div className="muted" data-testid="fixture-match">
-                      Equals fixtures/scenarios/{fixture.scenario}.json, withdrawal {fixture.withdrawalId}, {fixture.verdict}.
-                    </div>
-                  )}
-                </dd>
-              </div>
-              <div>
-                <dt>Claim digest</dt>
-                <dd>
-                  <Full value={data.claimDigest} testId="claim-digest" /> <span className="muted">(claimDigestOf)</span>
-                </dd>
-              </div>
-              {row.verdict && (
+              <Note>
+                Decoded from <code>requestOf</code> using <code>vocab_subset.json</code> (r:e = {TEMPLATE.r}:{TEMPLATE.e}, verdict at P = {TEMPLATE.P}).
+              </Note>
+            </More>
+
+            <More title="Claim & hashes" aside={shortHex(data.claimDigest, 6)}>
+              <dl className="kv">
                 <div>
-                  <dt>Digest in the Verdict event</dt>
+                  <dt>Verdict token</dt>
                   <dd>
-                    <Full value={row.verdict.digest as Hex} />
+                    {verdictName(data.v)} (<code>{promptWord(data.v)}</code> at {TEMPLATE.P})
                   </dd>
                 </div>
-              )}
-            </dl>
-          </More>
-
-          {dec && (
-            <More title="Checks redone in this browser" aside="From requestOf, requestHashOf, claimDigestOf and the fixtures">
-              <RequestChecks data={data} dec={dec} />
+                <div>
+                  <dt>Request hash</dt>
+                  <dd>
+                    <Full value={data.requestHash} testId="request-hash" />
+                    {fixture && (
+                      <div className="muted" data-testid="fixture-match">
+                        Matches fixtures/scenarios/{fixture.scenario}.json (#{fixture.withdrawalId}, {fixture.verdict})
+                      </div>
+                    )}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Claim digest</dt>
+                  <dd>
+                    <Full value={data.claimDigest} testId="claim-digest" />
+                  </dd>
+                </div>
+                {row.verdict && (
+                  <div>
+                    <dt>Event digest</dt>
+                    <dd>
+                      <Full value={row.verdict.digest as Hex} />
+                    </dd>
+                  </div>
+                )}
+              </dl>
             </More>
-          )}
 
-          <More title={`Epoch ${row.configEpoch.toString()}: the model, its configuration, the verifier`} aside="What this withdrawal was queued under" testId="epoch-more">
-            <EpochFields e={data.epoch} route={data.epochRoute} />
-          </More>
+            {dec && (
+              <More title="Local checks" aside="Browser recomputation">
+                <RequestChecks data={data} dec={dec} />
+              </More>
+            )}
 
-          <More title="What a proof shows, and what it does not" aside="docs/PRD.md § 9">
-            <ProofBox verdictRoute={row.verdict?.route} epochRoute={data.epochRoute} />
-          </More>
-        </Block>
+            <More title={`Epoch ${row.configEpoch.toString()}`} aside="Pinned config" testId="epoch-more">
+              <EpochFields e={data.epoch} route={data.epochRoute} />
+            </More>
+          </Block>
+        </>
       )}
     </section>
   );

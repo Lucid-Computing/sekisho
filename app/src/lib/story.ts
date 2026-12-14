@@ -24,5 +24,5 @@ export function storyOf(cfg: Pick<RuntimeConfig, 'stack' | 'records' | 'deployme
   const p = presetFor(cfg.deployment.gate, BigInt(id));
   if (!p) return null;
   const clean = word === 'CLEAN';
-  return { stack: cfg.stack, id: BigInt(id), amount: p.amount, word: clean ? 'CLEAN' : 'FLAG', title: clean ? 'Clean withdrawal' : 'Try to drain' };
+  return { stack: cfg.stack, id: BigInt(id), amount: p.amount, word: clean ? 'CLEAN' : 'FLAG', title: clean ? 'Normal withdrawal' : 'Drain attack' };
 }

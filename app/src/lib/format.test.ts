@@ -53,12 +53,12 @@ describe('labels', () => {
     expect(proofStatus('sp1-groth16')).toBe('verified');
   });
 
-  it('credits the model with a verdict word only where a proof was checked', () => {
-    expect(verdictWordText(1, 'sp1-groth16')).toBe("the model's word: CLEAN");
-    expect(verdictWordText(1, 'mock')).not.toMatch(/model's word/);
-    expect(verdictWordText(1, 'mock')).toMatch(/prompt word: CLEAN; chosen by the mock stand-in, no model ran/);
-    expect(verdictWordText(2, 'mock')).toMatch(/prompt word: FLAG/);
-    expect(verdictWordText(2, 'other')).not.toMatch(/model's word/);
+  it('credits the model with a verdict only where a proof was checked', () => {
+    expect(verdictWordText(1, 'sp1-groth16')).toBe('model verdict: CLEAN');
+    expect(verdictWordText(1, 'mock')).not.toMatch(/model verdict/);
+    expect(verdictWordText(1, 'mock')).toMatch(/CLEAN \(mock · no model ran\)/);
+    expect(verdictWordText(2, 'mock')).toMatch(/FLAG/);
+    expect(verdictWordText(2, 'other')).not.toMatch(/model verdict/);
   });
 });
 
@@ -103,12 +103,12 @@ describe('timers (SPEC § 2.2)', () => {
     expect(timerOf(Status.Pending, 1_000n, undefined, grace, 4_600n).passed).toBe(false);
     const after = timerOf(Status.Pending, 1_000n, undefined, grace, 4_601n);
     expect(after.passed).toBe(true);
-    expect(timerText(after)).toBe('grace over: escalate');
+    expect(timerText(after)).toBe('grace ended');
   });
 
   it('counts down to unlockAt for a locked withdrawal; finalize at unlockAt', () => {
     const t = timerOf(Status.Locked, 1_000n, 10_000n, grace, 9_000n);
-    expect(timerText(t)).toBe('unlock in 16m 40s');
+    expect(timerText(t)).toBe('unlocks in 16m 40s');
     expect(timerOf(Status.Locked, 1_000n, 10_000n, grace, 10_000n).passed).toBe(true);
   });
 

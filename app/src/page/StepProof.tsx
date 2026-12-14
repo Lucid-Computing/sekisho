@@ -32,10 +32,10 @@ function NoProof() {
   return (
     <div className="noproof" data-testid="no-proof">
       <div className="gt cap">Proof</div>
-      <p>No proof on the mock route. MockVerifier checks none: it accepts the claim the demo names.</p>
+      <p>MockVerifier · no proof checked.</p>
       <div className="gr">
         <span />
-        <span className="k">Stand-in</span>
+        <span className="k">Verdict</span>
         <span className="v br">{m.replay.word !== undefined && <Word v={m.replay.word} />}</span>
       </div>
     </div>
@@ -253,7 +253,7 @@ function Proof() {
         <div className="trp" ref={partP}>
           <div className="sysl">System</div>
           <div className="c2">{TEMPLATE_CHAT.system.split('\n\n')[0]}</div>
-          <div className="trx">{TEMPLATE_CHAT.turns.length} earlier exchanges</div>
+          <div className="trx">{TEMPLATE_CHAT.turns.length} examples</div>
           <div className="m u">
             {marked ? (
               <div className="fw">
@@ -309,15 +309,15 @@ function Proof() {
             <span className="dim blink">Proving</span>
           )}
         </div>
-        {/* The proof is the one on record: its size is the calldata's, read from the Sepolia transaction. */}
-        <div className="pf" data-testid="proof-on-record" title={`The proof on record: ${bytes.toLocaleString('en-GB')} bytes of calldata in verdict transaction ${run.tx} on Sepolia. Nothing is proved in this tab.`}>
-          <span>on record</span>
-          <b>{bytes.toLocaleString('en-GB')} bytes</b>
+        {/* The proof is precomputed: its size is the calldata's, read from the Sepolia transaction. */}
+        <div className="pf" data-testid="proof-on-record" title={`Precomputed SP1 Groth16 proof (${bytes.toLocaleString('en-GB')} bytes) from Sepolia tx ${run.tx}.`}>
+          <span>SP1 Groth16</span>
+          <b>{bytes.toLocaleString('en-GB')} B</b>
         </div>
         <div className="pf">
-          <span>SP1 Groth16</span>
-          <a className="lnk" href={url} target="_blank" rel="noreferrer" title={`Verdict transaction ${run.tx} on Sepolia`} data-testid="proof-tx">
-            Sepolia
+          <span>Precomputed</span>
+          <a className="lnk" href={url} target="_blank" rel="noreferrer" title={`Sepolia tx ${run.tx}`} data-testid="proof-tx">
+            Sepolia ↗
           </a>
         </div>
       </div>

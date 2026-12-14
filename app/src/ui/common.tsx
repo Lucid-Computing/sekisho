@@ -77,8 +77,8 @@ const STATUS_STATE: Record<number, StateKind> = {
 /** Where a withdrawal stands, in the page's words: Pending, Released (and by whom), Held (and the gate's reason), Cancelled by council. */
 export function statusWords(row: Pick<WithdrawalRow, 'status' | 'lock' | 'release'>): { word: string; detail?: string } {
   if (row.status === Status.Locked) return { word: 'Held', detail: row.lock?.reason };
-  if (row.status === Status.Released) return { word: row.release?.path === 'council' ? 'Released by council' : row.release?.path === 'timelock' ? 'Released after the lock' : 'Released' };
-  if (row.status === Status.Cancelled) return { word: 'Cancelled by council' };
+  if (row.status === Status.Released) return { word: row.release?.path === 'council' ? 'Released (council)' : row.release?.path === 'timelock' ? 'Finalized' : 'Released' };
+  if (row.status === Status.Cancelled) return { word: 'Cancelled' };
   return { word: 'Pending' };
 }
 
@@ -97,8 +97,8 @@ export function RouteState({ route, short = false }: { route: string; short?: bo
   const info = routeInfo(route);
   const words = info.proofChecked ? 'verified by proof' : 'no proof checked';
   return (
-    <State kind={info.proofChecked ? 'verified' : 'idle'} className={info.proofChecked ? 'route-proof' : 'route-mock'} title={`${info.label}. ${info.description}`} testId="route-badge">
-      {short ? words : `${info.label}: ${words}`}
+    <State kind={info.proofChecked ? 'verified' : 'idle'} className={info.proofChecked ? 'route-proof' : 'route-mock'} title={`${info.label} · ${info.description}`} testId="route-badge">
+      {short ? words : `${info.label} · ${words}`}
     </State>
   );
 }
@@ -279,7 +279,7 @@ export function ActionButton({
           }
           if (needsWallet && wallet.account !== by) {
             wallet.connect(by as WalletAccount);
-            toast(by === 'council' ? 'Wallet: council account. Send again.' : 'Wallet: your account. Send again.');
+            toast(by === 'council' ? 'Switched to council · click again to send.' : 'Switched to user wallet · click again to send.');
             return;
           }
           setBusy(true);

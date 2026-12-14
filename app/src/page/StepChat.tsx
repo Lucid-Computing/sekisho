@@ -8,7 +8,7 @@ import { chainName, explorerUrl } from '../lib/explorer';
 import { promptWord, Verdict } from '../lib/format';
 import { useApp } from '../state/app';
 import { resetSandbox } from '../ui/Wallet';
-import { Arrow, MODEL_NAME } from './bits';
+import { Arrow, countdown, MODEL_NAME } from './bits';
 import { reducedMotion, usePage } from './model';
 
 /** How many characters of `text` are shown, growing at `cps` a second once `on`. */
@@ -47,17 +47,14 @@ function Late() {
   const app = useApp();
   const m = usePage();
   const end = m.timer.deadline;
-  const at = end === undefined ? '' : ` at ${new Date(Number(end) * 1000).toISOString().slice(11, 16)} UTC`;
-  const no = m.row ? `No. ${m.row.id.toString().padStart(2, '0')}` : 'this withdrawal';
+  const at = end === undefined ? '' : ` (${new Date(Number(end) * 1000).toISOString().slice(11, 16)} UTC)`;
   return (
     <div className="notice" data-testid="grace-over">
-      <b>Too late for a verdict</b>
-      <p>
-        The grace hour of {no} ended{at}. The gate takes no verdict for it now. Escalate holds it for the council{app.sandbox ? ', or start over from the deployment' : ''}.
-      </p>
+      <b>Grace window ended{at}</b>
+      <p>Verdicts closed. Escalate to lock for 7 days.</p>
       {app.sandbox && (
         <button type="button" className="btn" onClick={() => resetSandbox(app)} data-testid="grace-reset">
-          Start over
+          Reset
         </button>
       )}
     </div>
@@ -66,17 +63,26 @@ function Late() {
 
 function StandIn() {
   const m = usePage();
+  const waitingGrace = m.canSend && m.timer.kind === 'grace' && !m.timer.passed;
   return (
     <div className="standin" data-testid="standin">
-      <div className="sysl">Stand-in</div>
-      <p>No model runs on the mock route. Choose the stand-in's word for this withdrawal.</p>
-      <div className="pair" role="group" aria-label="The stand-in's word">
+      <div className="sysl">Mock verifier</div>
+      <p>Pick a verdict (no model runs).</p>
+      <div className="pair" role="group" aria-label="Mock verdict">
         {[Verdict.Clean, Verdict.Suspicious].map((v) => (
           <button key={v} type="button" className="btn" aria-pressed={m.replay.word === v} disabled={m.busy || m.flow.graceOver} onClick={() => m.chooseWord(v)} data-testid={`word-${promptWord(v)}`}>
             {promptWord(v)}
           </button>
         ))}
       </div>
+      {waitingGrace && (
+        <div className="skipbar">
+          <span>Grace {countdown(m.timer.left)}</span>
+          <button type="button" className="sbtn" disabled={m.busy} onClick={() => void m.skipWait()} data-testid="skip-1h">
+            +1 h
+          </button>
+        </div>
+      )}
       {m.flow.graceOver && <Late />}
     </div>
   );
@@ -119,10 +125,9 @@ export function StepChat() {
       <div className="ch">
         <i className="av lg" />
         <b>{MODEL_NAME}</b>
-        <span>AI model</span>
         {m.mode === 'record' && m.run && (
-          <a className="lnk rec" href={url} target="_blank" rel="noreferrer" title={`The reply is the run on record: verdict transaction ${m.run.tx} on Sepolia. No model runs in this tab.`} data-testid="run-on-record">
-            Run on record
+          <a className="lnk rec" href={url} target="_blank" rel="noreferrer" title={`Precomputed Sepolia verdict · tx ${m.run.tx}`} data-testid="run-on-record">
+            Sepolia tx ↗
           </a>
         )}
       </div>
@@ -171,16 +176,21 @@ export function StepChat() {
       )}
       {m.runsFailed && (
         <p className="quiet" data-testid="runs-failed">
-          The runs on record could not be read from {chainName(cfg.deployment.chainId)}.{' '}
+          Could not load {chainName(cfg.deployment.chainId)} proofs.{' '}
           <button type="button" className="lnk" onClick={m.reloadRuns}>
-            Read again
+            Retry
           </button>
         </p>
       )}
       {chat === 'silent' && (
-        <p className="quiet" data-testid="no-reply">
-          No reply on record for this message.
-        </p>
+        <div className="skipbar quiet" data-testid="no-reply">
+          <span>No prover response</span>
+          {m.canSend && m.timer.kind === 'grace' && !m.timer.passed && (
+            <button type="button" className="sbtn" disabled={m.busy} onClick={() => void m.skipWait()} data-testid="skip-1h">
+              +1 h
+            </button>
+          )}
+        </div>
       )}
     </>
   );

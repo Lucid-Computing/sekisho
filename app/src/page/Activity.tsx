@@ -19,7 +19,7 @@ function StateOf({ row, replay, sending }: { row: WithdrawalRow; replay: ProverS
     return (
       <>
         <span className="box" />
-        <span className="br">Cancelled by council</span>
+        <span className="br">Cancelled</span>
       </>
     );
   if (row.status === Status.Locked)
@@ -35,11 +35,11 @@ function StateOf({ row, replay, sending }: { row: WithdrawalRow; replay: ProverS
     return (
       <>
         <span className="box f br" />
-        <span className="br">{path === 'council' ? 'Released by council' : path === 'timelock' ? 'Released, lock over' : 'Released'}</span>
+        <span className="br">{path === 'council' ? 'Released (council)' : path === 'timelock' ? 'Finalized' : 'Released'}</span>
       </>
     );
   }
-  if (sending) return <>At the gate</>;
+  if (sending) return <>Verifying</>;
   if (replay.proved)
     return (
       <>
@@ -48,8 +48,8 @@ function StateOf({ row, replay, sending }: { row: WithdrawalRow; replay: ProverS
       </>
     );
   if (replay.proving) return <>Proving</>;
-  if (replay.word !== undefined) return <>Not proved</>;
-  return <>{replay.sent ? 'Asked' : 'Requested'}</>;
+  if (replay.word !== undefined) return <>Unproved</>;
+  return <>{replay.sent ? 'Pending' : 'Queued'}</>;
 }
 
 export function Activity() {
@@ -82,7 +82,7 @@ export function Activity() {
               <i className="sw" style={{ background: `linear-gradient(135deg,${pal[0]},${pal[2]} 50%,${pal[4]})` }} />
               {formatAmount(row.amount, tok?.decimals ?? 18)} {tok?.symbol ?? ''}
             </span>
-            <span className="wd" title={row.verdict && !verifiedByProof(row) ? `Accepted on route ${row.verdict.route}: no proof was checked` : mock && word !== undefined ? "The stand-in's word: no model ran" : undefined}>
+            <span className="wd" title={row.verdict && !verifiedByProof(row) ? `Route ${row.verdict.route} · no proof checked` : mock && word !== undefined ? 'Mock verdict · no model ran' : undefined}>
               {word !== undefined && <Word v={word} />}
             </span>
             <span className="stt">
@@ -111,7 +111,7 @@ export function Activity() {
             )}
             {ops.available && (allowed.escalate || allowed.finalize) && (
               <div className="any">
-                <span>{allowed.escalate ? 'The grace hour is over: anyone may escalate.' : 'The lock is over: anyone may finalize.'}</span>
+                <span>{allowed.escalate ? 'Grace ended' : 'Unlocked'}</span>
                 {allowed.escalate ? (
                   <button type="button" className="btn" disabled={busy} onClick={() => void ops.escalate(row.id)} data-testid={`escalate-${row.id}`}>
                     Escalate

@@ -67,13 +67,13 @@ describe('footOf', () => {
     expect(footOf(foot({ row: undefined, busy: true }))?.disabled).toBe(true);
   });
   it('offers the sandbox on a public chain, and sends nothing', () => {
-    expect(footOf(foot({ row: undefined, canSend: false, connected: false }))).toEqual({ label: 'Open the sandbox', action: 'sandbox', disabled: false });
+    expect(footOf(foot({ row: undefined, canSend: false, connected: false }))).toEqual({ label: 'Open sandbox', action: 'sandbox', disabled: false });
     expect(footOf(foot({ row: undefined, canSend: false, canSandbox: false, connected: false }))).toEqual({ label: 'Read only', action: 'sandbox', disabled: true });
   });
-  it('leaves the chat to its send arrow, then proves the reply', () => {
+  it('leaves the chat to its send arrow, then proves the verdict', () => {
     expect(footOf(foot())).toBeNull();
-    expect(footOf(foot({ replay: { sent: true } }))).toEqual({ label: 'Prove this reply', action: 'prove', disabled: true });
-    expect(footOf(foot({ replay: { sent: true, word: Verdict.Clean } }))).toEqual({ label: 'Prove this reply', action: 'prove', disabled: false });
+    expect(footOf(foot({ replay: { sent: true } }))).toEqual({ label: 'Prove verdict', action: 'prove', disabled: true });
+    expect(footOf(foot({ replay: { sent: true, word: Verdict.Clean } }))).toEqual({ label: 'Prove verdict', action: 'prove', disabled: false });
   });
   it('holds Escalate with its countdown when no reply is on record', () => {
     expect(footOf(foot({ mode: 'none' }))).toBeNull();
@@ -98,7 +98,7 @@ describe('footOf', () => {
     for (const row of [released, held, timedOut, cancelled]) expect(footOf(foot({ row }))).toEqual({ label: 'New withdrawal', action: 'new', disabled: false });
   });
   it('goes back to the proof after a refusal, or escalates if the grace period ran out', () => {
-    expect(footOf(foot({ replay: { word: Verdict.Clean, proved: true }, gate: 'refused' }))).toEqual({ label: 'Back to the proof', action: 'retry', disabled: false });
+    expect(footOf(foot({ replay: { word: Verdict.Clean, proved: true }, gate: 'refused' }))).toEqual({ label: 'Back to proof', action: 'retry', disabled: false });
     expect(footOf(foot({ replay: { word: Verdict.Clean, proved: true }, gate: 'refused', graceOver: true }))?.action).toBe('escalate');
   });
 });

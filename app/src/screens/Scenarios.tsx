@@ -39,22 +39,22 @@ function Attempt({ a }: { a: D3Attempt }) {
     <div className="attempt" data-testid={`d3-attempt-${a.key}`} data-refused={a.refused}>
       <div className="attempt-head">
         <h3>{a.title}</h3>
-        <State kind={a.refused ? 'done' : 'failed'}>{a.refused ? 'refused on chain' : 'ACCEPTED'}</State>
+        <State kind={a.refused ? 'done' : 'failed'}>{a.refused ? 'reverted' : 'ACCEPTED'}</State>
       </div>
       <p>
-        Gate error <code data-testid={`d3-error-${a.key}`}>{a.error?.name ?? 'none'}</code>, transaction <Hash value={a.tx.hash} keep={4} kind="tx" />{' '}
-        <b data-testid={`d3-status-${a.key}`}>{a.tx.status}</b> in block {a.tx.blockNumber.toString()}, {formatGas(a.tx.gasUsed)} gas.
+        <code data-testid={`d3-error-${a.key}`}>{a.error?.name ?? 'none'}</code> · <Hash value={a.tx.hash} keep={4} kind="tx" />{' '}
+        <b data-testid={`d3-status-${a.key}`}>{a.tx.status}</b> · block {a.tx.blockNumber.toString()} · {formatGas(a.tx.gasUsed)} gas
       </p>
-      <More plain title="Why the gate refuses it">
+      <More plain title="Claim diff">
         <p>{a.explanation}</p>
-        {a.requestRegions.length > 0 && <p>The two requests differ in: {a.requestRegions.join(', ')}.</p>}
+        {a.requestRegions.length > 0 && <p>Differs in: {a.requestRegions.join(', ')}.</p>}
         <div className="scroll-x">
           <table className="record keep">
             <thead>
               <tr>
-                <th scope="col">Claim field</th>
-                <th scope="col">Expected by the gate</th>
-                <th scope="col">Bound by the stand-in proof</th>
+                <th scope="col">Field</th>
+                <th scope="col">Expected</th>
+                <th scope="col">Submitted</th>
               </tr>
             </thead>
             <tbody>
@@ -69,12 +69,12 @@ function Attempt({ a }: { a: D3Attempt }) {
                     <td>
                       <Full value={String(a.expected[k])} />
                     </td>
-                    <td>{a.attempted ? <Full value={String(a.attempted[k])} /> : <span className="muted">no valid proof</span>}</td>
+                    <td>{a.attempted ? <Full value={String(a.attempted[k])} /> : <span className="muted">invalid proof</span>}</td>
                   </tr>
                 );
               })}
               <tr className={a.attemptedDigest ? 'differs' : ''}>
-                <th scope="row">claim digest</th>
+                <th scope="row">claimDigest</th>
                 <td>
                   <Full value={a.expectedDigest} />
                 </td>
@@ -186,15 +186,14 @@ function Records({ records, stack }: { records: TxRecord[]; stack: string }) {
           ))}
         </div>
       </div>
-      {run.length > 0 ? table(run, 'record-table') : <p className="say">This record holds setup only.</p>}
+      {run.length > 0 ? table(run, 'record-table') : <p className="muted">Setup transactions only.</p>}
       {setup.length > 0 && (
-        <More plain title={`Setup: the ${setup.length} transactions that deployed and funded the stack`}>
+        <More plain title={`Setup (${setup.length} txs)`}>
           {table(setup)}
         </More>
       )}
       <Note>
-        deployments/{record.name}.txs.json, written by the script that sent each transaction on {chainName(cfg.deployment.chainId)}: step, hash, block and gasUsed from the
-        receipt. Refused: the transaction was mined and reverted, so nothing changed.
+        <code>deployments/{record.name}.txs.json</code> ({chainName(cfg.deployment.chainId)}).
       </Note>
     </Block>
   );
@@ -210,24 +209,10 @@ export function ScenariosScreen() {
   if (!devnet || cfg.net === 'sandbox') {
     return (
       <LiveLinks>
-      <section>
-        <ScreenHead name="Runs" title={`What ran on ${chainName(cfg.deployment.chainId)}`}>
-          Every transaction of the runs, as their scripts recorded them. A refused one is the gate rejecting a proof that is not the withdrawal's own.
-        </ScreenHead>
-        <Records records={cfg.records} stack={cfg.stack} />
-        <Block label="The four scenarios">
-          <ul className="list">
-            {SCENARIOS.map((s) => (
-              <li className="split" key={s.id}>
-                <span className="lab">
-                  <b>{s.id}</b> · {s.title}
-                </span>
-                <p className="say">{s.expected}</p>
-              </li>
-            ))}
-          </ul>
-        </Block>
-      </section>
+        <section>
+          <ScreenHead name={<a href="#/">← Back</a>} title={`${chainName(cfg.deployment.chainId)} runs`} />
+          <Records records={cfg.records} stack={cfg.stack} />
+        </section>
       </LiveLinks>
     );
   }
@@ -235,17 +220,16 @@ export function ScenariosScreen() {
   const mock = feed.params?.currentRoute === 'mock';
   return (
     <section>
-      <ScreenHead name="Runs" title="Four scenarios" tags={<span className="tag">Mock stand-in</span>}>
-        Run them in order on a fresh devnet. D4 moves the chain clock forward, so it goes last.
+      <ScreenHead name={<a href="#/">← Back</a>} title="Devnet scenarios" tags={<span className="tag">Mock route</span>}>
+        Run D1–D4 on a fresh devnet. D4 advances chain time.
       </ScreenHead>
       <p className="note" data-testid="scenarios-mock-note" style={{ marginBottom: 'var(--s5)' }}>
-        <b>Mock stand-in for the prover</b>
-        On this devnet the verdict step tells MockVerifier to accept the gate's own claim digest for the scenario's expected verdict, then submits it. No model runs and no
-        proof is made or checked. Real proofs need the GPU session (milestone M3) and the SP1 wrap (M4).
+        <b>MockVerifier</b>
+        No model runs and no proof is checked on Anvil.
       </p>
       {!mock && feed.params && (
         <p className="msg" role="alert">
-          The current verifier route is "{feed.params.currentRoute}", not "mock": the stand-in cannot run.
+          Current route is "{feed.params.currentRoute}", not "mock".
         </p>
       )}
 
@@ -285,7 +269,7 @@ export function ScenariosScreen() {
                         void execute('D4', devnet, update, (dn, log) => continueD4(dn, log, lockedId), false).then(feed.refresh);
                       }}
                     >
-                      Skip the 7-day lock and finalize
+                      Skip 7d lock & finalize
                     </button>
                   )}
                 </div>
@@ -300,11 +284,11 @@ export function ScenariosScreen() {
                   </p>
                 )}
                 {r?.attempts?.map((a) => <Attempt key={a.key} a={a} />)}
-                <More plain title="What it does" open={run.state === 'idle' ? undefined : false}>
+                <More plain title="Details" open={run.state === 'idle' ? undefined : false}>
                   <p>{SCENARIO_TEXT[s.id]}</p>
                 </More>
                 {run.steps.length > 0 && (
-                  <More plain title={`The ${run.steps.length} steps`} open={run.state === 'running' || run.state === 'failed'}>
+                  <More plain title={`${run.steps.length} steps`} open={run.state === 'running' || run.state === 'failed'}>
                     <StepList steps={run.steps} />
                   </More>
                 )}
@@ -314,15 +298,12 @@ export function ScenariosScreen() {
         })}
       </div>
 
-      <Block label="Devnet clock" aside={`Chain time ${feed.chainTime !== undefined ? formatTimestamp(feed.chainTime) : '...'}`}>
+      <Block label="Clock" aside={feed.chainTime !== undefined ? formatTimestamp(feed.chainTime) : '…'}>
         <div className="cluster">
-          <ActionButton label="+1 hour" by="none" testId="advance-1h" run={() => devnet.advanceTime(3_600n)} disabled={busy} done="The devnet clock moved one hour forward." />
-          <ActionButton label="+7 days" by="none" testId="advance-7d" run={() => devnet.advanceTime(7n * 86_400n)} disabled={busy} done="The devnet clock moved seven days forward." />
+          <ActionButton label="+1 h" by="none" testId="advance-1h" run={() => devnet.advanceTime(3_600n)} disabled={busy} done="Advanced +1 h." />
+          <ActionButton label="+7 d" by="none" testId="advance-7d" run={() => devnet.advanceTime(7n * 86_400n)} disabled={busy} done="Advanced +7 d." />
         </div>
-        <Note>
-          evm_increaseTime, then one mined block. Gas: gasUsed from each transaction's receipt on this devnet, with MockVerifier (no proof check). Addresses: Anvil's public
-          default accounts, Anvil only.
-        </Note>
+        <Note>Anvil evm_increaseTime · MockVerifier gas (no proof check).</Note>
       </Block>
     </section>
   );

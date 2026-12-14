@@ -80,7 +80,7 @@ export function NetMenu() {
     <span
       className="net cap"
       data-testid="net"
-      title={sandbox ? `The ${chain} contracts and the proofs on record, run in this tab: ${sandbox.setup} ${chain} transactions replayed, read from ${rpcHost(cfg.rpcUrl)}. Nothing is sent to ${chain}.` : undefined}
+      title={sandbox ? `Local EVM replaying ${sandbox.setup} ${chain} setup txs from ${rpcHost(cfg.rpcUrl)}.` : undefined}
     >
       <span className="box" />
       {sandbox ? 'Sandbox' : chain}
@@ -116,7 +116,7 @@ export function WalletButton() {
   if (!w.available) return null;
   if (!w.connected || !w.address || !w.addresses) {
     return (
-      <button type="button" className="tbtn connect" onClick={() => w.ask(true)} data-testid="connect">
+      <button type="button" className="tbtn connect" onClick={() => (cfg.net === 'sandbox' ? w.connect('user') : w.ask(true))} data-testid="connect">
         Connect wallet
       </button>
     );
@@ -134,7 +134,7 @@ export function WalletButton() {
         </>
       }
     >
-      <p>{cfg.net === 'sandbox' ? 'Demo wallet, no key' : 'Anvil dev accounts'}</p>
+      <p>{cfg.net === 'sandbox' ? 'Sandbox accounts' : 'Anvil accounts'}</p>
       {(['user', 'council'] as const).map((a) => (
         <button key={a} type="button" role="menuitemradio" aria-checked={w.account === a} onClick={() => w.connect(a)} data-testid={`account-${a}`}>
           <b>{ACCOUNT_NAME[a]}</b>
@@ -166,7 +166,7 @@ export function ConnectDialog() {
     <dialog ref={ref} className="sk dlg" onClose={() => w.ask(false)} onClick={(e) => e.target === ref.current && w.ask(false)} aria-labelledby="connect-title" data-testid="connect-dialog">
       <div className="in">
         <header>
-          <h2 id="connect-title">Connect a wallet</h2>
+          <h2 id="connect-title">Connect wallet</h2>
           <button type="button" className="x" onClick={() => w.ask(false)} aria-label="Close">
             Close
           </button>
@@ -179,7 +179,7 @@ export function ConnectDialog() {
           </span>
           <span className="lbl">{sandbox ? 'Sandbox' : 'Devnet'}</span>
         </button>
-        <p className="note">{sandbox ? 'It holds no key. The sandbox chain runs in this tab and signs nothing.' : "One of Anvil's public test keys. It works on the local devnet only."}</p>
+        <p className="note">{sandbox ? 'Local EVM · no keys required' : 'Local Anvil test account'}</p>
       </div>
     </dialog>
   );

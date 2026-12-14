@@ -96,12 +96,12 @@ export interface FootIn extends FlowIn {
 export function footOf(f: FootIn): Foot | null {
   const step = stepOf(f);
   if (step === 1) {
-    if (!f.canSend) return { label: f.canSandbox ? 'Open the sandbox' : 'Read only', action: 'sandbox', disabled: !f.canSandbox };
+    if (!f.canSend) return { label: f.canSandbox ? 'Open sandbox' : 'Read only', action: 'sandbox', disabled: !f.canSandbox };
     if (!f.connected) return { label: 'Connect wallet', action: 'connect', disabled: false };
     return { label: 'Request withdrawal', action: 'request', disabled: !f.formOk || f.busy };
   }
   if (step === 4) {
-    if (f.gate === 'refused') return f.graceOver ? { label: 'Escalate', action: 'escalate', disabled: f.busy } : { label: 'Back to the proof', action: 'retry', disabled: f.busy };
+    if (f.gate === 'refused') return f.graceOver ? { label: 'Escalate', action: 'escalate', disabled: f.busy } : { label: 'Back to proof', action: 'retry', disabled: f.busy };
     const ended = f.row !== undefined && f.row.status !== Status.Pending;
     return { label: 'New withdrawal', action: 'new', disabled: !ended || f.busy };
   }
@@ -115,7 +115,7 @@ export function footOf(f: FootIn): Foot | null {
   const chat = chatOf(f);
   if (chat === 'compose' || chat === 'standin' || chat === 'loading') return null;
   if (chat === 'silent') return { label: 'Escalate', action: 'escalate', disabled: true, wait: f.graceLeft };
-  return { label: 'Prove this reply', action: 'prove', disabled: chat !== 'answered' || f.busy };
+  return { label: 'Prove verdict', action: 'prove', disabled: chat !== 'answered' || f.busy };
 }
 
 /** How a withdrawal ended, or stands, at the gate. */

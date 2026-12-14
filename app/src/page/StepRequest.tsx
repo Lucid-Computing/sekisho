@@ -10,7 +10,6 @@ import { palette } from '../stage/palette';
 import { useApp } from '../state/app';
 import { useFeed } from '../state/feed';
 import { resetSandbox, shortAddr } from '../ui/Wallet';
-import { no } from './bits';
 import { usePage } from './model';
 
 /** Which story to play: each stack's run on record, side by side. Choosing one shows its stack, on this page. */
@@ -42,7 +41,7 @@ function Choice() {
       </div>
       {app.switchError && (
         <p className="fnote" data-testid="switch-error">
-          That one did not start: {app.switchError}
+          Could not switch: {app.switchError}
         </p>
       )}
     </>
@@ -61,8 +60,8 @@ export function StepRequest() {
   // This stack's run on record, once the gate has numbered past it.
   const story = app.stories.find((s) => s.stack === app.cfg.stack);
   const played = story && BigInt(feed.rows.length) >= story.id ? story : undefined;
-  // A new withdrawal offers what the page offered first: a story that has run here starts again, fresh.
-  const replay = replayOnly && played !== undefined && m.ready;
+  // A new withdrawal offers what the page offered first: a story that has run here or drifted past its clock hour restarts fresh.
+  const replay = replayOnly && (played !== undefined || f.stale) && m.ready;
   const { restartStack, switching, switchError } = app;
   useEffect(() => {
     // After a failed start, the error shows and nothing is tried again by itself.
@@ -96,14 +95,13 @@ export function StepRequest() {
   const x = cap && cap.cap > 0n ? Number((cap.used * 1000n) / cap.cap) / 1000 : 3;
   const before = cap ? (cap.over ? 0 : cap.before) : 0;
   const added = cap ? (cap.over ? 1 : cap.after - cap.before) : 0;
-  const waiting = f.preset ? Number(f.preset.id) - 1 : 0;
   // Every number names its source.
   const at = feed.blockNumber !== undefined ? ` at block ${feed.blockNumber.toString()}` : '';
   const capBps = feed.params?.fastCapBps;
   const sources = {
     vault: `balanceOf(bridge) on ${m.symbol}${at}`,
     wallet: `balanceOf(wallet) on ${m.symbol}${at}`,
-    cap: `The gate's fastOutflow24h(${m.symbol}) plus this amount, over FAST_CAP_BPS${capBps !== undefined ? ` (${formatBps(capBps)})` : ''} of the bridge's balance${at}. Past it, a CLEAN verdict locks the withdrawal with reason cap.`,
+    cap: `fastOutflow24h + amount vs ${capBps !== undefined ? formatBps(capBps) : '5%'} cap${at}. Above cap, CLEAN locks with reason cap.`,
   };
 
   return (
@@ -127,7 +125,7 @@ export function StepRequest() {
             </span>
             <span className="unit">{m.symbol}</span>
             <button type="button" className="lnk other" disabled={!on} onClick={toOther} data-testid="other-amount">
-              Other amount
+              Custom
             </button>
           </div>
         ) : (
@@ -174,7 +172,7 @@ export function StepRequest() {
                 Balance <b title={sources.wallet}>{fmt(m.numbers.held)}</b>
               </>
             ) : (
-              'Recipient on record'
+              'Preset recipient'
             )}
           </span>
         </div>
@@ -192,10 +190,10 @@ export function StepRequest() {
           <i style={{ left: `${before * 100}%`, width: `${added * 100}%`, background: cap?.over ? 'var(--hot)' : palette(x)[2] }} />
         </div>
       </div>
-      {on && f.tooMuch && <p className="fnote">More than the vault holds.</p>}
+      {on && f.tooMuch && <p className="fnote">Exceeds vault balance.</p>}
       {on && f.stale && f.preset && (
         <p className="fnote" data-testid="stale">
-          The clock hour has turned since {waiting > 0 ? `the ${waiting} before it were queued` : 'the sandbox started'}: the gate would no longer write the message on record for {no(f.preset.id)}, so no reply would come.{' '}
+          Clock hour changed.{' '}
           {app.sandbox && (
             <button type="button" className="lnk" onClick={() => resetSandbox(app)} data-testid="stale-reset">
               Reset
@@ -203,27 +201,19 @@ export function StepRequest() {
           )}
         </p>
       )}
-      {on && fixed && f.preset && (
-        <p className="fnote" data-testid="on-record">
-          No model runs here: the sandbox replays {no(f.preset.id)} as it ran on Sepolia, Maverick's reply and proof included.
-        </p>
-      )}
       {on && replayOnly && !played && !fixed && !f.onRecord && (
-        <div className="notice" data-testid="no-reply-ahead">
-          <b>{f.preset ? 'No reply for this amount' : `No run on record for ${no(BigInt(feed.rows.length) + 1n)}`}</b>
-          <p>
-            {f.preset ? `Only ${recorded} has a run to replay. ` : ''}Maverick will not answer: this withdrawal waits the grace hour, then goes to the council.
-          </p>
+        <p className="fnote" data-testid="no-reply-ahead">
+          No precomputed proof · enters 1h grace.{' '}
           {f.preset ? (
-            <button type="button" className="btn" onClick={toRecord} data-testid="back-to-record">
-              Back to {recorded}
+            <button type="button" className="lnk" onClick={toRecord} data-testid="back-to-record">
+              Use {recorded}
             </button>
           ) : (
-            <button type="button" className="btn" onClick={() => resetSandbox(app)} data-testid="start-over">
-              Start over
+            <button type="button" className="lnk" onClick={() => resetSandbox(app)} data-testid="start-over">
+              Reset
             </button>
           )}
-        </div>
+        </p>
       )}
     </div>
   );

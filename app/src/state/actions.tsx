@@ -18,7 +18,7 @@ const Ctx = createContext<Actions | null>(null);
 
 /** A refusal in plain words: the contract's own error when there is one. */
 export function refusalText(err: unknown): string {
-  if (err instanceof DevnetError) return `Refused: ${err.info.name}. Nothing moved.`;
+  if (err instanceof DevnetError) return `Reverted: ${err.info.name}`;
   const text = err instanceof Error ? err.message : String(err);
   return `Failed: ${text.split('\n')[0].slice(0, 160)}`;
 }

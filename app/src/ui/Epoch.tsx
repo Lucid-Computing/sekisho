@@ -12,7 +12,7 @@ export function ModelId({ value }: { value: Hex }) {
         <>
           {' '}
           <span className="tag route-mock" data-testid="model-placeholder">
-            Placeholder (Anvil only): no model committed yet
+            Placeholder (Anvil only)
           </span>
         </>
       )}
@@ -51,7 +51,7 @@ export function EpochFields({ e, route }: { e: EpochView; route?: string }) {
       </div>
       <div>
         <dt>Policy</dt>
-        <dd className="v">{e.policy === 1 ? '1 (exact match)' : `${e.policy} (not exact match: refused by SekishoConfig)`}</dd>
+        <dd className="v">{e.policy === 1 ? '1 (exact match)' : `${e.policy} (unsupported)`}</dd>
       </div>
       <div>
         <dt>Codec</dt>

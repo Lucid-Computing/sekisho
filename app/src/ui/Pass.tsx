@@ -14,14 +14,13 @@ import { RequestThumb } from './RequestSquare';
 export type SealKind = 'pass' | 'hold' | 'wait' | 'void';
 
 const GLYPH: Record<SealKind, string> = { pass: '通', hold: '止', wait: '', void: '' };
-const WORD: Record<SealKind, string> = { pass: 'passed', hold: 'held', wait: 'awaiting a verdict', void: 'void' };
+const WORD: Record<SealKind, string> = { pass: 'passed', hold: 'held', wait: 'pending', void: 'cancelled' };
 
 /**
- * A seal. 通 (pass) or 止 (stop), each said in words for a reader who cannot see it. `proof`: the gate acted on
- * a verdict verified by proof, so the seal is yellow; otherwise it is an outline.
+ * A seal. 通 (pass) or 止 (stop). `proof`: the gate acted on a verdict verified by proof, so the seal is yellow.
  */
 export function Seal({ kind, proof = false, now, children }: { kind: SealKind; proof?: boolean; now?: boolean; children?: ReactNode }) {
-  const label = kind === 'wait' || kind === 'void' ? `Seal: ${WORD[kind]}` : `Seal: ${WORD[kind]}, ${proof ? 'verified by proof' : 'no proof behind it'}`;
+  const label = kind === 'wait' || kind === 'void' ? `Seal: ${WORD[kind]}` : `Seal: ${WORD[kind]}, ${proof ? 'verified by proof' : 'unverified'}`;
   return (
     <span className={`seal${now ? ' now' : ''}`} data-kind={kind} data-proof={proof} role="img" aria-label={label} lang={GLYPH[kind] ? 'ja' : undefined}>
       {children !== undefined ? <span>{children}</span> : GLYPH[kind]}
@@ -40,11 +39,11 @@ export function sealOf(row: WithdrawalRow): { kind: SealKind; proof: boolean } {
   return { kind: 'wait', proof: false };
 }
 
-/** Whose word the verdict is. Only a proof-checking route credits the model. */
+/** Whose verdict it is. Only a proof-checking route credits the model. */
 export function wordLabel(route: string | undefined, mockDeployment: boolean): string {
-  if (route === undefined) return mockDeployment ? 'The word' : "The model's word";
-  if (routeInfo(route).proofChecked) return "The model's word";
-  return route === 'mock' ? "The stand-in's word" : 'The word submitted';
+  if (route === undefined) return mockDeployment ? 'Mock verdict' : 'Verdict';
+  if (routeInfo(route).proofChecked) return 'Verdict';
+  return route === 'mock' ? 'Mock verdict' : 'Unverified verdict';
 }
 
 /** The timer of a withdrawal, with a square that fills as its window runs out. The words are the fact. */
@@ -60,7 +59,7 @@ export function TimerCell({ t, total, testId }: { t: Timer; total?: bigint; test
   );
 }
 
-/** One withdrawal as a line: the head of its details page. Its buttons are in the steps below it (ui/Steps.tsx). */
+/** One withdrawal summary strip at the top of Details. */
 export function Pass({ row }: { row: WithdrawalRow }) {
   const feed = useFeed();
   const { params, chainTime } = feed;
@@ -97,11 +96,11 @@ export function Pass({ row }: { row: WithdrawalRow }) {
       </div>
       <div className="share">
         <Meter label="of vault" bps={f.amountBps} value={formatBps(f.amountBps)} />
-        <Meter label="out in 1 h" bps={f.outflow1hBps} value={formatBps(f.outflow1hBps)} />
+        <Meter label="1h outflow" bps={f.outflow1hBps} value={formatBps(f.outflow1hBps)} />
       </div>
       <div className="verdict" data-testid={`verdict-${id}`}>
         <span className="lab">{wordLabel(row.verdict?.route, mockDeployment)}</span>
-        {row.verdict ? <span className="word">{promptWord(row.verdict.v)}</span> : <span className="word none">none yet</span>}
+        {row.verdict ? <span className="word">{promptWord(row.verdict.v)}</span> : <span className="word none">Pending</span>}
         {row.verdict && <RouteState route={row.verdict.route} short />}
       </div>
       <div className="gate">

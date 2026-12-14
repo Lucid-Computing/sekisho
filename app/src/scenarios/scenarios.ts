@@ -295,15 +295,15 @@ export async function continueD4(dn: Devnet, log: Log, id: bigint): Promise<Scen
 }
 
 export const SCENARIOS: { id: ScenarioId; title: string; expected: string; run: (dn: Devnet, log: Log) => Promise<ScenarioResult> }[] = [
-  { id: 'D1', title: d1.title, expected: 'CLEAN; released at once on the fast path', run: runD1 },
-  { id: 'D2', title: 'Drain', expected: 'FLAG (Suspicious) on each; 7-day lock; the council can cancel', run: runD2 },
-  { id: 'D3', title: 'Tampered proof, wrong model, or a proof for another withdrawal', expected: 'Refused on chain; no state change', run: runD3 },
-  { id: 'D4', title: 'Prover offline', expected: 'Held; after GRACE, escalate moves it to the 7-day path', run: runD4 },
+  { id: 'D1', title: 'Normal withdrawal', expected: 'CLEAN · released on fast path', run: runD1 },
+  { id: 'D2', title: 'Drain attack', expected: 'FLAG on 5 withdrawals · 7-day lock · council can cancel', run: runD2 },
+  { id: 'D3', title: 'Invalid / mismatched proofs', expected: 'Reverted with ProofRejected · state unchanged', run: runD3 },
+  { id: 'D4', title: 'Prover offline', expected: 'After 1h grace, escalate locks for 7 days', run: runD4 },
 ];
 
 export const SCENARIO_TEXT: Record<ScenarioId, string> = {
   D1: d1.description,
   D2: d2.description,
-  D3: 'A withdrawal gets four bad submissions: a proof for another withdrawal, a proof from another model, a proof of the other verdict, and a tampered proof. The gate must refuse each and keep its state.',
-  D4: 'A withdrawal gets no verdict. After GRACE (1 hour by default), anyone calls escalate and it locks until 7 days after queueing. Anvil skips the wait with evm_increaseTime.',
+  D3: 'Submits four bad verdicts (wrong withdrawal, wrong model, flipped verdict, tampered proof). Every attempt must revert with ProofRejected.',
+  D4: 'No verdict arrives. Advances past 1h GRACE, escalates to 7-day lock, then advances to unlock and finalizes.',
 };

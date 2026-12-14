@@ -10,9 +10,9 @@ The app is one page. Two screens of depth sit behind it.
 
 | Screen | What it shows |
 |---|---|
-| The page (`#/`) | A top bar, a widget, and a stage. The widget takes one withdrawal through four steps: Request, Maverick, Proof, Gate. The top bar holds the place menu, `Reset`, the chain's clock with `+1 h` and `+7 d`, the `Activity` panel, `Runs` and the wallet. The stage draws the vault, the line with its two stops, the gate and the wallet from the chain's state |
-| Details (`#/pass/<id>`) | One withdrawal. Its four steps (queued, model, proof, gate) with the buttons that move it on: replay the run on record, prove, submit the verdict, send a wrong proof, skip the wait, escalate, finalize, and for the council cancel and release. Under disclosures: the request as a square of 1,024 tokens that you can change (`T` in `fixtures/template/template.json`), the decoded prompt, hashes, the epoch |
-| Runs (`#/runs`) | On Anvil: buttons that run D1 to D4. Otherwise: the recorded transactions of the public runs, from `deployments/<name>.txs.json` |
+| The page (`#/`) | A top bar, a widget, and a stage. The widget takes one withdrawal through four steps: Request, Maverick, Proof, Gate. The top bar holds the place badge, `Reset`, `Activity`, `Runs` and the wallet; `+1 h` and `+7 d` appear inline next to active countdowns. The stage draws the vault, the line with its two stops, the gate and the wallet from the chain's state |
+| Details (`#/pass/<id>`) | One withdrawal: summary strip, transactions, interactive 32×32 token forge (open by default, with on-chain rejection buttons when pending on a proof route), plus disclosures for the decoded prompt, claim hashes, local checks, and epoch parameters |
+| Runs (`#/runs`) | On Anvil: buttons that run D1 to D4. Otherwise: the recorded Sepolia transactions from `deployments/<name>.txs.json` |
 
 Addresses of earlier versions still open something: `#/inspector/<id>` opens Details, `#/scenarios` opens Runs, any other hash opens the page.
 
@@ -37,12 +37,12 @@ The form's line `Fast path, 24 h` shows `fastOutflow24h + amount` over the cap. 
 A stack with a recorded deployment (the two Sepolia stacks) opens as a sandbox: a chain that runs in the tab (`src/sandbox`, `@ethereumjs/vm`). At start the app reads the stack's deployment transactions from Sepolia by hash and runs them again, so the contracts sit at their Sepolia addresses with the same code. Nothing is sent to Sepolia.
 
 - **Where a stack starts.** D1 starts empty: you request withdrawal No. 01, the one on record. D2 starts with the recorded `queue 1` to `queue 4` replayed: four withdrawals of 150 mWETH wait, and you request the fifth, the one on record.
-- **Wallet.** "Connect wallet" offers a demo wallet. It has two accounts, yours and the council's, and no key: the sandbox signs nothing. Its menu shows its token balances, switches account and disconnects.
-- **Model and proof.** The app runs neither. For the recorded withdrawals it replays the run on record: the word and the proof come from the calldata of the Sepolia verdict transaction, and the gate in the sandbox verifies that proof with the real verifier code. Any other withdrawal has no run on record: it waits, then can be escalated.
-- **Wrong proofs.** Details can send the proof with the other word, with one byte flipped, or the proof of another run. The gate refuses each one.
-- **Time.** The sandbox clock follows the wall clock. `+1 h` and `+7 d` in the top bar move it forward. The gate counts outflow by clock hour. On D2, if the clock hour turns before you request the fifth withdrawal, the gate no longer writes the recorded message: the form says so and offers `Reset`.
-- **Storage.** What you send is kept for the tab (session storage) and replayed on a reload. A new tab or a new visit starts again from the deployment: the sandbox's clock follows the wall clock, so a saved withdrawal would soon be past its grace hour. The transactions read from Sepolia are cached in local storage. `Reset` in the top bar forgets what you sent.
-- **One page, two stories.** Step 1 of the widget offers `Clean withdrawal` (1.5 mWETH, D1) and `Try to drain` (150 mWETH, D2). Choosing one switches the stack on the same page: every stack's chain starts at boot. `New withdrawal` offers both again: a story that has already run starts again, fresh.
+- **Wallet.** The sandbox starts connected to a demo wallet (two accounts, user and council, no key). The top-bar menu shows token balances, switches between user and council, and disconnects/reconnects.
+- **Model and proof.** The app runs neither. For the recorded withdrawals it replays the precomputed Sepolia verdict and proof, and the gate in the sandbox verifies that proof with the real verifier code. Any custom amount has no precomputed proof: it waits the grace hour (or skips inline with `+1 h`), then escalates.
+- **Wrong proofs.** Details opens the interactive 32×32 token forge by default, and for pending withdrawals on a proof route lets you send a wrong verdict, a 1-byte-flipped proof, or another withdrawal's proof to the gate (all revert with `ProofRejected`).
+- **Time.** The sandbox clock follows the wall clock. Inline `+1 h` and `+7 d` buttons appear next to active grace and lock countdowns. If the clock hour rolls over before D2's fifth withdrawal is queued, the sandbox restarts automatically.
+- **Storage.** What you send is kept for the tab (session storage) and replayed on a reload. A new tab or visit starts fresh from the deployment. Transactions read from Sepolia are cached in local storage. `Reset` in the top bar resets the sandbox.
+- **One page, two scenarios.** Step 1 offers `Normal withdrawal` (1.5 mWETH, D1) and `Drain attack` (150 mWETH, D2). Choosing one switches stacks on the same page. `New withdrawal` restarts a finished scenario fresh.
 - **Place.** The top bar says `Sandbox`: it is the only mode offered for the Sepolia stacks. The app does not show Sepolia itself.
 
 ## Design
@@ -59,7 +59,7 @@ A sekisho (関所) was a checkpoint on the highways of Edo-period Japan: a trave
 | `src/state/` | The feed from the gate's events, the chain's clock, the wallet, the runs on record (`recorded.ts`), where each replay stands (`prover.tsx`), the visit's pointer (`session.tsx`) |
 | `src/sandbox/` | The chain in the tab: the EVM behind the JSON-RPC methods viem calls (`chain.ts`), its start from the recorded transactions (`setup.ts`, `boot.ts`), who sends (`signer.ts`) |
 | `src/ui/Wallet.tsx` | The connect button and dialog, the account menu, the place menu |
-| `src/screens/`, `src/ui/Steps.tsx`, `src/ui/Pass.tsx`, `src/ui/RequestSquare.tsx`, `src/ui/common.tsx` | Details and Runs, and their parts: the step buttons, the withdrawal's line and its seal, the request square, shared pieces |
+| `src/screens/`, `src/ui/Pass.tsx`, `src/ui/RequestSquare.tsx`, `src/ui/common.tsx` | Details and Runs, and their parts: the withdrawal summary strip and seal, the interactive token forge, shared components |
 
 Rules the app keeps:
 
@@ -73,7 +73,7 @@ Rules the app keeps:
 
 `scripts/devnet.sh` deploys `MockVerifier` (route `mock`). It checks no proof. The app says so wherever a word shows, and never labels a mock verdict "verified by proof".
 
-On the page, step 2 is named `Stand-in`: you choose the stand-in's word by hand. The app then tells `MockVerifier` to accept the gate's own claim digest for that word and submits the verdict. No model runs and no proof is made. The app calls such a word "the stand-in's word", never "the model's word". The Runs screen does the same for D1 to D4. With no verdict yet, the proof box on Details says nothing has been verified, whatever the epoch's route.
+On the page, step 2 is named `Mock`: you pick `CLEAN` or `FLAG` directly. The app then tells `MockVerifier` to accept the gate's own claim digest for that verdict and submits it. No model runs and no proof is made. The app labels it as a mock verdict (no proof checked), never a model verdict or verified by proof. The Runs screen does the same for D1 to D4. With no verdict yet, Details says no verdict yet, whatever the epoch's route.
 
 The app must be the only relayer: run it on a chain-only devnet (`DEVNET_PIPELINE` unset, the default). A pipeline started with `DEVNET_PIPELINE` sees every withdrawal the app posts, submits its own verdict about a second later and re-arms the shared `MockVerifier`. Each scenario on Runs checks that its withdrawal is still in the state it expects before acting, and stops with "another relayer (the pipeline ...) acted on #id" if not.
 

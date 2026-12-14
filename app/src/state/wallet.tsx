@@ -24,24 +24,32 @@ export interface Wallet {
 const KEY = 'sekisho-wallet';
 const Ctx = createContext<Wallet | null>(null);
 
-function stored(): WalletAccount | null {
+function stored(): WalletAccount | 'none' | null {
   try {
     const v = window.localStorage.getItem(KEY);
-    return v === 'user' || v === 'council' ? v : null;
+    return v === 'user' || v === 'council' || v === 'none' ? v : null;
   } catch {
     return null;
   }
 }
 
 export function WalletProvider({ children }: { children: ReactNode }) {
-  const { devnet } = useApp();
-  const [account, setAccount] = useState<WalletAccount | null>(() => (devnet ? stored() : null));
+  const { cfg, devnet } = useApp();
+  const sandbox = cfg.net === 'sandbox';
+  const [account, setAccount] = useState<WalletAccount | null>(() => {
+    if (!devnet) return null;
+    const s = stored();
+    if (s === 'none') return null;
+    if (s) return s;
+    return sandbox ? 'user' : null;
+  });
   // Coming from the read-only view with "Connect wallet": open the dialog once here.
   const [asking, ask] = useState(() => {
     try {
       const wanted = devnet !== null && window.sessionStorage.getItem('sekisho-ask') === '1';
       window.sessionStorage.removeItem('sekisho-ask');
-      return wanted && stored() === null;
+      const s = stored();
+      return wanted && (s === null || s === 'none') && !sandbox;
     } catch {
       return false;
     }
@@ -59,7 +67,7 @@ export function WalletProvider({ children }: { children: ReactNode }) {
   const disconnect = useCallback(() => {
     setAccount(null);
     try {
-      window.localStorage.removeItem(KEY);
+      window.localStorage.setItem(KEY, 'none');
     } catch {
       // Nothing was stored.
     }

@@ -212,7 +212,7 @@ export function sceneOf(i: SceneIn): Scene {
     },
     packets,
     ended,
-    stops: i.mock ? { model: ['Stand-in', 'no model'], proof: ['Proof', 'none'] } : { model: ['Maverick', 'AI model'], proof: ['Proof', ''] },
+    stops: i.mock ? { model: ['Mock', 'no model'], proof: ['Proof', 'none'] } : { model: ['Maverick', ''], proof: ['Proof', ''] },
     gate: { bolt: packets.some((p) => p.place === 'held'), seal },
   };
 }

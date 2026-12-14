@@ -95,8 +95,8 @@ describe('sceneOf', () => {
     const s = sceneOf(input({ rows, current: 1n, flow: flow({ row: rows[0], mode: 'mock', replay: { word: Verdict.Clean }, gate: 'sending' }) }));
     expect(s.packets[0]).toMatchObject({ place: 'gate', seal: 'none' });
     expect(s.gate.seal).toBeNull();
-    expect(sceneOf(input({ mock: true })).stops).toEqual({ model: ['Stand-in', 'no model'], proof: ['Proof', 'none'] });
-    expect(sceneOf(input()).stops.model).toEqual(['Maverick', 'AI model']);
+    expect(sceneOf(input({ mock: true })).stops).toEqual({ model: ['Mock', 'no model'], proof: ['Proof', 'none'] });
+    expect(sceneOf(input()).stops.model).toEqual(['Maverick', '']);
     const held = [row(1, E18, { status: Status.Locked, verdict: verdict(Verdict.Suspicious, 'mock'), lock: { unlockAt: 9n, reason: 'suspicious', tx: TX } })];
     expect(sceneOf(input({ rows: held, current: 1n })).gate).toEqual({ bolt: true, seal: null });
   });

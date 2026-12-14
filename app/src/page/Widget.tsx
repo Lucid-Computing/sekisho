@@ -146,7 +146,7 @@ export function Widget() {
       </span>
     ) : null,
   ];
-  const names = ['Request', m.mock ? 'Stand-in' : 'Maverick', 'Proof', 'Gate'];
+  const names = ['Request', m.mock ? 'Mock' : 'Maverick', 'Proof', 'Gate'];
   // A refusal at the gate step is said in the gate's own card.
   const error = m.error && !(step === 4 && m.gate === 'refused') ? m.error : undefined;
 
@@ -164,7 +164,7 @@ export function Widget() {
         ))}
       </div>
       <div className="body" ref={body}>
-        {step === 1 && m.loading && <p className="quiet" style={{ margin: 16 }}>Reading the chain.</p>}
+        {step === 1 && m.loading && <p className="quiet" style={{ margin: 16 }}>Loading…</p>}
         {step === 1 && !m.loading && <StepRequest />}
         {step === 2 && <StepChat key={row?.id.toString()} />}
         {step === 3 && <StepProof key={row?.id.toString()} />}

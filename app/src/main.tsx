@@ -190,9 +190,9 @@ async function boot() {
     ({ all: configs, picked: base } = await loadRuntimeConfigs());
   } catch (err) {
     root.render(
-      <Boot title="No deployment to read." lead="The app could not load its deployment." detail={err instanceof Error ? err.message : String(err)}>
+      <Boot title="No deployment found" lead="Could not load a deployment config." detail={err instanceof Error ? err.message : String(err)}>
         <p>
-          Start a devnet with <code>make devnet</code> (it writes <code>deployments/anvil.json</code>), then reload.
+          Run <code>make devnet</code> to deploy locally, then reload.
         </p>
       </Boot>,
     );
@@ -208,14 +208,14 @@ async function boot() {
     q.delete('net');
     window.history.replaceState(null, '', `${window.location.pathname}?${q.toString()}${window.location.hash}`);
   }
-  if (wantSandbox && sandboxOf(base, chain.id === ANVIL_CHAIN_ID)) root.render(<Boot title="Starting the sandbox." lead={`Replaying the ${chainName(chain.id)} deployment in this tab.`} />);
+  if (wantSandbox && sandboxOf(base, chain.id === ANVIL_CHAIN_ID)) root.render(<Boot title="Booting sandbox…" lead={`Replaying ${chainName(chain.id)} contracts locally.`} />);
   let first: World;
   try {
     first = await makeWorld(base, wantSandbox);
   } catch (err) {
     root.render(
-      <Boot title="The sandbox did not start." lead={`It replays the deployment from ${chainName(chain.id)}, and that read failed.`} detail={err instanceof Error ? err.message : String(err)}>
-        <p>Reload to try again.</p>
+      <Boot title="Sandbox failed to start" lead={`Could not read ${chainName(chain.id)} deployment transactions.`} detail={err instanceof Error ? err.message : String(err)}>
+        <p>Reload to retry.</p>
       </Boot>,
     );
     return;
