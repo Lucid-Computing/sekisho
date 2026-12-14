@@ -105,7 +105,7 @@ Point the app at the Sepolia stacks and a Sepolia RPC that still serves their tr
 SEKISHO_DEPLOYMENT=sepolia-D1,sepolia-D2 SEKISHO_RPC_URL=https://ethereum-sepolia-rpc.publicnode.com pnpm dev
 ```
 
-Each stack opens as a sandbox (see above), the only mode offered: the app does not show Sepolia itself. It reads Sepolia only for the recorded transactions, by hash. The Runs screen shows the recorded transactions of each run on that chain, reverted ones included: D3's refused proofs emit no event, so they appear there and not in Activity. The page shows the RPC's host only, never its path or key.
+Each stack opens as a sandbox (see above), the only mode offered: the app does not show Sepolia itself. It reads Sepolia only for the recorded transactions, by hash. The Runs screen shows the recorded transactions of each run on that chain, reverted ones included: a refused proof emits no event, so it appears there and not in Activity. The page shows the RPC's host only, never its path or key.
 
 On Anvil the scenarios on Runs share one devnet and run in order. D1's request hash equals `fixtures/scenarios/D1.json` only when D1 runs first on a fresh devnet. D4 moves the chain clock forward, so run it last. Restart the devnet to start over.
 

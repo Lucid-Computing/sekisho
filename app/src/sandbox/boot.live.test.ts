@@ -11,7 +11,6 @@ import dep1 from '../../../deployments/sepolia-D1.json';
 import txs1 from '../../../deployments/sepolia-D1.txs.json';
 import dep2 from '../../../deployments/sepolia-D2.json';
 import txs2 from '../../../deployments/sepolia-D2.txs.json';
-import txs34 from '../../../deployments/sepolia-D3D4.txs.json';
 import { parseDeployment, parseRecords, type RuntimeConfig } from '../config';
 import { Devnet } from '../devnet/devnet';
 import { mockTokenAbi, sekishoGateAbi } from '../generated/abis';
@@ -24,7 +23,6 @@ const DEPLOYMENTS: Record<string, unknown> = { 'sepolia-D1': dep1, 'sepolia-D2':
 const records = parseRecords([
   { name: 'sepolia-D1', entries: txs1 },
   { name: 'sepolia-D2', entries: txs2 },
-  { name: 'sepolia-D3D4', entries: txs34 },
 ]);
 
 function cfgOf(stack: string): RuntimeConfig {
