@@ -119,7 +119,7 @@ On Anvil the scenarios on Runs share one devnet and run in order. D1's request h
 
 ### Public site
 
-`pnpm site` builds `dist/` and writes `dist/sekisho-config.json` with `scripts/site-config.mjs`: the Sepolia stacks D1 and D2, in the shape the dev server serves, read through a public RPC (`sepolia.gateway.tenderly.co`, which serves the recorded transactions by hash). The app opens them as a sandbox, the only mode, and sends nothing to Sepolia. `pnpm deploy:site` deploys `dist/` to the `sekisho` Cloudflare Worker (`wrangler.jsonc`) behind `https://sekisho.xyz`; it needs `CLOUDFLARE_ACCOUNT_ID` for the Lucid Computing account, and the owner's approval, since it is public.
+`pnpm site` builds `dist/` and writes `dist/sekisho-config.json` with `scripts/site-config.mjs`: the Sepolia stacks D1 and D2, in the shape the dev server serves, read through a public RPC (`sepolia.gateway.tenderly.co`, which serves the recorded transactions by hash). The app opens them as a sandbox, the only mode, and sends nothing to Sepolia. `pnpm deploy:site` deploys `dist/` to the `sekisho` Cloudflare Worker (`wrangler.jsonc`) behind `https://sekisho.xyz`; it needs `CLOUDFLARE_ACCOUNT_ID` for the Lucid Computing account, and the owner's approval, since it is public. CI does it on its own: after `ci` passes on a push to `main`, `.github/workflows/site.yml` builds that commit and deploys it, with the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Without them it deploys nothing.
 
 ## Scripts
 
