@@ -68,7 +68,7 @@ async function request(page: Page, amount: string): Promise<number> {
 async function standIn(page: Page, word: 'CLEAN' | 'FLAG') {
   await page.getByTestId(`word-${word}`).click();
   await expect(page.getByTestId('widget')).toHaveAttribute('data-step', '3');
-  await expect(page.getByTestId('no-proof')).toContainText('MockVerifier · no proof checked');
+  await expect(page.getByTestId('no-proof')).toContainText('MockVerifier is active here');
   await expect(page.getByTestId('foot')).toHaveText(word === 'CLEAN' ? 'Withdraw' : 'Submit to gate');
   await page.getByTestId('foot').click();
   await expect(page.getByTestId('widget')).toHaveAttribute('data-step', '4');
@@ -76,7 +76,7 @@ async function standIn(page: Page, word: 'CLEAN' | 'FLAG') {
 
 /** On the mock route nothing is ever shown as verified: no mark, no yellow, and the gate's card says why. */
 async function expectNotVerified(page: Page) {
-  await expect(page.getByTestId('gate')).toContainText('Accepted (mock · no proof checked)');
+  await expect(page.getByTestId('gate')).toContainText('Accepted on mock (no proof checked)');
   await expect(page.getByTestId('verified')).toHaveCount(0);
   await expect(page.locator('.wg .yl')).toHaveCount(0);
   await expect(page.locator('.wg .gcd.ver')).toHaveCount(0);
@@ -147,9 +147,9 @@ test('D1 to D4 from the Runs page, on the mock route', async ({ page }) => {
   await expect(page.getByTestId('seg-verdict')).toHaveText('CLEAN');
   await expect(page.getByTestId('seg-withdrawalId')).toHaveText('00000000000000000001');
   // Token forge is open by default and flips the claim digest live.
-  await expect(page.getByTestId('trial-state')).toHaveText('Digest matches');
+  await expect(page.getByTestId('trial-state')).toHaveText('Matches on-chain claim');
   await page.getByRole('button', { name: 'Flip verdict' }).click();
-  await expect(page.getByTestId('trial-state')).toHaveText('Digest mismatch · ProofRejected');
+  await expect(page.getByTestId('trial-state')).toHaveText('Mismatch (gate reverts with ProofRejected)');
   await expect(page.locator('.route-proof')).toHaveCount(0);
   await expect(page.locator('[data-proof="true"]')).toHaveCount(0);
   await snap(page, 'details-1');
@@ -158,7 +158,10 @@ test('D1 to D4 from the Runs page, on the mock route', async ({ page }) => {
   await runScenario(page, 'D2');
   for (const id of [2, 3, 4, 5, 6]) await expect(await activityRow(page, id)).toContainText(/150 mWETH\s*FLAG\s*Held\s*suspicious/);
   await snap(page, 'activity-d2');
-  // The council's actions are sent as the council, whoever is connected: here, nobody.
+  // Council actions require switching to the council account first.
+  await expect(page.getByTestId('cancel-2')).toHaveCount(0);
+  await page.getByTestId('switch-council-2').click();
+  await expect(page.getByTestId('wallet')).toContainText('Council');
   await page.getByTestId('cancel-2').click();
   await expect(page.getByTestId('arow-2')).toContainText('Cancelled');
   await page.getByTestId('release-3').click();
@@ -241,7 +244,7 @@ test('a stand-in CLEAN is released, and nothing says Verified', async ({ page })
   const id = await request(page, '1.5');
   await snap(page, 'page-stand-in');
   await standIn(page, 'CLEAN');
-  await expect(page.getByTestId('outcome')).toHaveText('Released · 1.5 mWETH to wallet');
+  await expect(page.getByTestId('outcome')).toHaveText('Released 1.5 mWETH to wallet');
   await expect(page.getByTestId('gate')).toContainText(`${no(id)} · 1.5 mWETH`);
   await expect(page.getByTestId('gate')).toContainText('None (mock)');
   await expectNotVerified(page);
@@ -277,8 +280,11 @@ test('a stand-in FLAG is held, reason suspicious, and the council cancels it', a
   await closeActivity(page);
   await snap(page, 'page-flag-held');
 
+  await expect(page.getByTestId('council-cancel')).toHaveCount(0);
+  await page.getByTestId('switch-council').click();
+  await expect(page.getByTestId('wallet')).toContainText('Council');
   await page.getByTestId('council-cancel').click();
-  await expect(page.getByTestId('outcome')).toHaveText('Cancelled · 2 mWETH kept in vault');
+  await expect(page.getByTestId('outcome')).toHaveText('Cancelled (2 mWETH stays in the vault)');
   await expect(page.getByTestId('council')).toHaveCount(0);
   await expect(await activityRow(page, id)).toContainText('Cancelled');
   await closeActivity(page);
@@ -314,8 +320,11 @@ test('a stand-in CLEAN over the fast-path cap is held, reason cap, and the counc
   // The vault still holds it.
   await expect(page.locator('.stage')).toContainText('847 mWETH');
 
+  await expect(page.getByTestId('council-release')).toHaveCount(0);
+  await page.getByTestId('switch-council').click();
+  await expect(page.getByTestId('wallet')).toContainText('Council');
   await page.getByTestId('council-release').click();
-  await expect(page.getByTestId('outcome')).toHaveText('Released by council · 60 mWETH to wallet');
+  await expect(page.getByTestId('outcome')).toHaveText('Released by council (60 mWETH to wallet)');
   await expect(page.getByTestId('council')).toHaveCount(0);
   await expectNotVerified(page);
   await expect(await activityRow(page, id)).toContainText('Released (council)');
@@ -345,7 +354,7 @@ test('no stand-in: +1 h, Escalate, held with reason timeout, +7 d, Finalize', as
   await expect(page.getByTestId('widget')).toHaveAttribute('data-step', '4');
   await expect(page.getByTestId('council')).toBeVisible();
   await expect(page.getByTestId('reason')).toHaveText(/reason\s*timeout/);
-  await expect(page.getByTestId('gate')).toContainText('Timed out · escalated');
+  await expect(page.getByTestId('gate')).toContainText('Timed out, escalated');
   await expect(page.getByTestId('verified')).toHaveCount(0);
   await expect(page.locator('.wg .yl')).toHaveCount(0);
   await expect(page.getByTestId('finalize')).toHaveCount(0);
@@ -359,7 +368,7 @@ test('no stand-in: +1 h, Escalate, held with reason timeout, +7 d, Finalize', as
   await expect(page.getByTestId('finalize')).toBeVisible();
   await expect(page.getByTestId('outcome')).toContainText('unlocked');
   await page.getByTestId('finalize').click();
-  await expect(page.getByTestId('outcome')).toHaveText('Finalized · 3 mWETH to wallet');
+  await expect(page.getByTestId('outcome')).toHaveText('Finalized: 3 mWETH to wallet');
   await expect(page.getByTestId('finalize')).toHaveCount(0);
   await expect(page.getByTestId('council')).toHaveCount(0);
   await expect(await activityRow(page, id)).toContainText('Finalized');
@@ -434,9 +443,9 @@ test('the details of a withdrawal and the runs open, old addresses included', as
   await closeActivity(page);
 
   // Token forge is open by default on Details.
-  await expect(page.getByTestId('trial-state')).toHaveText('Digest matches');
+  await expect(page.getByTestId('trial-state')).toHaveText('Matches on-chain claim');
   await page.getByRole('button', { name: 'Lower amount' }).click();
-  await expect(page.getByTestId('trial-state')).toHaveText('Digest mismatch · ProofRejected');
+  await expect(page.getByTestId('trial-state')).toHaveText('Mismatch (gate reverts with ProofRejected)');
   await snap(page, 'details-forge');
 
   // The picker goes to another withdrawal.
@@ -454,9 +463,15 @@ test('the details of a withdrawal and the runs open, old addresses included', as
   // Runs, from the top bar.
   await page.getByTestId('nav-runs').click();
   await expect(page).toHaveURL(/#\/runs$/);
-  await expect(page.getByTestId('scenarios-mock-note')).toContainText('No model runs and no proof is checked');
+  await expect(page.getByTestId('scenarios-mock-note')).toContainText('no model runs and no proof is checked');
   for (const s of ['D1', 'D2', 'D3', 'D4']) await expect(page.getByTestId(`run-${s}`)).toBeVisible();
   await snap(page, 'runs');
+
+  // About, from the top bar.
+  await page.getByTestId('nav-about').click();
+  await expect(page).toHaveURL(/#\/about$/);
+  await expect(page.getByTestId('about-screen')).toContainText('Llama 4 Maverick');
+  await snap(page, 'about');
 
   // The addresses of the screens the page replaced still open something.
   await go(page, '#/inspector/1');

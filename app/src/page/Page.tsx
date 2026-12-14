@@ -33,8 +33,8 @@ function Inner() {
         totalDeposited: numbers.deposited,
         fastOutflow24h: numbers.fastOutflow24h,
         capBps: feed.params?.fastCapBps,
-        wallet: m.wallet,
-        walletBalance: numbers.held,
+        wallet: m.userWallet,
+        walletBalance: numbers.userHeld,
         rows: feed.rows,
         current: row ? row.id : null,
         // The scene does not depend on the grace period: the widget's foot does.
@@ -44,7 +44,7 @@ function Inner() {
         mock: m.mock,
         cells: geo.cells,
       }),
-    [geo.cells, cfg.deployment.weth, m.symbol, m.decimals, numbers.vault, numbers.deposited, numbers.fastOutflow24h, numbers.held, feed.params?.fastCapBps, m.wallet, feed.rows, row, replay, mode, gate, m.run?.digest, draft, m.mock],
+    [geo.cells, cfg.deployment.weth, m.symbol, m.decimals, numbers.vault, numbers.deposited, numbers.fastOutflow24h, numbers.userHeld, feed.params?.fastCapBps, m.userWallet, feed.rows, row, replay, mode, gate, m.run?.digest, draft, m.mock],
   );
 
   return (

@@ -50,8 +50,8 @@ function Late() {
   const at = end === undefined ? '' : ` (${new Date(Number(end) * 1000).toISOString().slice(11, 16)} UTC)`;
   return (
     <div className="notice" data-testid="grace-over">
-      <b>Grace window ended{at}</b>
-      <p>Verdicts closed. Escalate to lock for 7 days.</p>
+      <b>Grace window closed{at}</b>
+      <p>Escalate to move it to the 7-day lock.</p>
       {app.sandbox && (
         <button type="button" className="btn" onClick={() => resetSandbox(app)} data-testid="grace-reset">
           Reset
@@ -67,7 +67,7 @@ function StandIn() {
   return (
     <div className="standin" data-testid="standin">
       <div className="sysl">Mock verifier</div>
-      <p>Pick a verdict (no model runs).</p>
+      <p>Pick a verdict to simulate the model (Anvil mock).</p>
       <div className="pair" role="group" aria-label="Mock verdict">
         {[Verdict.Clean, Verdict.Suspicious].map((v) => (
           <button key={v} type="button" className="btn" aria-pressed={m.replay.word === v} disabled={m.busy || m.flow.graceOver} onClick={() => m.chooseWord(v)} data-testid={`word-${promptWord(v)}`}>
@@ -184,7 +184,7 @@ export function StepChat() {
       )}
       {chat === 'silent' && (
         <div className="skipbar quiet" data-testid="no-reply">
-          <span>No prover response</span>
+          <span>No prover online for this amount</span>
           {m.canSend && m.timer.kind === 'grace' && !m.timer.passed && (
             <button type="button" className="sbtn" disabled={m.busy} onClick={() => void m.skipWait()} data-testid="skip-1h">
               +1 h

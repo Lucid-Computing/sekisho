@@ -10,9 +10,10 @@ The app is one page. Two screens of depth sit behind it.
 
 | Screen | What it shows |
 |---|---|
-| The page (`#/`) | A top bar, a widget, and a stage. The widget takes one withdrawal through four steps: Request, Maverick, Proof, Gate. The top bar holds the place badge, `Reset`, `Activity`, `Runs` and the wallet; `+1 h` and `+7 d` appear inline next to active countdowns. The stage draws the vault, the line with its two stops, the gate and the wallet from the chain's state |
+| The page (`#/`) | A top bar, a widget, and a stage. The widget takes one withdrawal through four steps: Request, Maverick, Proof, Gate. The top bar holds the place badge, `About` and `Runs` on the left, and `Reset`, `Activity` and the wallet on the right; `+1 h` and `+7 d` appear inline next to active countdowns. The stage draws the vault, the line with its two stops, the gate and the wallet from the chain's state |
 | Details (`#/pass/<id>`) | One withdrawal: summary strip, transactions, interactive 32×32 token forge (open by default, with on-chain rejection buttons when pending on a proof route), plus disclosures for the decoded prompt, claim hashes, local checks, and epoch parameters |
 | Runs (`#/runs`) | On Anvil: buttons that run D1 to D4. Otherwise: the recorded Sepolia transactions from `deployments/<name>.txs.json` |
+| About (`#/about`) | Visual 4-step pipeline, gate rules, how the sandbox demo works, measured Sepolia numbers with sources, and limits |
 
 Addresses of earlier versions still open something: `#/inspector/<id>` opens Details, `#/scenarios` opens Runs, any other hash opens the page.
 
@@ -37,7 +38,7 @@ The form's line `Fast path, 24 h` shows `fastOutflow24h + amount` over the cap. 
 A stack with a recorded deployment (the two Sepolia stacks) opens as a sandbox: a chain that runs in the tab (`src/sandbox`, `@ethereumjs/vm`). At start the app reads the stack's deployment transactions from Sepolia by hash and runs them again, so the contracts sit at their Sepolia addresses with the same code. Nothing is sent to Sepolia.
 
 - **Where a stack starts.** D1 starts empty: you request withdrawal No. 01, the one on record. D2 starts with the recorded `queue 1` to `queue 4` replayed: four withdrawals of 150 mWETH wait, and you request the fifth, the one on record.
-- **Wallet.** The sandbox starts connected to a demo wallet (two accounts, user and council, no key). The top-bar menu shows token balances, switches between user and council, and disconnects/reconnects.
+- **Wallet.** The sandbox starts connected to a demo wallet matching the active stack's recipient (`0xA11cE0…` on D1, `0xBAd0…0005` on D2) plus the stack's council account (no key). Council actions (`Cancel`, `Release`) require switching to the council account via the inline `Switch to council` button or the top-bar wallet menu.
 - **Model and proof.** The app runs neither. For the recorded withdrawals it replays the precomputed Sepolia verdict and proof, and the gate in the sandbox verifies that proof with the real verifier code. Any custom amount has no precomputed proof: it waits the grace hour (or skips inline with `+1 h`), then escalates.
 - **Wrong proofs.** Details opens the interactive 32×32 token forge by default, and for pending withdrawals on a proof route lets you send a wrong verdict, a 1-byte-flipped proof, or another withdrawal's proof to the gate (all revert with `ProofRejected`).
 - **Time.** The sandbox clock follows the wall clock. Inline `+1 h` and `+7 d` buttons appear next to active grace and lock countdowns. If the clock hour rolls over before D2's fifth withdrawal is queued, the sandbox restarts automatically.

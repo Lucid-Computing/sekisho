@@ -32,7 +32,7 @@ function NoProof() {
   return (
     <div className="noproof" data-testid="no-proof">
       <div className="gt cap">Proof</div>
-      <p>MockVerifier · no proof checked.</p>
+      <p>MockVerifier is active here, so no proof is checked.</p>
       <div className="gr">
         <span />
         <span className="k">Verdict</span>

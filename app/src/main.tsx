@@ -9,6 +9,7 @@ import { ANVIL_CHAIN_ID } from './devnet/accounts';
 import { chainName } from './lib/explorer';
 import { setupOf } from './sandbox/setup';
 import type { Sandbox } from './sandbox/boot';
+import { presetFor } from './lib/form';
 import { storyOf } from './lib/story';
 import { AppContext, type AppCtx } from './state/app';
 import { proverKey } from './state/prover';
@@ -82,7 +83,9 @@ async function makeWorld(base: RuntimeConfig, wantSandbox: boolean): Promise<Wor
   let devnet: Devnet | null = null;
   if (sandbox) {
     const { sandboxSigner } = await import('./sandbox/signer');
-    devnet = new Devnet(cfg, pub, sandboxSigner(sandbox.chain, cfg.deployment));
+    const story = storyOf(base);
+    const user = story ? presetFor(base.deployment.gate, story.id)?.recipient : undefined;
+    devnet = new Devnet(cfg, pub, sandboxSigner(sandbox.chain, cfg.deployment, user));
   } else if (anvil) {
     devnet = new Devnet(cfg, pub);
   }

@@ -9,6 +9,7 @@ import { useRoute } from './router';
 import { ConnectDialog } from './ui/Wallet';
 import { Page } from './page/Page';
 import { TopBar } from './page/TopBar';
+import { AboutScreen } from './screens/About';
 import { InspectorScreen } from './screens/Inspector';
 import { ScenariosScreen } from './screens/Scenarios';
 
@@ -31,6 +32,7 @@ export function App() {
                   <div className="wrap">
                     {route.screen === 'pass' && <InspectorScreen id={route.id} />}
                     {route.screen === 'runs' && <ScenariosScreen />}
+                    {route.screen === 'about' && <AboutScreen />}
                   </div>
                 </main>
               </div>

@@ -54,6 +54,8 @@ export interface PageModel {
   canSandbox: boolean;
   connected: boolean;
   wallet?: Address;
+  /** The user/withdrawer wallet drawn on the stage (stays user even while switched to council). */
+  userWallet?: Address;
   mock: boolean;
   symbol: string;
   decimals: number;
@@ -137,7 +139,8 @@ export function PageModelProvider({ children }: { children: ReactNode }) {
   const now = useChainNow();
   const blockTime = useBlockTime();
   const holder = wallet.connected ? wallet.address : undefined;
-  const numbers = useNumbers(holder);
+  const userWallet = wallet.connected ? wallet.addresses?.user : undefined;
+  const numbers = useNumbers(holder, userWallet);
   const d = cfg.deployment;
   const decimals = numbers.token?.decimals ?? 18;
   const symbol = numbers.token?.symbol ?? 'mWETH';
@@ -289,8 +292,14 @@ export function PageModelProvider({ children }: { children: ReactNode }) {
   const escalate = async () => {
     if (await moving((i) => devnet!.escalate(i))) retry();
   };
-  const councilCancel = async () => void (await moving((i) => devnet!.cancel(i)));
-  const councilRelease = async () => void (await moving((i) => devnet!.releaseEarly(i)));
+  const councilCancel = async () => {
+    if (!wallet.connected || wallet.account !== 'council') return;
+    await moving((i) => devnet!.cancel(i));
+  };
+  const councilRelease = async () => {
+    if (!wallet.connected || wallet.account !== 'council') return;
+    await moving((i) => devnet!.releaseEarly(i));
+  };
   const finalize = async () => void (await moving((i) => devnet!.finalize(i)));
   const skipWait = async () => {
     if (!devnet || timer.kind === 'none' || timer.passed || timer.deadline === undefined) return;
@@ -298,6 +307,7 @@ export function PageModelProvider({ children }: { children: ReactNode }) {
     await act('clock', () => devnet.advanceTo(target));
   };
   const startNew = () => {
+    if (wallet.connected && wallet.account === 'council') wallet.connect('user');
     setCurrent(null);
     setFilled(undefined);
   };
@@ -312,6 +322,7 @@ export function PageModelProvider({ children }: { children: ReactNode }) {
     canSandbox,
     connected: wallet.connected,
     wallet: holder,
+    userWallet,
     mock,
     symbol,
     decimals,

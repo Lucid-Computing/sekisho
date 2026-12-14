@@ -3,11 +3,13 @@
 // open the page, #/inspector/3 the details, #/scenarios the runs.
 import { useEffect, useState } from 'react';
 
-export type Route = { screen: 'home' } | { screen: 'pass'; id?: bigint } | { screen: 'runs' };
+export type Route = { screen: 'home' } | { screen: 'pass'; id?: bigint } | { screen: 'runs' } | { screen: 'about' };
 
 export function parseHash(hash: string): Route {
   const parts = hash.replace(/^#\/?/, '').split('/').filter(Boolean);
   switch (parts[0]) {
+    case 'about':
+      return { screen: 'about' };
     case 'runs':
     case 'scenarios':
       return { screen: 'runs' };

@@ -101,15 +101,15 @@ describe('sceneOf', () => {
     expect(sceneOf(input({ rows: held, current: 1n })).gate).toEqual({ bolt: true, seal: null });
   });
 
-  it('queues the withdrawals that are not the visitor\'s: D2 starts with four waiting', () => {
+  it('keeps background queued withdrawals off the stage and draws only the active one', () => {
     const rows = [1, 2, 3, 4].map((n) => row(n, 150n * E18, { recipient: BAD }));
     const s = sceneOf(input({ rows }));
-    expect(s.packets.map((p) => [p.id, p.place, p.current, p.dots.n])).toEqual([['1', 'queue', false, 150], ['2', 'queue', false, 150], ['3', 'queue', false, 150], ['4', 'queue', false, 150]]);
-    expect(s.vault).toMatchObject({ full: 400, reserved: 600, empty: 0 });
-    expect(s.packets[0].x).toBe(3);
+    expect(s.packets).toEqual([]);
+    expect(s.vault).toMatchObject({ full: 1000, reserved: 0, empty: 0 });
     const fifth = sceneOf(input({ rows: [...rows, row(5, 150n * E18, { recipient: BAD })], current: 5n }));
-    expect(fifth.packets[4]).toMatchObject({ id: '5', place: 'maverick', current: true });
-    expect(fifth.vault).toMatchObject({ full: 250, reserved: 750 });
+    expect(fifth.packets).toHaveLength(1);
+    expect(fifth.packets[0]).toMatchObject({ id: '5', place: 'maverick', current: true, dots: { n: 150 } });
+    expect(fifth.vault).toMatchObject({ full: 850, reserved: 150 });
   });
 
   it('holds a locked withdrawal at the gate; the door carries the seal only for a verdict verified by proof', () => {
@@ -122,8 +122,8 @@ describe('sceneOf', () => {
     // Escalated after the grace hour: held, no verdict, no seal.
     const timeout = [row(2, 3n * E18, { status: Status.Locked, lock: { ...lock, reason: 'timeout' } })];
     expect(sceneOf(input({ rows: timeout, current: 2n })).gate).toEqual({ bolt: true, seal: null });
-    // Not the widget's withdrawal: a small mark at the gate, the bolt, no seal.
-    expect(sceneOf(input({ rows })).gate).toEqual({ bolt: true, seal: null });
+    // Not the widget's withdrawal: stays off the stage.
+    expect(sceneOf(input({ rows })).gate).toEqual({ bolt: false, seal: null });
   });
 
   it('empties the cells on release and fills the wallet from its real balance', () => {

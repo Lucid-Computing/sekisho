@@ -6,6 +6,7 @@ import { allowedOf, outcomeOf, verifiedByProof } from '../lib/flow';
 import { formatAmount, Status } from '../lib/format';
 import { inspectorHref } from '../router';
 import { useFeed } from '../state/feed';
+import { useWallet } from '../state/wallet';
 import { shortAddr } from '../ui/Wallet';
 import { countdown, MODEL_NAME, no, Tick, Word } from './bits';
 import { usePage } from './model';
@@ -15,8 +16,10 @@ export function StepGate() {
   const m = usePage();
   const feed = useFeed();
   const ops = useRowOps();
+  const wallet = useWallet();
   const { row, gate } = m;
   if (!row) return null;
+  const isCouncil = wallet.connected && wallet.account === 'council';
 
   const amount = `${formatAmount(row.amount, m.decimals)} ${m.symbol}`;
   const verified = verifiedByProof(row);
@@ -26,7 +29,7 @@ export function StepGate() {
   const playing = m.reveal === 'ticks';
   const word = row.verdict?.v ?? (gate ? m.replay.word : undefined);
   const out = outcomeOf(row);
-  const toWallet = m.wallet !== undefined && row.recipient.toLowerCase() === m.wallet.toLowerCase();
+  const toWallet = m.userWallet !== undefined && row.recipient.toLowerCase() === m.userWallet.toLowerCase();
   const to = toWallet ? 'wallet' : shortAddr(row.recipient);
   const allowed = allowedOf(row, m.blockTime, feed.params?.grace);
   const council = feed.params?.council;
@@ -46,8 +49,8 @@ export function StepGate() {
         </span>
       </>
     );
-  else if (row.verdict) status = <span className="dim plain res">Accepted ({row.verdict.route} · no proof checked)</span>;
-  else if (row.lock?.reason === 'timeout') status = <span className="dim plain">Timed out · escalated</span>;
+  else if (row.verdict) status = <span className="dim plain res">Accepted on {row.verdict.route} (no proof checked)</span>;
+  else if (row.lock?.reason === 'timeout') status = <span className="dim plain">Timed out, escalated</span>;
   else status = <span className="dim plain">No verdict</span>;
 
   return (
@@ -82,7 +85,7 @@ export function StepGate() {
         {!m.outcomeHeld && out.kind === 'released' && (
           <span>
             <span className="box f" />
-            {out.path === 'council' ? 'Released by council' : out.path === 'timelock' ? 'Finalized' : 'Released'} · {amount} to {to}
+            {out.path === 'council' ? `Released by council (${amount} to ${to})` : out.path === 'timelock' ? `Finalized: ${amount} to ${to}` : `Released ${amount} to ${to}`}
           </span>
         )}
         {!m.outcomeHeld && out.kind === 'held' && (
@@ -107,7 +110,7 @@ export function StepGate() {
         {!m.outcomeHeld && out.kind === 'cancelled' && (
           <span>
             <span className="box" />
-            Cancelled · {amount} kept in vault
+            Cancelled ({amount} stays in the vault)
           </span>
         )}
       </div>
@@ -117,12 +120,20 @@ export function StepGate() {
             <b className="cap">Council</b>
             {shortAddr(council)}
           </span>
-          <button type="button" className="btn" disabled={m.busy} onClick={() => void m.councilCancel()} data-testid="council-cancel">
-            ← Cancel
-          </button>
-          <button type="button" className="btn" disabled={m.busy} onClick={() => void m.councilRelease()} data-testid="council-release">
-            Release →
-          </button>
+          {isCouncil ? (
+            <>
+              <button type="button" className="btn" disabled={m.busy} onClick={() => void m.councilCancel()} data-testid="council-cancel">
+                ← Cancel
+              </button>
+              <button type="button" className="btn" disabled={m.busy} onClick={() => void m.councilRelease()} data-testid="council-release">
+                Release →
+              </button>
+            </>
+          ) : (
+            <button type="button" className="btn" disabled={m.busy} onClick={() => wallet.connect('council')} data-testid="switch-council">
+              Switch to council
+            </button>
+          )}
         </div>
       )}
       {!m.outcomeHeld && allowed.finalize && ops.available && (

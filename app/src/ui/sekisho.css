@@ -90,9 +90,12 @@ html.staged, html.staged body { height: 100%; overflow: hidden; }
   .tbtn:disabled { color: var(--g2); border-color: var(--g4); cursor: default; }
   .tbtn.plain { border-color: transparent; text-transform: uppercase; letter-spacing: 0.09em; }
   .tbtn.plain:hover { border-color: var(--g3); }
+  .tbtn.plain.on { color: var(--w); border-color: var(--g3); }
   .tbtn .box { margin-right: 0; }
   .tbtn .caret { width: 0; height: 0; border: 3px solid transparent; border-top-color: currentColor; border-bottom-width: 0; margin-left: 1px; }
-  .net { font-size: 11px; margin-left: 10px; color: var(--g2); display: inline-flex; align-items: center; gap: 7px; }
+  .net { font-size: 10px; line-height: 1; height: 20px; padding: 0 7px; margin-left: -4px; color: var(--g2); background: #101318; border: 1px solid var(--g4); display: inline-flex; align-items: center; gap: 6px; cursor: default; }
+  .net .dot { width: 5px; height: 5px; background: var(--g2); }
+  .tsep { width: 1px; height: 14px; background: var(--g4); }
   .act b { font-weight: 500; color: var(--g2); margin-left: 1px; }
   .act.some b { color: var(--w); }
   .act.on { border-color: var(--w); color: var(--w); }
@@ -430,7 +433,7 @@ html:not(.staged) .legacy-page { padding-top: 0; }
 }
 @media (max-width: 560px) {
   :root { --px: 12px; }
-  .sk.top .runs { display: none; }
+  .sk.top .runs, .sk.top .tsep { display: none; }
   .sk.top .tsp { flex-basis: auto; height: auto; }
   .sk.wg { width: 100%; border-left: 0; border-right: 0; margin-bottom: 24px; }
   .sk.actp { right: 8px; }

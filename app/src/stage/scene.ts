@@ -167,6 +167,8 @@ export function sceneOf(i: SceneIn): Scene {
     }
     if (r.status !== Status.Pending && r.status !== Status.Locked) continue;
     const current = i.current !== null && r.id === i.current;
+    // Only the active withdrawal rides the stage; background queued rows stay in Activity.
+    if (!current) continue;
     let place: Place = r.status === Status.Locked ? 'held' : 'queue';
     let packetSeal: ScenePacket['seal'] = 'none';
     let digest: Hex | undefined;

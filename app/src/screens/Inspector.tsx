@@ -43,7 +43,7 @@ function kindLabel(c: CellInfo): string {
 function SegmentView({ s, lit, mark, setMark }: { s: Segment; lit: boolean; mark: Range | null; setMark: (r: Range | null) => void }) {
   if (s.kind === 'filler') {
     return (
-      <span className="tok k-filler" title={`positions ${s.start}–${s.end - 1}`}>
+      <span className="tok k-filler" title={`positions ${s.start} to ${s.end - 1}`}>
         [pad: {TEMPLATE.fillerId} × {s.end - s.start}]
       </span>
     );
@@ -170,7 +170,7 @@ function FieldsTable({ data, dec, setMark }: { data: LoadedRequest; dec: Decoded
               <tr key={name} onPointerEnter={() => setMark(range)} onPointerLeave={() => setMark(null)}>
                 <th scope="row">{name}</th>
                 <td className="v wide-only" data-label="Positions">
-                  {range[0]}–{range[1]}
+                  {range[0]} to {range[1]}
                 </td>
                 <td className="v" data-label="Prompt">
                   {inPrompt}
@@ -195,7 +195,7 @@ function ProofSummary({ verdictRoute, epochRoute }: { verdictRoute: string | und
     <div className="proof-line" data-testid="proof-box">
       {status === 'verified' && (
         <span data-testid="proof-box-verified">
-          <b>Verified by proof</b> · SP1 Groth16 wrap of FlashProve.{' '}
+          <b>Verified on chain</b> with an SP1 Groth16 proof wrapping FlashProve.{' '}
           <a href={LIMITS_URL} target="_blank" rel="noreferrer">
             Limits ↗
           </a>
@@ -203,7 +203,7 @@ function ProofSummary({ verdictRoute, epochRoute }: { verdictRoute: string | und
       )}
       {status === 'no-verdict' && (
         <span className="muted" data-testid="proof-box-none">
-          No verdict yet · epoch route <code>{info.label}</code>.{' '}
+          No verdict yet (epoch uses route <code>{info.label}</code>).{' '}
           <a href={LIMITS_URL} target="_blank" rel="noreferrer">
             Limits ↗
           </a>
@@ -211,7 +211,7 @@ function ProofSummary({ verdictRoute, epochRoute }: { verdictRoute: string | und
       )}
       {status === 'not-checked' && (
         <span className="muted" data-testid="proof-box-mock">
-          <b>No proof checked</b> · route <code>{info.label}</code> (MockVerifier, Anvil only).{' '}
+          <b>No proof checked:</b> accepted by MockVerifier (route <code>{info.label}</code>, Anvil only).{' '}
           <a href={LIMITS_URL} target="_blank" rel="noreferrer">
             Limits ↗
           </a>
@@ -341,9 +341,9 @@ function Forge({ data, lit, accepted, mark, setMark }: { data: LoadedRequest; li
           ) : (
             <>
               <p className="lab">
-                <b>Interactive token map</b>
+                <b>Token map</b>
               </p>
-              <p className="muted">Hover to inspect, click any token to tamper.</p>
+              <p className="muted">Hover any cell to read the token. Click one to change it.</p>
             </>
           )}
         </div>
@@ -378,7 +378,7 @@ function Forge({ data, lit, accepted, mark, setMark }: { data: LoadedRequest; li
             <Seal key={trialDigest} kind="hold" now />
           )}
           <div>
-            <h3 data-testid="trial-state">{same ? 'Digest matches' : 'Digest mismatch · ProofRejected'}</h3>
+            <h3 data-testid="trial-state">{same ? 'Matches on-chain claim' : 'Mismatch (gate reverts with ProofRejected)'}</h3>
             <p className="pair">
               <span>
                 <span className="muted">Expected </span>
@@ -391,7 +391,7 @@ function Forge({ data, lit, accepted, mark, setMark }: { data: LoadedRequest; li
             </p>
           </div>
         </div>
-        <p className="note">Local recomputation{changed.size > 0 ? ` · ${changed.size} token${changed.size > 1 ? 's' : ''} modified` : ''}.</p>
+        <p className="note">Recomputed locally in your browser{changed.size > 0 ? ` (${changed.size} token${changed.size > 1 ? 's' : ''} changed)` : ''}.</p>
         <OnChainRejection id={data.id} />
       </div>
     </div>
@@ -616,7 +616,7 @@ export function InspectorScreen({ id }: { id?: bigint }) {
             </More>
 
             {dec && (
-              <More title="Local checks" aside="Browser recomputation">
+              <More title="Local checks" aside="Recomputed in browser">
                 <RequestChecks data={data} dec={dec} />
               </More>
             )}

@@ -190,7 +190,7 @@ export function StepRequest() {
           <i style={{ left: `${before * 100}%`, width: `${added * 100}%`, background: cap?.over ? 'var(--hot)' : palette(x)[2] }} />
         </div>
       </div>
-      {on && f.tooMuch && <p className="fnote">Exceeds vault balance.</p>}
+      {on && f.tooMuch && <p className="fnote">More than what is in the vault.</p>}
       {on && f.stale && f.preset && (
         <p className="fnote" data-testid="stale">
           Clock hour changed.{' '}
@@ -203,7 +203,7 @@ export function StepRequest() {
       )}
       {on && replayOnly && !played && !fixed && !f.onRecord && (
         <p className="fnote" data-testid="no-reply-ahead">
-          No precomputed proof · enters 1h grace.{' '}
+          No precomputed proof for this amount, so it will wait out the 1h grace period.{' '}
           {f.preset ? (
             <button type="button" className="lnk" onClick={toRecord} data-testid="back-to-record">
               Use {recorded}

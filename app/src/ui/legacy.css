@@ -22,6 +22,7 @@
   --acc: #ffe600;
   --on-acc: #050608;
   --rd: #ff3b2e;
+  --gn: #56d283;
   --sans: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
   --mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
   --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 40px; --s8: 64px;
@@ -300,6 +301,18 @@
   .act { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin-top: var(--s4); }
   .act.tries { padding-top: var(--s3); border-top: 1px solid var(--line); }
   .btn[aria-busy='true'] { opacity: 1; }
+
+  /* ---------- about: pipeline, gate rules, limits ---------- */
+  .pipe { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--s3); }
+  .pstep { padding: var(--s4); border: 1px solid var(--border); background: var(--panel); display: grid; gap: var(--s2); align-content: start; }
+  .pstep p { color: var(--mid); line-height: 1.55; }
+  .rules { margin-top: var(--s4); border-top: 1px solid var(--border); }
+  .rule { display: grid; gap: var(--s1) var(--s4); padding: 10px 0; border-bottom: 1px solid var(--line); align-items: baseline; }
+  @media (min-width: 720px) { .rule { grid-template-columns: 24em minmax(0, 1fr); } }
+  .rtag { font-weight: 500; }
+  .rtag.gn { color: var(--gn); }
+  .rtag.rd { color: var(--rd); }
+  .rtag.dim { color: var(--mid); }
 
   /* ---------- a line that says what happened ---------- */
   .toasts { position: fixed; right: var(--gutter); bottom: var(--s5); z-index: 40; display: grid; gap: var(--s2); width: min(400px, calc(100vw - 2 * var(--gutter))); }

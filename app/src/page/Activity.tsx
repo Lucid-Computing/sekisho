@@ -9,6 +9,7 @@ import { useActions } from '../state/actions';
 import { useBlockTime } from '../state/clock';
 import { useFeed } from '../state/feed';
 import { useProver, type ProverState } from '../state/prover';
+import { useWallet } from '../state/wallet';
 import { shortAddr } from '../ui/Wallet';
 import { no, Word } from './bits';
 import { useRowOps } from './ops';
@@ -57,8 +58,10 @@ export function Activity() {
   const prover = useProver();
   const actions = useActions();
   const ops = useRowOps();
+  const wallet = useWallet();
   const now = useBlockTime();
   const council = feed.params?.council;
+  const isCouncil = wallet.connected && wallet.account === 'council';
   const mock = feed.params !== undefined && !routeInfo(feed.params.currentRoute).proofChecked;
   const busy = actions.busy !== null;
   return (
@@ -93,19 +96,33 @@ export function Activity() {
             </a>
             {ops.available && council && (allowed.cancel || allowed.releaseEarly) && (
               <div className="cn">
-                <button type="button" className="btn" disabled={busy} onClick={() => void ops.cancel(row.id)} data-testid={`cancel-${row.id}`}>
-                  ← Cancel
-                </button>
-                <span>
-                  <b className="cap">Council</b>
-                  {shortAddr(council)}
-                </span>
-                {allowed.releaseEarly ? (
-                  <button type="button" className="btn" disabled={busy} onClick={() => void ops.release(row.id)} data-testid={`release-${row.id}`}>
-                    Release →
-                  </button>
+                {isCouncil ? (
+                  <>
+                    <button type="button" className="btn" disabled={busy} onClick={() => void ops.cancel(row.id)} data-testid={`cancel-${row.id}`}>
+                      ← Cancel
+                    </button>
+                    <span>
+                      <b className="cap">Council</b>
+                      {shortAddr(council)}
+                    </span>
+                    {allowed.releaseEarly ? (
+                      <button type="button" className="btn" disabled={busy} onClick={() => void ops.release(row.id)} data-testid={`release-${row.id}`}>
+                        Release →
+                      </button>
+                    ) : (
+                      <span className="sp" />
+                    )}
+                  </>
                 ) : (
-                  <span className="sp" />
+                  <>
+                    <span>
+                      <b className="cap">Council</b>
+                      {shortAddr(council)}
+                    </span>
+                    <button type="button" className="btn" disabled={busy} onClick={() => wallet.connect('council')} data-testid={`switch-council-${row.id}`}>
+                      Switch to council
+                    </button>
+                  </>
                 )}
               </div>
             )}

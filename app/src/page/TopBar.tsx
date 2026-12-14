@@ -1,5 +1,6 @@
 // The top bar: brand, network badge, Reset, Activity, Runs, and wallet.
 import { useEffect, useState } from 'react';
+import { useRoute } from '../router';
 import { useApp } from '../state/app';
 import { useFeed } from '../state/feed';
 import { NetMenu, resetSandbox, WalletButton } from '../ui/Wallet';
@@ -10,6 +11,7 @@ export function TopBar() {
   const app = useApp();
   const { sandbox } = app;
   const feed = useFeed();
+  const route = useRoute();
   const [open, setOpen] = useState(false);
   useEffect(() => {
     if (!open) return;
@@ -39,18 +41,22 @@ export function TopBar() {
           Sekisho<i lang="ja">関所</i>
         </a>
         <NetMenu />
+        <span className="tsep" aria-hidden="true" />
+        <a className={`tbtn plain${route.screen === 'about' ? ' on' : ''}`} href="#/about" aria-current={route.screen === 'about' ? 'page' : undefined} data-testid="nav-about">
+          About
+        </a>
+        <a className={`tbtn plain runs${route.screen === 'runs' ? ' on' : ''}`} href="#/runs" aria-current={route.screen === 'runs' ? 'page' : undefined} data-testid="nav-runs">
+          Runs
+        </a>
+        <span className="tsp" />
         {sandbox && (
           <button type="button" className="tbtn plain" onClick={() => resetSandbox(app)} data-testid="reset" title="Reset sandbox">
             Reset
           </button>
         )}
-        <span className="tsp" />
         <button type="button" id="activity-toggle" className={`tbtn act${count ? ' some' : ''}${open ? ' on' : ''}`} aria-expanded={open} aria-controls="activity" onClick={() => setOpen((o) => !o)} data-testid="activity-toggle">
           Activity<b data-testid="activity-count">{count}</b>
         </button>
-        <a className="tbtn plain runs" href="#/runs" data-testid="nav-runs">
-          Runs
-        </a>
         <WalletButton />
       </header>
       {open && <Activity />}

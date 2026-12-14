@@ -221,11 +221,11 @@ export function ScenariosScreen() {
   return (
     <section>
       <ScreenHead name={<a href="#/">← Back</a>} title="Devnet scenarios" tags={<span className="tag">Mock route</span>}>
-        Run D1–D4 on a fresh devnet. D4 advances chain time.
+        Run D1 to D4 on a fresh devnet. D4 advances chain time.
       </ScreenHead>
       <p className="note" data-testid="scenarios-mock-note" style={{ marginBottom: 'var(--s5)' }}>
         <b>MockVerifier</b>
-        No model runs and no proof is checked on Anvil.
+        Anvil uses MockVerifier: no model runs and no proof is checked.
       </p>
       {!mock && feed.params && (
         <p className="msg" role="alert">

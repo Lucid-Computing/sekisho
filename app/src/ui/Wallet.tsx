@@ -82,7 +82,7 @@ export function NetMenu() {
       data-testid="net"
       title={sandbox ? `Local EVM replaying ${sandbox.setup} ${chain} setup txs from ${rpcHost(cfg.rpcUrl)}.` : undefined}
     >
-      <span className="box" />
+      <i className="dot" aria-hidden="true" />
       {sandbox ? 'Sandbox' : chain}
     </span>
   );
@@ -179,7 +179,7 @@ export function ConnectDialog() {
           </span>
           <span className="lbl">{sandbox ? 'Sandbox' : 'Devnet'}</span>
         </button>
-        <p className="note">{sandbox ? 'Local EVM · no keys required' : 'Local Anvil test account'}</p>
+        <p className="note">{sandbox ? 'Runs locally in your tab, no keys needed.' : 'Default Anvil test account.'}</p>
       </div>
     </dialog>
   );
