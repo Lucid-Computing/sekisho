@@ -480,7 +480,7 @@ On Anvil the app signs with Anvil's public default accounts and refuses any othe
 
 ### 5.7 Look and sizes
 
-The look is the app's own. The page's sheet is `app/src/ui/sekisho.css`; Details and Runs have theirs in `app/src/ui/legacy.css`. The ground is near black. There is one typeface, Geist Mono (OFL), self-hosted through the `@fontsource-variable/geist-mono` package: the app asks no font service at run time. Colour has fixed meanings: yellow for verified by proof, red for FLAG and held, green for CLEAN; the money's colours live on the stage. Every number names its source. Motion needs a cause, and stops under `prefers-reduced-motion`.
+The look is the app's own. The page's sheet is `app/src/ui/sekisho.css`; Details and Runs have theirs in `app/src/ui/legacy.css`. The ground is near black. There is one typeface, Geist Mono (OFL), self-hosted through the `@fontsource-variable/geist-mono` package: the app asks no font service at run time. Colour has fixed meanings: yellow for verified by proof, red for FLAG and held, green for CLEAN; the money's colours live on the stage. Succinct's mark, in its own pink, stands beside `Prove verdict` and `Proved`, because SP1 wraps the proof; that pink is used for nothing else, and the mark never shows on the mock route. Every number names its source. Motion needs a cause, and stops under `prefers-reduced-motion`.
 
 The page is desktop first. A narrower window drops things; nothing is redesigned for it.
 

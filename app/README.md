@@ -65,6 +65,7 @@ A sekisho (関所) was a checkpoint on the highways of Edo-period Japan: a trave
 Rules the app keeps:
 
 - Yellow means one thing: verified by proof. Red means FLAG and held. Green means CLEAN.
+- Succinct's mark stands beside `Prove verdict` and `Proved` only, never on the mock route: SP1 wraps the proof.
 - The app shows what the chain says. Every number is read from the chain or from the record, and names its source.
 - A state is always a word. Colour and marks only repeat it.
 - Motion needs a cause: a transaction moves a packet, a proof is checked. Under `prefers-reduced-motion` nothing plays.

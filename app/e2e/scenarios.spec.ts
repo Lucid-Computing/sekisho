@@ -69,6 +69,8 @@ async function standIn(page: Page, word: 'CLEAN' | 'FLAG') {
   await page.getByTestId(`word-${word}`).click();
   await expect(page.getByTestId('widget')).toHaveAttribute('data-step', '3');
   await expect(page.getByTestId('no-proof')).toContainText('MockVerifier is active here');
+  // No proof, so no Succinct mark.
+  await expect(page.locator('.succ')).toHaveCount(0);
   await expect(page.getByTestId('foot')).toHaveText(word === 'CLEAN' ? 'Withdraw' : 'Submit to gate');
   await page.getByTestId('foot').click();
   await expect(page.getByTestId('widget')).toHaveAttribute('data-step', '4');
