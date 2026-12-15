@@ -38,3 +38,20 @@ export function Arrow() {
     </svg>
   );
 }
+
+/**
+ * Succinct's mark, where the app says prove or proved: their SP1 wraps the proof the gate checks. The paths are
+ * those of succinct.xyz/images/logo-mark.svg, in the magenta of Succinct's brand kit. Never on the mock route: no proof exists there.
+ */
+export function SuccinctMark() {
+  return (
+    <span className="succ" title="Proof wrapped with SP1 by Succinct">
+      <svg viewBox="0 0 20.7833 30" role="img" aria-label="Succinct">
+        <path d="M20.7833 3.00065V9.00087L15.5875 12.0004V6.00022L10.3917 8.99978V15L5.19584 12.0004V6.00022L15.5875 0L20.7833 3.00065Z" />
+        <path className="lt" d="M10.3917 15L5.19584 17.9996L0 15L5.19584 12.0004L10.3917 15Z" />
+        <path d="M15.5875 17.9996V23.9998L5.19584 30L0 26.9994V20.9992L5.19584 17.9996V23.9998L10.3917 21.0002V15L15.5875 17.9996Z" />
+        <path className="lt" d="M20.7833 15L15.5875 17.9996L10.3917 15L15.5875 12.0004L20.7833 15Z" />
+      </svg>
+    </span>
+  );
+}

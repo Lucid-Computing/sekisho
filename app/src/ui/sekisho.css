@@ -8,6 +8,7 @@
      yellow (--y) means verified by proof, and nothing else
      red (--rd) means FLAG and held
      green (--gn) means CLEAN, and nothing else
+     Succinct's pink (--succ, --succ-lt) is for Succinct's mark, and nothing else
      the money's colours live on the stage (stage/palette.ts); past the fast path's cap they turn hot (--hot)
      motion has a cause, and stops under prefers-reduced-motion
 
@@ -26,6 +27,8 @@
   --rd: #ff3b2e;
   --gn: #56d283;
   --hot: #ff5cc4;
+  --succ: #fe11c5;
+  --succ-lt: #ffa0e8;
   --tx: #dde1e6;
   --panel: #0a0c0f;
   --px: 32px;
@@ -74,6 +77,12 @@ html.staged, html.staged body { height: 100%; overflow: hidden; }
   .mk.v { border-color: var(--y); }
   .mk.v::after { content: ''; position: absolute; left: 2px; top: 2px; width: 3px; height: 3px; background: var(--y); }
   .mk.h { border: 0; border-top: 3px solid var(--rd); height: 3px; vertical-align: 3px; width: 11px; }
+  /* Succinct's mark, beside the words prove and proved */
+  .succ { flex: none; display: inline-flex; }
+  .succ svg { display: block; height: 100%; width: auto; fill: var(--succ); }
+  /* the mark's 40% facets as they look on white, so that they hold on the dark card too */
+  .succ .lt { fill: var(--succ-lt); }
+  .btn:disabled .succ { opacity: 0.4; }
   .blink { animation: bl2 0.7s steps(1) infinite; }
   .lnk { color: var(--g1); text-decoration: underline; text-decoration-color: var(--g3); text-underline-offset: 3px; cursor: pointer; background: none; border: 0; padding: 0; }
   .lnk:hover { color: var(--w); text-decoration-color: var(--g1); }
@@ -177,6 +186,7 @@ html.staged .sk.wg { position: fixed; left: 50%; margin: 0 0 0 -220px; top: var(
   .foot { flex: none; padding: 0 16px 16px; }
   .foot .btn { display: flex; width: 100%; height: 44px; font-size: 13px; animation: fade 0.2s both; }
   .foot .btn small { font-size: 12px; margin-left: 10px; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+  .foot .succ { height: 24px; margin-left: 12px; }
   .werr { margin: 0 16px 10px; font-size: 11px; line-height: 15px; color: var(--rd); white-space: normal; letter-spacing: 0.02em; }
   .quiet { flex: none; margin: 0 16px 12px; font-size: 11px; line-height: 15px; color: var(--g2); letter-spacing: 0.03em; white-space: normal; }
   .quiet b { color: var(--g1); }
@@ -314,6 +324,8 @@ html.staged .sk.wg { position: fixed; left: 50%; margin: 0 0 0 -220px; top: var(
   .pr.on .k { color: var(--w); }
   .pr.on .v { opacity: 1; }
   .pmk { display: flex; align-items: center; justify-content: center; height: 34px; font-size: 11px; border-top: 1px solid var(--g4); text-transform: uppercase; letter-spacing: 0.09em; }
+  .pmk .br { display: inline-flex; align-items: center; }
+  .pmk .succ { height: 18px; margin-left: 9px; }
   .pf { display: flex; justify-content: space-between; align-items: center; height: 22px; font-size: 11px; letter-spacing: 0; border-top: 1px solid var(--g4); color: var(--g2); white-space: nowrap; }
   .pf b, .pf .lnk { color: var(--g1); font-size: 11px; }
   .noproof { margin: 16px; border: 1px solid var(--g3); background: #0c0e11; }

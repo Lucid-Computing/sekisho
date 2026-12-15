@@ -14,3 +14,7 @@ This repository includes third-party code and pinned configuration under Apache-
   scripts/gpu/lib.sh are copied from ai-verification-observatory/inference-proofs
   (https://github.com/ai-verification-observatory/inference-proofs, commit
   4295b2d, Apache-2.0).
+
+The Succinct mark in app/src/page/bits.tsx comes from https://www.succinct.xyz and
+belongs to Succinct. It is used at Succinct's request and is not covered by this
+repository's licences.

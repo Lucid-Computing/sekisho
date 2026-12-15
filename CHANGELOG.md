@@ -10,6 +10,7 @@ All notable changes and milestone releases in Sekisho are documented here. Proof
 
 ### Added
 
+- Succinct's mark beside `Prove verdict` and `Proved` in the web app, at Succinct's request: SP1 wraps the proof the gate checks. It never shows on the mock route.
 - Live Sepolia demo deployments for scenarios D1 and D2 with SP1 v6.1.0 Groth16 verifier and no mock (9 December 2026):
   - D1 CLEAN verdict released withdrawal 1 on the fast path (`748,509` gas, block `12298664`).
   - D2 SUSPICIOUS verdict locked withdrawal 5 for seven days (`311,721` gas, block `12298670`), followed by council cancellation of withdrawals 1 to 5.

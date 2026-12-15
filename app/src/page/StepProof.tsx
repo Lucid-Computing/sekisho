@@ -9,7 +9,7 @@ import { formatBps, promptWord, Verdict } from '../lib/format';
 import { G1, G3, glyph, W } from '../stage/palette';
 import { useApp } from '../state/app';
 import { useRequest } from '../state/request';
-import { MODEL_NAME, Word } from './bits';
+import { MODEL_NAME, SuccinctMark, Word } from './bits';
 import { reducedMotion, usePage } from './model';
 
 // The step's timeline, in seconds, as the approved draft plays it.
@@ -304,6 +304,7 @@ function Proof() {
             <span className="br">
               <i className="mk" />
               Proved
+              <SuccinctMark />
             </span>
           ) : (
             <span className="dim blink">Proving</span>

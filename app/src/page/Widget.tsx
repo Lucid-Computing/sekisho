@@ -5,7 +5,7 @@ import { verifiedByProof } from '../lib/flow';
 import { formatAmount } from '../lib/format';
 import { useApp } from '../state/app';
 import { netUrl } from '../ui/Wallet';
-import { countdown, Word } from './bits';
+import { countdown, SuccinctMark, Word } from './bits';
 import { reducedMotion, usePage } from './model';
 import { StepChat } from './StepChat';
 import { StepGate } from './StepGate';
@@ -179,6 +179,7 @@ export function Widget() {
         <div className="foot">
           <button type="button" className="btn pri" disabled={foot.disabled} onClick={act} data-testid="foot" data-action={foot.action}>
             {foot.label}
+            {foot.action === 'prove' && <SuccinctMark />}
             {foot.wait !== undefined && foot.wait > 0 && <small>in {countdown(foot.wait)}</small>}
           </button>
         </div>
