@@ -14,5 +14,5 @@ path = "src/main.rs"
 sekisho-wrap-core = { path = "../core", features = ["testkit"] }
 sp1-sdk = { version = "=6.10.0", features = ["network"] }
 serde_json = "1"
-sha2 = "0.10"
+sha2 = "0.11"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "sync"] }
