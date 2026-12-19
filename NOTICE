@@ -15,6 +15,13 @@ This repository includes third-party code and pinned configuration under Apache-
   (https://github.com/ai-verification-observatory/inference-proofs, commit
   4295b2d, Apache-2.0).
 
+- Built with Llama. Sekisho runs Llama 4 Maverick (Meta) as its screening model, and
+  its releases carry files that come from that model: the FlashProve commitment id,
+  verifying key and configuration files, and the model's replies.
+  Llama 4 is licensed under the Llama 4 Community License, Copyright © Meta Platforms, Inc. All Rights Reserved.
+  The Llama 4 Community License Agreement is reproduced in LICENSES/Llama-4-LICENSE.txt
+  (source: https://github.com/meta-llama/llama-models/blob/0e0b8c519242d5833d8c11bffc1232b77ad7f301/models/llama4/LICENSE).
+
 The Succinct mark in app/src/page/bits.tsx comes from https://www.succinct.xyz and
 belongs to Succinct. It is used at Succinct's request and is not covered by this
 repository's licences.

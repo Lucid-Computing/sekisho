@@ -10,6 +10,7 @@ All notable changes and milestone releases in Sekisho are documented here. Proof
 
 ### Added
 
+- Llama 4 attribution: "Built with Llama." in the README, the Llama 4 notice line in NOTICE, and the Llama 4 Community License in `LICENSES/Llama-4-LICENSE.txt`. The two releases' notes now say the same and attach both files.
 - Succinct's mark beside `Prove verdict` and `Proved` in the web app, at Succinct's request: SP1 wraps the proof the gate checks. It never shows on the mock route.
 - Live Sepolia demo deployments for scenarios D1 and D2 with SP1 v6.1.0 Groth16 verifier and no mock (9 December 2026):
   - D1 CLEAN verdict released withdrawal 1 on the fast path (`748,509` gas, block `12298664`).

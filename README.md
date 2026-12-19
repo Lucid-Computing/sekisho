@@ -2,6 +2,8 @@
 
 **Proof-gated bridge withdrawals: Llama 4 Maverick screens each withdrawal under FlashProve, SP1 wraps verification into a 356-byte Groth16 proof, and a Solidity gate acts only when the proof matches the prompt the contract rebuilt.**
 
+Built with Llama.
+
 [![CI](https://img.shields.io/github/actions/workflow/status/Lucid-Computing/sekisho/ci.yml?branch=main&style=for-the-badge&label=CI&logo=githubactions&logoColor=white)](https://github.com/Lucid-Computing/sekisho/actions/workflows/ci.yml)
 [![Proof Route: FlashProve + SP1 Groth16](https://img.shields.io/badge/proof%20route-FlashProve%20%2B%20SP1%20Groth16-1B3BFF?style=for-the-badge)](docs/spikes/S1-onchain-verifier-route.md)
 [![Code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-D22128?style=for-the-badge&logo=apache&logoColor=white)](LICENSE)
@@ -146,6 +148,6 @@ Use "Cite this repository" in the GitHub sidebar ([CITATION.cff](CITATION.cff)),
 
 ## Licence, security and maintainers
 
-Code is licensed under [Apache-2.0](LICENSE); documentation and fixtures are licensed under [CC BY 4.0](LICENSES/CC-BY-4.0.txt). Third-party attributions are listed in [NOTICE](NOTICE) and [wrapper/NOTICE](wrapper/NOTICE).
+Code is licensed under [Apache-2.0](LICENSE); documentation and fixtures are licensed under [CC BY 4.0](LICENSES/CC-BY-4.0.txt). Third-party attributions are listed in [NOTICE](NOTICE) and [wrapper/NOTICE](wrapper/NOTICE). Built with Llama: Llama 4 Maverick is used under the [Llama 4 Community License](LICENSES/Llama-4-LICENSE.txt), Copyright © Meta Platforms, Inc. All Rights Reserved.
 
 Report security vulnerabilities privately as described in [SECURITY.md](SECURITY.md). Maintained by `@AbdelStark` and `@0xChqrles` at [Lucid Computing](https://lucidcomputing.ai).
